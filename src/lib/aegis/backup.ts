@@ -77,6 +77,10 @@ const BookSchema = z.object({
   finishedAt: z.number().optional(),
   coverUrl: z.string().optional(),
   url: z.string().optional(),
+  xpPerPage: z.number().optional(),
+  order: z.number().optional(),
+  pagesRewarded: z.number().optional(),
+  finishRewarded: z.boolean().optional(),
 });
 
 const TrainingSchema = z.object({
@@ -172,6 +176,18 @@ const StateSchema = z.object({
   settings: SettingsSchema.optional(),
   dailySnapshots: z.array(DailySnapshotSchema).optional(),
   lastRolloverDate: z.string().optional(),
+  levelRewardedUpTo: z.number().optional(),
+  habitAwards: z
+    .record(
+      z.record(
+        z.object({
+          xp: z.number(),
+          tier: z.enum(["gold", "silver", "bronze"] as const),
+          amount: z.number(),
+        }),
+      ),
+    )
+    .optional(),
 });
 
 const VaultEnvelope = z.object({

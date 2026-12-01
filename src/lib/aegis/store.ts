@@ -27,6 +27,7 @@ import {
   weekStartKey,
 } from "./snapshots";
 import { totalXp, xpToLevel } from "./leveling";
+import { habitReward, questReward } from "./rewards";
 
 const KEY = "aegis.os.v2";
 const LEGACY_KEY = "aegis.os.v1";
@@ -155,6 +156,9 @@ function ensureShape(parsed: Partial<AegisState>): AegisState {
     library: parsed.library ?? [],
     habits: parsed.habits ?? [],
     habitLogs: parsed.habitLogs ?? {},
+    habitAwards: parsed.habitAwards ?? {},
+    levelRewardedUpTo:
+      parsed.levelRewardedUpTo ?? xpToLevel(totalXp({ ...initial.hero, ...(parsed.hero ?? {}) })),
     dailyNotes: parsed.dailyNotes ?? [],
     training: parsed.training ?? [],
     trophies: parsed.trophies ?? [],
@@ -284,25 +288,49 @@ function set(next: AegisState) {
       if (def) toastListeners.forEach((l) => l(def.title));
     }
   }
-  // Detect level up
+  // Detect level up: +1 gold per level above the paid high-water mark only
   const newLevel = xpToLevel(totalXp(state.hero));
-  if (newLevel > prevLevel) {
-    // award +1 gold per level gained
-    const gain = newLevel - prevLevel;
-    state = { ...state, coins: { ...state.coins, gold: state.coins.gold + gain } };
+  const rewardedUpTo = state.levelRewardedUpTo ?? prevLevel;
+  if (newLevel > rewardedUpTo) {
+    const gain = newLevel - rewardedUpTo;
+    state = {
+      ...state,
+      levelRewardedUpTo: newLevel,
+      coins: { ...state.coins, gold: state.coins.gold + gain },
+    };
     persist();
     listeners.forEach((l) => l());
-    levelUpListeners.forEach((l) => l({ newLevel, prevLevel }));
+    levelUpListeners.forEach((l) => l({ newLevel, prevLevel: rewardedUpTo }));
+  } else if (state.levelRewardedUpTo === undefined) {
+    state = { ...state, levelRewardedUpTo: rewardedUpTo };
   }
+}
+
+/**
+ * Consecutive-day streak for a habit, derived from the logs. Walks back from today;
+ * if today is unchecked it starts from yesterday so an in-progress day doesn't break it.
+ */
+export function recomputeStreak(
+  habitLogs: AegisState["habitLogs"],
+  habitId: string,
+  today: string,
+): { streak: number; lastCheckedDate?: string } {
+  const cursor = new Date(today + "T12:00:00");
+  if (!habitLogs[today]?.[habitId]) cursor.setDate(cursor.getDate() - 1);
+  let streak = 0;
+  let lastCheckedDate: string | undefined;
+  for (let i = 0; i < 3650; i++) {
+    const key = todayKey(cursor);
+    if (!habitLogs[key]?.[habitId]) break;
+    streak += 1;
+    if (!lastCheckedDate) lastCheckedDate = key;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return { streak, lastCheckedDate };
 }
 
 function awardCoinReward(coins: Record<CoinTier, number>, reward: CoinReward) {
   return { ...coins, [reward.tier]: coins[reward.tier] + reward.amount };
-}
-
-function resolveCoin(explicit: CoinReward | undefined, fallback: CoinReward): CoinReward {
-  if (explicit && explicit.amount > 0) return explicit;
-  return fallback;
 }
 
 function nextOrder<T extends { order?: number }>(arr: T[]): number {
@@ -417,7 +445,7 @@ export const aegis = {
   completeQuest(qid: string) {
     const q = state.quests.find((x) => x.id === qid);
     if (!q || q.completedAt) return;
-    const reward = resolveCoin(q.coinReward, { tier: q.tier, amount: 1 });
+    const reward = questReward(q);
     set({
       ...state,
       quests: state.quests.map((x) => (x.id === qid ? { ...x, completedAt: Date.now() } : x)),
@@ -554,7 +582,16 @@ export const aegis = {
   updateBook(bookId: string, patch: Partial<Omit<Book, "id">>) {
     set({
       ...state,
-      library: state.library.map((b) => (b.id === bookId ? { ...b, ...patch } : b)),
+      library: state.library.map((b) => {
+        if (b.id !== bookId) return b;
+        const next = { ...b, ...patch };
+        // Edits never pay out and never lower the rewarded marks; raising pagesRead by edit
+        // forfeits payment for those pages.
+        next.pagesRewarded = Math.max(b.pagesRewarded ?? b.pagesRead, next.pagesRead);
+        next.finishRewarded =
+          (b.finishRewarded ?? !!b.finishedAt) || next.pagesRead >= next.totalPages;
+        return next;
+      }),
     });
   },
   reorderBooks(orderedIds: string[]) {
@@ -570,15 +607,17 @@ export const aegis = {
     const book = state.library.find((b) => b.id === bookId);
     if (!book) return;
     const nextRead = Math.min(book.totalPages, book.pagesRead + pages);
-    const pagesGained = nextRead - book.pagesRead;
+    // Only pages above the high-water mark pay (legacy books: pages read so far count as paid).
+    const prevRewarded = book.pagesRewarded ?? book.pagesRead;
+    const nextRewarded = Math.max(prevRewarded, nextRead);
     const xpPerPage = Math.max(0, book.xpPerPage ?? 1);
-    const xpGained = pagesGained * xpPerPage;
+    const xpGained = (nextRewarded - prevRewarded) * xpPerPage;
+    const finishPaid = book.finishRewarded ?? !!book.finishedAt;
     const justFinished = nextRead >= book.totalPages && !book.finishedAt;
+    const payFinish = justFinished && !finishPaid;
 
-    // Auto-award: 1 bronze per 10 pages, based on delta of floor(pages/10)
-    const prevBronze = Math.floor(book.pagesRead / 10);
-    const totalEarned = Math.floor(nextRead / 10);
-    const bronzeDelta = Math.max(0, totalEarned - prevBronze);
+    // Auto-award: 1 bronze per 10 pages, based on delta of floor(rewarded/10)
+    const bronzeDelta = Math.max(0, Math.floor(nextRewarded / 10) - Math.floor(prevRewarded / 10));
 
     set({
       ...state,
@@ -587,6 +626,8 @@ export const aegis = {
           ? {
               ...b,
               pagesRead: nextRead,
+              pagesRewarded: nextRewarded,
+              finishRewarded: finishPaid || payFinish,
               finishedAt: justFinished ? Date.now() : b.finishedAt,
             }
           : b,
@@ -598,10 +639,10 @@ export const aegis = {
       coins: {
         ...state.coins,
         bronze: state.coins.bronze + bronzeDelta,
-        silver: state.coins.silver + (justFinished ? 1 : 0),
+        silver: state.coins.silver + (payFinish ? 1 : 0),
       },
     });
-    if (justFinished || bronzeDelta > 0) feedback.coinClink(state.settings);
+    if (payFinish || bronzeDelta > 0) feedback.coinClink(state.settings);
   },
 
   deleteBook(bookId: string) {
@@ -627,75 +668,57 @@ export const aegis = {
       habits: state.habits.map((h) => ({ ...h, order: indexOf.get(h.id) ?? h.order ?? 0 })),
     });
   },
-  toggleHabit(habitId: string, date: string = todayKey()) {
+  toggleHabit(habitId: string, date: string = todayKey()): { ok: boolean; reason?: string } {
     const habit = state.habits.find((h) => h.id === habitId);
-    if (!habit) return;
+    if (!habit) return { ok: false, reason: "Habit not found" };
     const log = { ...(state.habitLogs[date] ?? {}) };
-    const wasChecked = !!log[habitId];
-    const reward = resolveCoin(habit.coinReward, { tier: "bronze", amount: 1 });
+    const awardsForDay = { ...(state.habitAwards?.[date] ?? {}) };
+    const today = todayKey();
 
-    if (wasChecked) {
-      delete log[habitId];
-      const today = todayKey();
-      // Recompute streak when unchecking today: walk back through habitLogs.
-      let nextStreak = habit.streak;
-      let nextLastChecked = habit.lastCheckedDate;
-      if (date === today) {
-        // Find most recent day < today that still has a check
-        const cursor = new Date(today + "T00:00:00");
-        cursor.setDate(cursor.getDate() - 1);
-        const newLogs = { ...state.habitLogs, [date]: log };
-        let streak = 0;
-        let lastDate: string | undefined;
-        // Walk back consecutive days
-        for (let i = 0; i < 365; i++) {
-          const key = todayKey(cursor);
-          if (newLogs[key]?.[habitId]) {
-            streak += 1;
-            if (!lastDate) lastDate = key;
-            cursor.setDate(cursor.getDate() - 1);
-          } else break;
-        }
-        nextStreak = streak;
-        nextLastChecked = lastDate;
+    if (log[habitId]) {
+      const current = habitReward(habit);
+      const paid = awardsForDay[habitId] ?? {
+        xp: habit.xpPerCheck,
+        tier: current.tier,
+        amount: current.amount,
+      };
+      if (state.hero.xp[habit.attribute] < paid.xp) {
+        return { ok: false, reason: "Can't undo: not enough XP left to refund" };
       }
+      if (state.coins[paid.tier] < paid.amount) {
+        return { ok: false, reason: `Can't undo: not enough ${paid.tier} coins to refund` };
+      }
+      delete log[habitId];
+      delete awardsForDay[habitId];
+      const habitLogs = { ...state.habitLogs, [date]: log };
+      if (Object.keys(log).length === 0) delete habitLogs[date];
+      const habitAwards = { ...(state.habitAwards ?? {}), [date]: awardsForDay };
+      if (Object.keys(awardsForDay).length === 0) delete habitAwards[date];
+      const streakInfo = recomputeStreak(habitLogs, habitId, today);
       set({
         ...state,
-        habits: state.habits.map((h) =>
-          h.id === habitId ? { ...h, streak: nextStreak, lastCheckedDate: nextLastChecked } : h,
-        ),
-        habitLogs: { ...state.habitLogs, [date]: log },
+        habits: state.habits.map((h) => (h.id === habitId ? { ...h, ...streakInfo } : h)),
+        habitLogs,
+        habitAwards,
         hero: {
           ...state.hero,
-          xp: {
-            ...state.hero.xp,
-            [habit.attribute]: Math.max(0, state.hero.xp[habit.attribute] - habit.xpPerCheck),
-          },
+          xp: { ...state.hero.xp, [habit.attribute]: state.hero.xp[habit.attribute] - paid.xp },
         },
-        coins: {
-          ...state.coins,
-          [reward.tier]: Math.max(0, state.coins[reward.tier] - reward.amount),
-        },
+        coins: { ...state.coins, [paid.tier]: state.coins[paid.tier] - paid.amount },
       });
-      return;
+      return { ok: true };
     }
 
+    const reward = habitReward(habit);
     log[habitId] = true;
-    const today = todayKey();
-    const yesterday = todayKey(new Date(Date.now() - 86400000));
-    let streak = habit.streak;
-    let lastCheckedDate = habit.lastCheckedDate;
-    if (date === today) {
-      if (habit.lastCheckedDate === yesterday) streak = streak + 1;
-      else if (habit.lastCheckedDate === today) streak = Math.max(1, streak);
-      else streak = 1;
-      lastCheckedDate = today;
-    }
-
+    awardsForDay[habitId] = { xp: habit.xpPerCheck, tier: reward.tier, amount: reward.amount };
+    const habitLogs = { ...state.habitLogs, [date]: log };
+    const streakInfo = recomputeStreak(habitLogs, habitId, today);
     set({
       ...state,
-      habits: state.habits.map((h) => (h.id === habitId ? { ...h, streak, lastCheckedDate } : h)),
-      habitLogs: { ...state.habitLogs, [date]: log },
+      habits: state.habits.map((h) => (h.id === habitId ? { ...h, ...streakInfo } : h)),
+      habitLogs,
+      habitAwards: { ...(state.habitAwards ?? {}), [date]: awardsForDay },
       hero: {
         ...state.hero,
         xp: {
@@ -706,9 +729,10 @@ export const aegis = {
       coins: awardCoinReward(state.coins, reward),
     });
     feedback.coinClink(state.settings);
+    return { ok: true };
   },
   toggleHabitToday(habitId: string) {
-    aegis.toggleHabit(habitId, todayKey());
+    return aegis.toggleHabit(habitId, todayKey());
   },
   deleteHabit(habitId: string) {
     set({ ...state, habits: state.habits.filter((h) => h.id !== habitId) });

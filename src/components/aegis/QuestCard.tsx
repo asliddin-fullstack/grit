@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { questReward } from "@/lib/aegis/rewards";
 import { ATTR_META, type CoinTier, type Quest } from "@/lib/aegis/types";
 import { aegis, useAegis } from "@/lib/aegis/store";
 import { tagStyle } from "@/lib/aegis/tags";
@@ -32,7 +33,7 @@ export function QuestCard({
   const attr = ATTR_META[quest.attribute];
   const done = !!quest.completedAt;
   const linkedGoal = quest.goalId ? state.goals.find((g) => g.id === quest.goalId) : undefined;
-  const reward = quest.coinReward ?? { tier: quest.tier, amount: 1 };
+  const reward = questReward(quest);
   const isGrid = variant === "grid";
 
   return (

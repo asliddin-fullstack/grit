@@ -79,6 +79,10 @@ export interface Book {
   /** XP awarded per page read. Defaults to 1 when unset. */
   xpPerPage?: number;
   order?: number;
+  /** High-water mark of pages that have already paid XP/bronze. */
+  pagesRewarded?: number;
+  /** True once the finish bonus has been paid (never re-paid). */
+  finishRewarded?: boolean;
 }
 
 export interface Habit {
@@ -244,6 +248,10 @@ export interface AegisState {
   lastRolloverDate?: string;
   lastWeeklySnapshotDate?: string; // last Sunday we ran the weekly snapshot job
   lastMonthlySnapshotKey?: string; // YYYY-MM we last ran the monthly snapshot job
+  /** Highest level for which the +1 gold level-up bonus has been paid. */
+  levelRewardedUpTo?: number;
+  /** What each habit check actually paid, by date then habit id (refunded exactly on uncheck). */
+  habitAwards?: Record<string, Record<string, { xp: number; tier: CoinTier; amount: number }>>;
 }
 
 export const DEFAULT_SETTINGS: Settings = {

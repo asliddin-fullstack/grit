@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { aegis, todayKey, useAegis } from "@/lib/aegis/store";
 import { ATTR_META, type CoinTier, type Habit } from "@/lib/aegis/types";
-import { autoCoinReward } from "@/lib/aegis/exchange";
+import { habitReward } from "@/lib/aegis/rewards";
+import { toast } from "sonner";
 import { tagStyle } from "@/lib/aegis/tags";
 import { Coin } from "@/components/aegis/Coin";
 import { HabitEditDialog } from "@/components/aegis/HabitEditDialog";
@@ -235,10 +236,7 @@ function HabitRow({
 }) {
   const meta = ATTR_META[h.attribute];
   const state = useAegis();
-  const reward = h.coinReward ?? {
-    tier: "bronze" as CoinTier,
-    amount: autoCoinReward(h.xpPerCheck).amount,
-  };
+  const reward = habitReward(h);
   const best = useMemo(() => longestStreak(h.id, state.habitLogs), [h.id, state.habitLogs]);
   return (
     <div
@@ -254,7 +252,8 @@ function HabitRow({
       <button
         onClick={(e) => {
           e.stopPropagation();
-          aegis.toggleHabit(h.id, selectedDate);
+          const r = aegis.toggleHabit(h.id, selectedDate);
+          if (!r.ok && r.reason) toast.error(r.reason);
         }}
         className={`size-7 shrink-0 rounded border-2 flex items-center justify-center text-sm transition-all ${
           checked
@@ -306,7 +305,8 @@ function HabitRow({
               title={`${d} · ${done ? "done" : "missed"}`}
               onClick={(e) => {
                 e.stopPropagation();
-                aegis.toggleHabit(h.id, d);
+                const r = aegis.toggleHabit(h.id, d);
+                if (!r.ok && r.reason) toast.error(r.reason);
               }}
               className={`w-5 h-5 rounded-[3px] border transition-colors ${
                 done

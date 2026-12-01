@@ -111,9 +111,19 @@ function build(): TrophyDef[] {
     criterion: "Check every habit 7 days running",
     check: (s) => {
       if (s.habits.length === 0) return false;
-      const days = Object.keys(s.habitLogs).sort().slice(-7);
-      if (days.length < 7) return false;
-      return days.every((d) => s.habits.every((h) => s.habitLogs[d]?.[h.id]));
+      const complete = (d: string) => s.habits.every((h) => s.habitLogs[d]?.[h.id]);
+      // Any run of 7 consecutive calendar days on which every habit was checked.
+      for (const start of Object.keys(s.habitLogs)) {
+        const cursor = new Date(start + "T12:00:00");
+        let ok = true;
+        for (let i = 0; i < 7 && ok; i++) {
+          const key = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, "0")}-${String(cursor.getDate()).padStart(2, "0")}`;
+          if (!complete(key)) ok = false;
+          cursor.setDate(cursor.getDate() + 1);
+        }
+        if (ok) return true;
+      }
+      return false;
     },
   });
 
@@ -185,7 +195,9 @@ function build(): TrophyDef[] {
     category: "review",
     title: "First Weekly Review",
     criterion: "Have a full 7 days of activity",
-    check: (s) => Object.keys(s.habitLogs).length >= 7 || s.dailySnapshots.length >= 7,
+    check: (s) =>
+      Object.values(s.habitLogs).filter((d) => Object.keys(d).length > 0).length >= 7 ||
+      s.dailySnapshots.length >= 7,
   });
   out.push({
     id: "review-first-monthly",
