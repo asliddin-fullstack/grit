@@ -1,10 +1,11 @@
-<!-- LOVABLE:BEGIN -->
-> [!IMPORTANT]
-> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
-> published git history — force pushing, or rebasing/amending/squashing commits
-> that are already pushed — as it rewrites history on Lovable's side and the
-> user will likely lose their project history.
->
-> Commits you push to the connected branch sync back to Lovable and show up in
-> the editor, so keep the branch in a working state.
-<!-- LOVABLE:END -->
+# Agent notes
+
+- Package manager: **npm** (no bun/pnpm/yarn). Use `npm install` so `package-lock.json` stays in sync.
+- Before committing, run and keep green:
+  - `npm run typecheck` (tsc --noEmit)
+  - `npm run lint` (eslint, 0 errors)
+  - `npm test` (vitest)
+  - `npm run build` (Vite + Nitro → Cloudflare Workers bundle in `.output/`)
+- Backend is a self-hosted Supabase project; schema changes go in a new file under
+  `supabase/migrations/` and `src/integrations/supabase/types.ts` must be updated to match.
+- Deployment steps live in `docs/DEPLOY.md`.

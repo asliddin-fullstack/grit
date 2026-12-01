@@ -1,1 +1,27 @@
-project_id = "lsayvrwydnxhffxzjqts"
+# Supabase CLI config. Only used for local development (`npx supabase start`);
+# the hosted project is linked with `npx supabase link --project-ref <ref>` and
+# configured in the Supabase dashboard (see docs/DEPLOY.md).
+project_id = "aegis-os"
+
+[api]
+port = 54321
+schemas = ["public", "graphql_public"]
+
+[db]
+port = 54322
+major_version = 17
+
+[auth]
+site_url = "http://localhost:8080"
+additional_redirect_urls = ["http://localhost:8080/**"]
+
+[auth.email]
+enable_signup = true
+
+[auth.external.google]
+enabled = false
+client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
+
+[storage]
+file_size_limit = "2MiB"

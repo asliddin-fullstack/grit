@@ -42,3 +42,7 @@ playwright-report/
 
 # Agent scratch
 .superpowers/
+
+# Supabase CLI
+supabase/.temp/
+supabase/.branches/

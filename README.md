@@ -1,29 +1,58 @@
-# Welcome to your Lovable project
+# AEGIS.OS
 
-This project was built with [Lovable](https://lovable.dev).
+A gamified life-management RPG. Track habits, quests and focus sessions, earn XP and gold,
+climb the ranks and level up your real-world hero.
 
-## Build with Lovable
+- **Frontend:** React 19, TanStack Start / Router, Tailwind CSS 4
+- **Backend:** Supabase (Auth with Google + email magic link, Postgres with RLS, Storage)
+- **Hosting:** Cloudflare Workers (built with Vite + Nitro, `cloudflare-module` preset)
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Progress is stored locally and synced to your Supabase account (`hero_state` table) so it follows
+you across devices. You can export / import an (optionally encrypted) vault from Settings.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+## Local development
 
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Requirements: Node.js 22+ and npm.
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+npm install
+cp .env.example .env   # fill in your Supabase URL + publishable key
+npm run dev            # http://localhost:8080
 ```
 
-## Built with
+### Environment variables
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+| Name                            | Where                       | Notes                                   |
+| ------------------------------- | --------------------------- | --------------------------------------- |
+| `VITE_SUPABASE_URL`             | `.env` (build time, public) | `https://<project-ref>.supabase.co`     |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | `.env` (build time, public) | `sb_publishable_…` (or legacy anon key) |
+
+Both are inlined into the bundle by Vite, so they must be present when you run `dev`, `build`
+or `deploy`. No server-side secrets are needed.
+
+## Scripts
+
+| Script              | What it does                                                 |
+| ------------------- | ------------------------------------------------------------ |
+| `npm run dev`       | Vite dev server on port 8080                                 |
+| `npm run build`     | Production build to `.output/` (Cloudflare Worker + assets)  |
+| `npm run preview`   | Preview the production build                                 |
+| `npm run deploy`    | Build, then `wrangler deploy` to Cloudflare Workers          |
+| `npm run db:push`   | Apply `supabase/migrations/*` to the linked Supabase project |
+| `npm run typecheck` | `tsc --noEmit`                                               |
+| `npm run lint`      | ESLint                                                       |
+| `npm test`          | Unit tests (Vitest)                                          |
+| `npm run test:e2e`  | End-to-end tests (Playwright)                                |
+
+## Project layout
+
+- `src/routes/` — file-based routes (`/auth` is public, everything under `_authenticated/` requires sign-in)
+- `src/lib/aegis/` — game state, economy, scheduler, backup/vault
+- `src/integrations/supabase/` — Supabase client and generated database types
+- `supabase/migrations/` — database schema, RPCs and storage policies
+- `wrangler.jsonc` — Cloudflare Worker name / compatibility settings
+
+## Deploy
+
+See **[docs/DEPLOY.md](docs/DEPLOY.md)** for the full step-by-step guide (Supabase project,
+Google OAuth, Cloudflare Workers, custom domain, data migration).

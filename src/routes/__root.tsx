@@ -12,7 +12,6 @@ import { useEffect, type ReactNode } from "react";
 import { Toaster } from "sonner";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SideRail } from "../components/aegis/SideRail";
 import { disconnectCloud, useAegis } from "../lib/aegis/store";
 import { supabase } from "../integrations/supabase/client";
@@ -45,7 +44,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   const err = error instanceof Error ? error : new Error(String(error));
   useEffect(() => {
-    reportLovableError(err, { boundary: "tanstack_root_error_component" });
+    console.error("[AEGIS.OS] Unhandled route error", err);
   }, [err]);
   return (
     <div className="flex min-h-screen items-center justify-center bg-dota-bg px-4">
@@ -74,18 +73,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "AEGIS.OS — Hero Management System" },
       {
         name: "description",
-        content: "A Dota 2-inspired life management RPG. Level up your real-world hero.",
+        content: "A gamified life-management RPG. Level up your real-world hero.",
       },
       { name: "theme-color", content: "#c2a676" },
       { property: "og:title", content: "AEGIS.OS — Hero Management System" },
       { name: "twitter:title", content: "AEGIS.OS — Hero Management System" },
       {
         property: "og:description",
-        content: "A Dota 2-inspired life management RPG. Level up your real-world hero.",
+        content: "A gamified life-management RPG. Level up your real-world hero.",
       },
       {
         name: "twitter:description",
-        content: "A Dota 2-inspired life management RPG. Level up your real-world hero.",
+        content: "A gamified life-management RPG. Level up your real-world hero.",
       },
       { name: "twitter:card", content: "summary" },
       { property: "og:type", content: "website" },

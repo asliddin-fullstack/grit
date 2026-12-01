@@ -1,0 +1,16 @@
+// Cloudflare Workers config for AEGIS.OS.
+//
+// `npm run build` (Nitro, preset "cloudflare-module") merges this file into
+// .output/server/wrangler.json, filling in `main` (.output/server/index.mjs) and
+// `assets` (.output/public, binding ASSETS), and writes .wrangler/deploy/config.json
+// so that `npx wrangler deploy` run from the repo root deploys that generated config.
+// Do not set `main` / `assets` here: Nitro overrides them.
+//
+// No `vars`: the only runtime config is the Supabase URL + publishable key, which are
+// inlined at build time from .env (VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY).
+{
+  "name": "aegis-os",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+}

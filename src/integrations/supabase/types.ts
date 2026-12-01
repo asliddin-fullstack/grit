@@ -13,16 +13,19 @@ export type Database = {
           state: Json;
           updated_at: string;
           user_id: string;
+          version: number;
         };
         Insert: {
           state?: Json;
           updated_at?: string;
           user_id: string;
+          version?: number;
         };
         Update: {
           state?: Json;
           updated_at?: string;
           user_id?: string;
+          version?: number;
         };
         Relationships: [];
       };
@@ -31,7 +34,11 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      delete_my_account: { Args: never; Returns: undefined };
+      save_hero_state: {
+        Args: { p_expected_version: number; p_state: Json };
+        Returns: number;
+      };
     };
     Enums: {
       [_ in never]: never;

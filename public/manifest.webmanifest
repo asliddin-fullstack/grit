@@ -1,7 +1,7 @@
 {
   "name": "AEGIS.OS — Hero Management",
   "short_name": "AEGIS.OS",
-  "description": "A Dota 2-inspired life management RPG. Level up your real-world hero.",
+  "description": "A gamified life-management RPG. Level up your real-world hero.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
