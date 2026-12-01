@@ -78,7 +78,12 @@ export function SettingsDialog({
     onClose();
     await queryClient.cancelQueries();
     queryClient.clear();
-    disconnectCloud({ forget: true });
+    // Let the final save land (and the local cache be cleared) before the token goes away,
+    // but never block sign-out for long; an unsaved cache stays and uploads next sign-in.
+    await Promise.race([
+      disconnectCloud({ forget: true }),
+      new Promise<void>((resolve) => setTimeout(resolve, 3000)),
+    ]);
     await supabase.auth.signOut();
     navigate({ to: "/auth", replace: true });
   }

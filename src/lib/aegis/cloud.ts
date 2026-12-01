@@ -1,10 +1,10 @@
 // Cloud sync for the single per-user `hero_state` row.
 //
 // - Saves go through the `save_hero_state(p_state, p_expected_version)` RPC (compare-and-swap).
-//   Every saved state carries a client nonce `__saveId`; nonces of saves whose response has
-//   not been seen yet are kept in `pending` (memory + cache). A remote row carrying one of our
-//   pending nonces is our own write (e.g. the response was lost when the tab closed), never a
-//   conflict.
+//   Every saved state carries a client nonce `__saveId`. Nonces of saves whose response has
+//   not been seen are kept in `pending`, recently confirmed ones in `confirmed` (memory +
+//   cache). A remote row carrying one of those nonces is our own write (e.g. the response was
+//   lost when the tab closed), never a conflict. Saves are never sent with a guessed version.
 // - On a real `version_conflict` the remote row wins: it replaces local state, the user sees
 //   CONFLICT_MESSAGE, and the local edit pending at that moment is dropped (accepted trade-off).
 // - Every local change is mirrored to localStorage `aegis.os.v2.<uid>` as
@@ -13,10 +13,13 @@
 //   version, or when the remote row is one of our pending saves.
 // - Network failures switch to the cache + "offline" status and retry with backoff (2s → 60s);
 //   the backoff only resets after a successful save or load.
-// - On `pagehide` / `visibilitychange=hidden` the latest state is sent with a raw
-//   `fetch(..., { keepalive: true })` (supabase-js builders are lazy and await the session
-//   first, so they cannot be relied on while the page unloads). Bodies over the keepalive
-//   limit fall back to the normal RPC + the dirty cache.
+// - On `pagehide` / `visibilitychange=hidden` with nothing in flight, the latest state is sent
+//   with a raw `fetch(..., { keepalive: true })` at the known version (supabase-js builders
+//   are lazy and await the session first, so they can't be relied on while the page unloads).
+//   Bodies over the keepalive limit fall back to the normal RPC. If a save is already in
+//   flight nothing extra is sent: the dirty cache (state, base version, pending ids) is written
+//   synchronously, the follow-up save runs if the page survives, and otherwise the next load
+//   recovers it.
 //
 // Dependency direction: store.ts imports this module (never the reverse). The store registers
 // an adapter so this module can read and replace state without importing it.
@@ -43,6 +46,7 @@ const RETRY_MAX_MS = 60_000;
 /** Browsers cap the total in-flight keepalive body size at 64 KiB; stay below it. */
 export const KEEPALIVE_MAX_BYTES = 60_000;
 const MAX_PENDING = 10;
+const MAX_CONFIRMED = 20;
 export const SAVE_ID_FIELD = "__saveId";
 export const LEGACY_KEYS = ["aegis.os.v2", "aegis.os.v1"] as const;
 export const cacheKey = (uid: string) => `aegis.os.v2.${uid}`;
@@ -54,6 +58,7 @@ interface CacheEntry {
   version: number | null;
   dirty: boolean;
   pending: string[];
+  confirmed: string[];
   savedAt: number;
 }
 
@@ -150,6 +155,10 @@ function removeKey(key: string) {
   }
 }
 
+function stringList(v: unknown): string[] {
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+}
+
 function readCache(uid: string): CacheEntry | null {
   try {
     const raw = localStorage.getItem(cacheKey(uid));
@@ -160,9 +169,8 @@ function readCache(uid: string): CacheEntry | null {
       state: parsed.state,
       version: typeof parsed.version === "number" ? parsed.version : null,
       dirty: parsed.dirty === true,
-      pending: Array.isArray(parsed.pending)
-        ? parsed.pending.filter((x): x is string => typeof x === "string")
-        : [],
+      pending: stringList(parsed.pending),
+      confirmed: stringList(parsed.confirmed),
       savedAt: parsed.savedAt ?? 0,
     };
   } catch {
@@ -269,13 +277,16 @@ class CloudSession {
   retrying = false;
   /** Nonces of saves sent whose success response has not been processed. */
   private pending: string[] = [];
+  /** Nonces of our recently confirmed saves (a row carrying one is still our own state). */
+  private confirmed: string[] = [];
+  /** Result of the most recent primary save (used by the close-flush). */
+  private lastResult: "ok" | "failed" | null = null;
   private usedLegacy = false;
   private finalState: unknown = undefined;
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private retryDelay = RETRY_MIN_MS;
   inFlight: Promise<void> | null = null;
-  private inFlightExpected = 0;
   private again = false;
 
   constructor(readonly uid: string) {}
@@ -300,6 +311,7 @@ class CloudSession {
         version: this.version,
         dirty: this.dirty,
         pending: this.pending,
+        confirmed: this.confirmed,
         savedAt: Date.now(),
       };
       localStorage.setItem(cacheKey(this.uid), JSON.stringify(entry));
@@ -315,6 +327,7 @@ class CloudSession {
     this.version = cache.version;
     this.dirty = cache.dirty;
     this.pending = cache.pending;
+    this.confirmed = cache.confirmed;
     this.ready = true;
     return true;
   }
@@ -339,16 +352,24 @@ class CloudSession {
     this.enterRetry(res.network);
   }
 
-  /** The remote row was written by one of our saves whose response we never processed. */
+  /** The remote row was written by one of our own saves (pending or recently confirmed). */
   private isOurs(row: RemoteRow): boolean {
     const id = saveIdOf(row.state);
-    return id !== null && this.pending.includes(id);
+    return id !== null && (this.pending.includes(id) || this.confirmed.includes(id));
+  }
+
+  private confirm(id: string) {
+    const idx = this.pending.indexOf(id);
+    // Saves sent before this one are superseded: the server has moved past them.
+    if (idx >= 0) this.pending = this.pending.slice(idx + 1);
+    if (!this.confirmed.includes(id)) {
+      this.confirmed = [...this.confirmed, id].slice(-MAX_CONFIRMED);
+    }
   }
 
   private adoptOwn(row: RemoteRow) {
     const id = saveIdOf(row.state);
-    const idx = id ? this.pending.indexOf(id) : -1;
-    if (idx >= 0) this.pending = this.pending.slice(idx + 1);
+    if (id) this.confirm(id);
     this.version = row.version;
     this.writeCache();
   }
@@ -372,13 +393,15 @@ class CloudSession {
       await this.flush();
       return;
     }
-    const lostLocalEdits = this.ready && this.dirty;
+    const lostLocalEdits = this.ready && this.dirty && !this.isOurs(row);
+    const ownId = this.isOurs(row) ? saveIdOf(row.state) : null;
     adapter?.replace(stripMeta(row.state));
     this.ready = true;
     this.usedLegacy = false;
     this.version = remoteVersion;
     this.dirty = false;
     this.pending = [];
+    this.confirmed = ownId ? [ownId] : [];
     this.retryDelay = RETRY_MIN_MS;
     this.writeCache();
     this.status("saved");
@@ -429,10 +452,7 @@ class CloudSession {
   }
 
   private onSaved(saveId: string, snapshot: unknown, newVersion: number) {
-    // Saves sent before this one are superseded (the server has moved past them); keep later
-    // ones, which may still be in flight.
-    const idx = this.pending.indexOf(saveId);
-    this.pending = idx >= 0 ? this.pending.slice(idx + 1) : this.pending;
+    this.confirm(saveId);
     this.version = Math.max(this.version ?? 0, newVersion);
     if (this.stateNow() === snapshot) this.dirty = false;
     this.retryDelay = RETRY_MIN_MS;
@@ -453,9 +473,9 @@ class CloudSession {
       return Promise.resolve();
     }
     if (this.inFlight) {
-      // The tab may be closing: send the latest state now, based on the in-flight save
-      // landing. Whatever happens, the normal follow-up below (or the next load) sorts it out.
-      if (opts.keepalive) this.speculativeSend(true);
+      // Never send with a guessed version. Make sure the dirty cache is on disk (the tab may
+      // be closing) and save again with the real version once the in-flight response is in.
+      this.writeCache();
       this.again = true;
       return this.inFlight;
     }
@@ -464,9 +484,10 @@ class CloudSession {
     const sent = this.send(snapshot, expected, opts.keepalive ?? false);
     if (!sent) return Promise.resolve();
     this.status("saving");
-    this.inFlightExpected = expected;
+    this.lastResult = null;
     const run = (async () => {
       const result = await settle(sent.request);
+      this.lastResult = result.error ? "failed" : "ok";
       if (this.discarded) return;
       if (!result.error) {
         this.onSaved(sent.saveId, snapshot, Number(result.data));
@@ -488,19 +509,6 @@ class CloudSession {
       }
     });
     return this.inFlight;
-  }
-
-  /** While a save is in flight, send the latest state assuming the in-flight one lands. */
-  private speculativeSend(keepalive: boolean) {
-    const snapshot = this.stateNow();
-    const sent = this.send(snapshot, this.inFlightExpected + 1, keepalive);
-    if (!sent) return;
-    void settle(sent.request).then((result) => {
-      // Errors are fine here: the follow-up save or the dirty cache covers them.
-      if (!this.discarded && !result.error) {
-        this.onSaved(sent.saveId, snapshot, Number(result.data));
-      }
-    });
   }
 
   /** Page is being hidden or unloaded: send any unsaved state right now. */
@@ -530,6 +538,7 @@ class CloudSession {
     this.version = res.row.version;
     this.dirty = false;
     this.pending = [];
+    this.confirmed = [];
     this.again = false;
     this.clearSaveTimer();
     adapter?.replace(stripMeta(res.row.state));
@@ -591,10 +600,11 @@ class CloudSession {
   }
 
   /**
-   * Stop this session. With `flush`, send the unsaved state once (and only once); with
-   * `forget`, remove the cache as soon as nothing unsaved is left in it.
+   * Stop this session. With `flush`, send the unsaved state once (and only once, after any
+   * in-flight save has answered, with the real version); with `forget`, remove the cache as
+   * soon as nothing unsaved is left in it. Resolves when that final step is done.
    */
-  close(flush: boolean, forget = false) {
+  async close(flush: boolean, forget = false): Promise<void> {
     if (this.closed) return;
     if (flush && this.ready) this.finalState = adapter?.getState();
     else this.discarded = true;
@@ -616,16 +626,23 @@ class CloudSession {
       return;
     }
     this.writeCache();
+    if (this.inFlight) {
+      await this.inFlight;
+      // A failed/conflicted in-flight save leaves the real version unknown: keep the cache.
+      if (this.lastResult !== "ok" || this.discarded) return;
+      if (!this.dirty) {
+        forgetIfClean();
+        return;
+      }
+    }
     if (this.version === null || this.retrying) return; // keep the dirty cache for next load
     const snapshot = this.finalState;
-    const expected = this.inFlight ? this.inFlightExpected + 1 : this.version;
-    const sent = this.send(snapshot, expected, false);
+    const sent = this.send(snapshot, this.version, false);
     if (!sent) return;
-    void settle(sent.request).then((result) => {
-      if (this.discarded || result.error) return;
-      this.onSaved(sent.saveId, snapshot, Number(result.data));
-      forgetIfClean();
-    });
+    const result = await settle(sent.request);
+    if (this.discarded || result.error) return;
+    this.onSaved(sent.saveId, snapshot, Number(result.data));
+    forgetIfClean();
   }
 }
 
@@ -670,12 +687,13 @@ export async function connectCloud(userId: string): Promise<void> {
  * Stop syncing and reset to the default state. By default a pending save is flushed once.
  * `forget: true` (explicit sign-out) also removes this user's cache once nothing is unsaved.
  */
-export function disconnectCloud(opts: { flush?: boolean; forget?: boolean } = {}) {
+export function disconnectCloud(opts: { flush?: boolean; forget?: boolean } = {}): Promise<void> {
   const session = current;
   current = null;
-  session?.close(opts.flush !== false, opts.forget === true);
+  const done = session?.close(opts.flush !== false, opts.forget === true) ?? Promise.resolve();
   adapter?.reset();
   setStatus("saved");
+  return done.catch(() => undefined);
 }
 
 /** Save immediately if there are unsaved changes. */

@@ -162,6 +162,7 @@ const readCache = (uid: string) =>
     state: { hero: { name: string } };
     version: number;
     dirty: boolean;
+    pending?: string[];
   } | null;
 
 function remoteRow(name: string, version: number): Row {
@@ -452,55 +453,102 @@ describe("cloud sync: page lifecycle", () => {
     await connect(uid);
   }
 
-  it("tab close during an in-flight save keeps the latest edit, without a conflict toast", async () => {
+  it("hide during an in-flight save (page stays alive): one follow-up save with the real version", async () => {
     h.server.row = remoteRow("R", 1);
     await connect("u10");
-    h.server.rpcMode = "lost"; // edit1 lands on the server, its response never arrives
+    h.server.rpcMode = "hold";
     store.aegis.setHero({ name: "edit1" });
     await vi.advanceTimersByTimeAsync(1000);
-    expect(h.server.row?.version).toBe(2);
+    expect(saveCalls()).toHaveLength(1);
     store.aegis.setHero({ name: "edit2" });
-    h.server.fetchMode = "fail"; // the keepalive doesn't make it either
     window.dispatchEvent(new Event("pagehide"));
-    expect(fetchCalls()).toHaveLength(1);
-    expect(fetchBody(0).p_expected_version).toBe(2); // based on the in-flight save landing
+    // Nothing extra is sent with a guessed version; the dirty cache is on disk.
+    expect(fetchCalls()).toHaveLength(0);
+    expect(saveCalls()).toHaveLength(1);
     expect(readCache("u10")).toMatchObject({
       version: 1,
       dirty: true,
       state: { hero: { name: "edit2" } },
     });
+    expect(readCache("u10")?.pending).toHaveLength(1);
 
-    await closeTabAndReopen("u10");
+    h.server.rpcMode = "normal";
+    h.server.held.splice(0).forEach((release) => release());
+    await vi.advanceTimersByTimeAsync(5000);
+
+    expect(saveCalls()).toHaveLength(2);
+    expect(lastSaveArgs()).toMatchObject({
+      p_expected_version: 2,
+      p_state: { hero: { name: "edit2" } },
+    });
+    expect(h.server.row).toMatchObject({ version: 3, state: { hero: { name: "edit2" } } });
+    expect(h.toast).not.toHaveBeenCalled();
+    expect(cloud.getSyncStatus()).toBe("saved");
+  });
+
+  it("in-flight save conflicts with device B, then hide: B is never overwritten", async () => {
+    h.server.row = remoteRow("R", 1);
+    await connect("u16");
+    h.server.rpcMode = "hold";
+    store.aegis.setHero({ name: "mine1" });
+    await vi.advanceTimersByTimeAsync(1000);
+    h.server.row = remoteRow("Device B", 2); // B saves before our held request is applied
+    store.aegis.setHero({ name: "mine2" });
+    window.dispatchEvent(new Event("pagehide"));
+    expect(fetchCalls()).toHaveLength(0);
+
+    h.server.rpcMode = "normal";
+    h.server.held.splice(0).forEach((release) => release());
+    await vi.advanceTimersByTimeAsync(5000);
+
+    expect(saveCalls()).toHaveLength(1); // only the conflicted one
+    expect(h.server.row).toMatchObject({ version: 2, state: { hero: { name: "Device B" } } });
+    expect(store.aegis.getState().hero.name).toBe("Device B");
+    expect(h.toast).toHaveBeenCalledWith(cloud.CONFLICT_MESSAGE);
+  });
+
+  it("unload during an in-flight save: the next load recovers the latest edit via the pending id", async () => {
+    h.server.row = remoteRow("R", 1);
+    await connect("u11");
+    h.server.rpcMode = "lost"; // edit1 lands on the server, its response never arrives
+    store.aegis.setHero({ name: "edit1" });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(h.server.row?.version).toBe(2);
+    store.aegis.setHero({ name: "edit2" });
+    window.dispatchEvent(new Event("pagehide"));
+    expect(fetchCalls()).toHaveLength(0);
+
+    await closeTabAndReopen("u11");
 
     expect(store.aegis.getState().hero.name).toBe("edit2");
     expect(h.server.row).toMatchObject({ version: 3, state: { hero: { name: "edit2" } } });
     expect(lastSaveArgs().p_expected_version).toBe(2);
     expect(h.toast).not.toHaveBeenCalled();
-    expect(readCache("u10")).toMatchObject({ version: 3, dirty: false, pending: [] });
+    expect(readCache("u11")).toMatchObject({ version: 3, dirty: false, pending: [] });
     expect(store.aegis.getState()).not.toHaveProperty("__saveId");
   });
 
-  it("tab close after the keepalive landed (response unseen) shows no conflict toast", async () => {
+  it("a remote row carrying a recently confirmed own id is adopted, not a conflict", async () => {
     h.server.row = remoteRow("R", 1);
-    await connect("u11");
-    h.server.rpcMode = "lost";
-    store.aegis.setHero({ name: "edit1" });
+    await connect("u17");
+    store.aegis.setHero({ name: "saved" });
     await vi.advanceTimersByTimeAsync(1000);
-    store.aegis.setHero({ name: "edit2" });
-    h.server.fetchMode = "lost"; // lands as v3, response never processed
-    window.dispatchEvent(new Event("pagehide"));
-    expect(h.server.row).toMatchObject({ version: 3, state: { hero: { name: "edit2" } } });
-
-    await closeTabAndReopen("u11");
-
-    expect(store.aegis.getState().hero.name).toBe("edit2");
+    expect(h.server.row?.version).toBe(2);
+    // Simulate our client believing it is one version behind its own confirmed save.
+    const cache = readCache("u17")!;
+    localStorage.setItem(
+      "aegis.os.v2.u17",
+      JSON.stringify({ ...cache, version: 1, dirty: true, pending: [] }),
+    );
+    await closeTabAndReopen("u17");
     expect(h.toast).not.toHaveBeenCalled();
-    expect(readCache("u11")).toMatchObject({ dirty: false });
+    expect(h.server.row?.version).toBe(3);
+    expect(store.aegis.getState().hero.name).toBe("saved");
   });
 });
 
 describe("cloud sync: session isolation and cache hygiene", () => {
-  it("a closed session sends only its single close-flush, never after another user signs in", async () => {
+  it("a closed session never sends after another user signs in", async () => {
     h.server.row = remoteRow("Shared", 1);
     await connect("uA");
     h.server.rpcMode = "hold";
@@ -508,24 +556,37 @@ describe("cloud sync: session isolation and cache hygiene", () => {
     await vi.advanceTimersByTimeAsync(1000);
     expect(saveCalls()).toHaveLength(1); // held in flight
     store.aegis.setHero({ name: "A-edit2" });
-    store.disconnectCloud(); // sign-out: one close-flush
-    expect(saveCalls()).toHaveLength(2);
-    expect(lastSaveArgs()).toMatchObject({
-      p_expected_version: 2,
-      p_state: { hero: { name: "A-edit2" } },
-    });
-    const atClose = saveCalls().length;
+    void store.disconnectCloud(); // waits for the in-flight answer before its single flush
+    expect(saveCalls()).toHaveLength(1);
 
     h.server.rpcMode = "normal";
     await connect("uB");
-    const held = h.server.held;
-    h.server.held = [];
-    held.forEach((release) => release());
+    h.server.held.splice(0).forEach((release) => release());
     await vi.advanceTimersByTimeAsync(10_000);
-    const later = saveCalls()
-      .slice(atClose)
-      .map((c) => (c[1] as { p_state: { hero: { name: string } } }).p_state.hero.name);
-    expect(later.filter((n) => n.startsWith("A-"))).toEqual([]);
+    const names = saveCalls().map(
+      (c) => (c[1] as { p_state: { hero: { name: string } } }).p_state.hero.name,
+    );
+    expect(names.filter((n) => n.startsWith("A-"))).toEqual(["A-edit1"]);
+  });
+
+  it("sign-out during an in-flight save sends one final save with the real version", async () => {
+    h.server.row = remoteRow("R", 1);
+    await connect("u18");
+    h.server.rpcMode = "hold";
+    store.aegis.setHero({ name: "e1" });
+    await vi.advanceTimersByTimeAsync(1000);
+    store.aegis.setHero({ name: "e2" });
+    const done = store.disconnectCloud({ forget: true });
+    h.server.rpcMode = "normal";
+    h.server.held.splice(0).forEach((release) => release());
+    await done;
+    expect(saveCalls()).toHaveLength(2);
+    expect(lastSaveArgs()).toMatchObject({
+      p_expected_version: 2,
+      p_state: { hero: { name: "e2" } },
+    });
+    expect(h.server.row?.version).toBe(3);
+    expect(readCache("u18")).toBeNull();
   });
 
   it("explicit sign-out clears the cache once the final save succeeds", async () => {
