@@ -78,8 +78,12 @@ export function SideRail() {
     <>
       <div className="mb-2">
         <Link to="/" className="block">
-          <h1 className="font-display text-2xl font-bold tracking-widest text-dota-gold">AEGIS.OS</h1>
-          <p className="text-[10px] uppercase tracking-[0.3em] text-stone-500 mt-1">Hero Management System</p>
+          <h1 className="font-display text-2xl font-bold tracking-widest text-dota-gold">
+            AEGIS.OS
+          </h1>
+          <p className="text-[10px] uppercase tracking-[0.3em] text-stone-500 mt-1">
+            Hero Management System
+          </p>
         </Link>
       </div>
 
@@ -119,7 +123,9 @@ export function SideRail() {
           style={{ boxShadow: state.timer ? `0 0 24px -10px ${attrColor}` : undefined }}
         >
           <div className="flex justify-between items-center mb-2 gap-2">
-            <span className="text-[10px] font-bold text-stone-500 tracking-tighter uppercase">Match Timer</span>
+            <span className="text-[10px] font-bold text-stone-500 tracking-tighter uppercase">
+              Match Timer
+            </span>
             <span
               className="text-xs font-mono tabular-nums"
               style={{ color: state.timer ? attrColor : "var(--muted-foreground)" }}
@@ -138,7 +144,9 @@ export function SideRail() {
             />
           </div>
           <p className="text-[9px] text-stone-500 mt-2 uppercase tracking-wider truncate">
-            {state.timer ? `Tracking ${ATTR_META[state.timer.attribute].full}` : "No active session"}
+            {state.timer
+              ? `Tracking ${ATTR_META[state.timer.attribute].full}`
+              : "No active session"}
           </p>
           {state.timer ? (
             <div className="mt-3 flex gap-2">

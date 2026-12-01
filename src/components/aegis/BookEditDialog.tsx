@@ -55,7 +55,6 @@ export function BookEditDialog({
     setXpPerPage(book.xpPerPage ?? 1);
   }, [book, open]);
 
-
   if (!book) return null;
 
   return (
@@ -106,7 +105,9 @@ export function BookEditDialog({
           </label>
           <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-widest text-stone-500">Total pages</span>
+              <span className="text-[10px] uppercase tracking-widest text-stone-500">
+                Total pages
+              </span>
               <input
                 type="number"
                 min={1}
@@ -116,7 +117,9 @@ export function BookEditDialog({
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-widest text-stone-500">Pages read</span>
+              <span className="text-[10px] uppercase tracking-widest text-stone-500">
+                Pages read
+              </span>
               <input
                 type="number"
                 min={0}
@@ -127,7 +130,9 @@ export function BookEditDialog({
             </label>
           </div>
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-500">XP per page</span>
+            <span className="text-[10px] uppercase tracking-widest text-stone-500">
+              XP per page
+            </span>
             <input
               type="number"
               min={0}

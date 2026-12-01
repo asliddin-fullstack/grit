@@ -22,8 +22,6 @@ import {
 } from "@dnd-kit/sortable";
 import { SortableItem } from "@/components/aegis/Sortable";
 
-
-
 export const Route = createFileRoute("/_authenticated/library")({
   head: () => ({
     meta: [
@@ -86,7 +84,6 @@ function LibraryPage() {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
   const library = [...state.library].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
-
   function handleDragEnd(e: DragEndEvent) {
     const { active, over } = e;
     if (!over || active.id === over.id) return;
@@ -96,7 +93,6 @@ function LibraryPage() {
     if (oldIdx < 0 || newIdx < 0) return;
     aegis.reorderBooks(arrayMove(ids, oldIdx, newIdx));
   }
-
 
   const listCls =
     view === "grid"
@@ -171,8 +167,6 @@ function LibraryPage() {
   );
 }
 
-
-
 function BookCard({
   book,
   variant,
@@ -236,7 +230,11 @@ function BookCard({
       <div className="flex-1 min-w-0 flex flex-col gap-3">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <h3 className={`font-display text-white text-base ${isList ? "truncate" : "line-clamp-2"}`}>{book.title}</h3>
+            <h3
+              className={`font-display text-white text-base ${isList ? "truncate" : "line-clamp-2"}`}
+            >
+              {book.title}
+            </h3>
             {book.author ? <p className="text-xs text-stone-500 truncate">{book.author}</p> : null}
             {book.url && isSafeUrl(book.url) ? (
               <a
@@ -306,7 +304,6 @@ function BookCard({
             </button>
           </div>
         )}
-
       </div>
     </div>
   );

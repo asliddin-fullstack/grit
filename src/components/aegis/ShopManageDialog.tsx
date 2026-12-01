@@ -49,7 +49,10 @@ export function ShopManageDialog({ trigger, onToast }: Props) {
             <TabsTrigger value="add" className="uppercase tracking-widest text-xs font-display">
               Add Reward
             </TabsTrigger>
-            <TabsTrigger value="exchange" className="uppercase tracking-widest text-xs font-display">
+            <TabsTrigger
+              value="exchange"
+              className="uppercase tracking-widest text-xs font-display"
+            >
               Coin Exchange
             </TabsTrigger>
           </TabsList>
@@ -119,11 +122,34 @@ export function ShopManageDialog({ trigger, onToast }: Props) {
               {BRONZE_PER_GOLD} bronze = 1 gold
             </p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {([
-                { from: "bronze", to: "silver", amount: BRONZE_PER_SILVER, fromColor: "text-amber-700", toColor: "text-stone-300", label: `${BRONZE_PER_SILVER} Bronze → 1 Silver` },
-                { from: "silver", to: "gold", amount: SILVER_PER_GOLD, fromColor: "text-stone-300", toColor: "text-dota-gold", label: `${SILVER_PER_GOLD} Silver → 1 Gold` },
-                { from: "gold", to: "bronze", amount: 1, fromColor: "text-dota-gold", toColor: "text-amber-700", label: `1 Gold → ${BRONZE_PER_GOLD} Bronze` },
-              ] as const).map((swap) => (
+              {(
+                [
+                  {
+                    from: "bronze",
+                    to: "silver",
+                    amount: BRONZE_PER_SILVER,
+                    fromColor: "text-amber-700",
+                    toColor: "text-stone-300",
+                    label: `${BRONZE_PER_SILVER} Bronze → 1 Silver`,
+                  },
+                  {
+                    from: "silver",
+                    to: "gold",
+                    amount: SILVER_PER_GOLD,
+                    fromColor: "text-stone-300",
+                    toColor: "text-dota-gold",
+                    label: `${SILVER_PER_GOLD} Silver → 1 Gold`,
+                  },
+                  {
+                    from: "gold",
+                    to: "bronze",
+                    amount: 1,
+                    fromColor: "text-dota-gold",
+                    toColor: "text-amber-700",
+                    label: `1 Gold → ${BRONZE_PER_GOLD} Bronze`,
+                  },
+                ] as const
+              ).map((swap) => (
                 <button
                   key={`${swap.from}-${swap.to}`}
                   type="button"

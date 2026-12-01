@@ -1,8 +1,7 @@
 // Tiny event bus for opening UI dialogs from anywhere (e.g. keyboard shortcuts).
 export type DialogKind = "habit" | "quest" | "tome";
 
-const target =
-  typeof window !== "undefined" ? new EventTarget() : null;
+const target = typeof window !== "undefined" ? new EventTarget() : null;
 
 const EVENT = "aegis:open-dialog";
 

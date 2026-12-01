@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 import { aegis } from "@/lib/aegis/store";
-import { ATTRIBUTES, ATTR_META, type Attribute, type CoinTier, type Habit } from "@/lib/aegis/types";
+import {
+  ATTRIBUTES,
+  ATTR_META,
+  type Attribute,
+  type CoinTier,
+  type Habit,
+} from "@/lib/aegis/types";
 import { autoCoinReward } from "@/lib/aegis/exchange";
 import { parseTags } from "@/lib/aegis/tags";
 import { DeadlinePicker } from "./DeadlinePicker";
@@ -96,7 +102,9 @@ export function HabitEditDialog({
           </label>
           <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-widest text-stone-500">Attribute</span>
+              <span className="text-[10px] uppercase tracking-widest text-stone-500">
+                Attribute
+              </span>
               <Select value={attribute} onValueChange={(v) => setAttribute(v as Attribute)}>
                 <SelectTrigger>
                   <SelectValue />
@@ -111,7 +119,9 @@ export function HabitEditDialog({
               </Select>
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-widest text-stone-500">XP per check</span>
+              <span className="text-[10px] uppercase tracking-widest text-stone-500">
+                XP per check
+              </span>
               <input
                 type="number"
                 min={1}

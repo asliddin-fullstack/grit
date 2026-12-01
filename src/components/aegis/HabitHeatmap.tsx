@@ -48,7 +48,11 @@ export function HabitHeatmap({
     return () => ro.disconnect();
   }, []);
   // ~6 week columns * 12px + label column + gap ≈ 104px per month
-  const monthsPerPage = boxW ? Math.max(1, Math.floor((boxW - 64 + 16) / 104)) : width < 640 ? 2 : 4;
+  const monthsPerPage = boxW
+    ? Math.max(1, Math.floor((boxW - 64 + 16) / 104))
+    : width < 640
+      ? 2
+      : 4;
   const weeksPerPage = width < 640 ? 13 : 26;
 
   const cells = useMemo<Cell[]>(() => {
@@ -91,7 +95,10 @@ export function HabitHeatmap({
     }
     return [...g.entries()].map(([key, days]) => ({
       key,
-      label: new Date(days[0].date + "T00:00:00").toLocaleString("en-US", { month: "short", year: "2-digit" }),
+      label: new Date(days[0].date + "T00:00:00").toLocaleString("en-US", {
+        month: "short",
+        year: "2-digit",
+      }),
       days,
     }));
   }, [cells]);
@@ -113,7 +120,13 @@ export function HabitHeatmap({
     while ((list.length + extra.length) % 7 !== 0) {
       const d = new Date(list[list.length - 1].date + "T00:00:00");
       d.setDate(d.getDate() + extra.length + 1);
-      extra.push({ date: todayKey(d), count: 0, future: true, dayIdx: mondayIndex(d), month: d.getMonth() });
+      extra.push({
+        date: todayKey(d),
+        count: 0,
+        future: true,
+        dayIdx: mondayIndex(d),
+        month: d.getMonth(),
+      });
     }
     const all = [...list, ...extra];
     const out: Cell[][] = [];
@@ -144,7 +157,10 @@ export function HabitHeatmap({
   );
 
   return (
-    <div ref={boxRef} className="bg-transparent border border-dota-border/60 rounded-lg p-3 flex flex-col gap-2">
+    <div
+      ref={boxRef}
+      className="bg-transparent border border-dota-border/60 rounded-lg p-3 flex flex-col gap-2"
+    >
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-display text-[11px] uppercase tracking-[0.25em] text-dota-gold/90 whitespace-nowrap truncate">
           {habit ? habit.name : "All habits"}
@@ -160,7 +176,11 @@ export function HabitHeatmap({
 
       {mode === "months" ? (
         <div className="flex items-center gap-2">
-          <ArrowBtn dir="left" disabled={mStart <= 0} onClick={() => setMonthPage((p) => p + monthsPerPage)} />
+          <ArrowBtn
+            dir="left"
+            disabled={mStart <= 0}
+            onClick={() => setMonthPage((p) => p + monthsPerPage)}
+          />
           <div className="flex-1 flex gap-4 justify-between overflow-hidden">
             {visibleMonths.map((m) => {
               const padded: (Cell | null)[] = [];
@@ -171,13 +191,17 @@ export function HabitHeatmap({
               for (let i = 0; i < padded.length; i += 7) cols.push(padded.slice(i, i + 7));
               return (
                 <div key={m.key} className="flex flex-col gap-1.5">
-                  <div className="text-[9px] uppercase tracking-[0.25em] text-muted-foreground text-center">{m.label}</div>
+                  <div className="text-[9px] uppercase tracking-[0.25em] text-muted-foreground text-center">
+                    {m.label}
+                  </div>
                   <div className="flex gap-1">
                     <Labels />
                     <div className="flex gap-0.5">
                       {cols.map((col, ci) => (
                         <div key={ci} className="flex flex-col gap-0.5">
-                          {col.map((c, i) => (c ? dayButton(c) : <span key={i} className={CELL} />))}
+                          {col.map((c, i) =>
+                            c ? dayButton(c) : <span key={i} className={CELL} />,
+                          )}
                         </div>
                       ))}
                     </div>
@@ -186,11 +210,19 @@ export function HabitHeatmap({
               );
             })}
           </div>
-          <ArrowBtn dir="right" disabled={monthPage <= 0} onClick={() => setMonthPage((p) => Math.max(0, p - monthsPerPage))} />
+          <ArrowBtn
+            dir="right"
+            disabled={monthPage <= 0}
+            onClick={() => setMonthPage((p) => Math.max(0, p - monthsPerPage))}
+          />
         </div>
       ) : (
         <div className="flex items-center gap-2">
-          <ArrowBtn dir="left" disabled={wStart <= 0} onClick={() => setWeekPage((p) => p + weeksPerPage)} />
+          <ArrowBtn
+            dir="left"
+            disabled={wStart <= 0}
+            onClick={() => setWeekPage((p) => p + weeksPerPage)}
+          />
           <div className="flex-1 flex justify-center overflow-x-auto">
             <div className="flex gap-1">
               <div className="flex flex-col gap-0.5">
@@ -205,7 +237,11 @@ export function HabitHeatmap({
                   return (
                     <div key={first.date} className="flex flex-col gap-0.5">
                       <span className="h-3 w-2.5 overflow-visible whitespace-nowrap text-[8px] uppercase leading-3 text-muted-foreground/70">
-                        {showMonth ? new Date(first.date + "T00:00:00").toLocaleString("en-US", { month: "short" }) : ""}
+                        {showMonth
+                          ? new Date(first.date + "T00:00:00").toLocaleString("en-US", {
+                              month: "short",
+                            })
+                          : ""}
                       </span>
                       {col.map(dayButton)}
                     </div>
@@ -214,7 +250,11 @@ export function HabitHeatmap({
               </div>
             </div>
           </div>
-          <ArrowBtn dir="right" disabled={weekPage <= 0} onClick={() => setWeekPage((p) => Math.max(0, p - weeksPerPage))} />
+          <ArrowBtn
+            dir="right"
+            disabled={weekPage <= 0}
+            onClick={() => setWeekPage((p) => Math.max(0, p - weeksPerPage))}
+          />
         </div>
       )}
     </div>
@@ -233,7 +273,15 @@ function Labels() {
   );
 }
 
-function ArrowBtn({ dir, disabled, onClick }: { dir: "left" | "right"; disabled?: boolean; onClick: () => void }) {
+function ArrowBtn({
+  dir,
+  disabled,
+  onClick,
+}: {
+  dir: "left" | "right";
+  disabled?: boolean;
+  onClick: () => void;
+}) {
   return (
     <button
       type="button"
@@ -248,7 +296,9 @@ function ArrowBtn({ dir, disabled, onClick }: { dir: "left" | "right"; disabled?
 }
 
 export function longestStreak(habitId: string, logs: Record<string, Record<string, true>>): number {
-  const dates = Object.keys(logs).filter((d) => logs[d]?.[habitId]).sort();
+  const dates = Object.keys(logs)
+    .filter((d) => logs[d]?.[habitId])
+    .sort();
   if (dates.length === 0) return 0;
   let best = 1;
   let cur = 1;

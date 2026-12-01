@@ -2,15 +2,7 @@ import { ATTRIBUTES, ATTR_META, type AegisState, type UnlockedTrophy } from "./t
 import { RANKS, attrLevel, rankForLevel, xpToLevel, totalXp } from "./leveling";
 
 export type TrophyCategory =
-  | "attr"
-  | "level"
-  | "rank"
-  | "quests"
-  | "tome"
-  | "habit"
-  | "coin"
-  | "goal"
-  | "review";
+  "attr" | "level" | "rank" | "quests" | "tome" | "habit" | "coin" | "goal" | "review";
 
 export interface TrophyDef {
   id: string;
@@ -89,7 +81,8 @@ function build(): TrophyDef[] {
     category: "tome",
     title: "Five Tomes Read",
     criterion: "Finish 5 books",
-    check: (s) => s.library.filter((b) => b.pagesRead >= b.totalPages && b.totalPages > 0).length >= 5,
+    check: (s) =>
+      s.library.filter((b) => b.pagesRead >= b.totalPages && b.totalPages > 0).length >= 5,
   });
 
   // ===== Habits =====

@@ -4,7 +4,14 @@ import type { Goal } from "@/lib/aegis/types";
 import { GoalEditDialog } from "./GoalEditDialog";
 import { DaysLeftBadge } from "./DueBadge";
 import { DeadlinePicker } from "./DeadlinePicker";
-import { DndContext, PointerSensor, useSensor, useSensors, closestCenter, type DragEndEvent } from "@dnd-kit/core";
+import {
+  DndContext,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  closestCenter,
+  type DragEndEvent,
+} from "@dnd-kit/core";
 import { SortableContext, arrayMove, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { SortableItem } from "./Sortable";
 
@@ -36,7 +43,8 @@ export function GoalsPanel() {
   function toggleExpanded(id: string) {
     setExpanded((prev) => {
       const next = new Set(prev);
-      if (next.has(id)) next.delete(id); else next.add(id);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
       return next;
     });
   }
@@ -58,7 +66,13 @@ export function GoalsPanel() {
           onSubmit={(e) => {
             e.preventDefault();
             if (!title.trim()) return;
-            aegis.addGoal({ title: title.trim(), current: 0, target, unit, dueDate: dueDate || undefined });
+            aegis.addGoal({
+              title: title.trim(),
+              current: 0,
+              target,
+              unit,
+              dueDate: dueDate || undefined,
+            });
             setTitle("");
             setTarget(100);
             setUnit("%");
@@ -103,7 +117,9 @@ export function GoalsPanel() {
         <SortableContext items={sorted.map((g) => g.id)} strategy={verticalListSortingStrategy}>
           <ul className="flex flex-col gap-7">
             {sorted.length === 0 ? (
-              <li className="text-xs text-muted-foreground italic py-2">No objectives. Set one to begin.</li>
+              <li className="text-xs text-muted-foreground italic py-2">
+                No objectives. Set one to begin.
+              </li>
             ) : null}
 
             {sorted.map((g) => {
@@ -128,13 +144,20 @@ export function GoalsPanel() {
                           {linkedTotal > 0 ? (
                             <button
                               type="button"
-                              onClick={(e) => { e.stopPropagation(); toggleExpanded(g.id); }}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleExpanded(g.id);
+                              }}
                               onPointerDown={(e) => e.stopPropagation()}
                               className="size-4 grid place-items-center text-stone-500 hover:text-dota-gold transition-colors leading-none"
                               aria-label={isOpen ? "Collapse sub-quests" : "Expand sub-quests"}
                               title={isOpen ? "Collapse" : "Expand"}
                             >
-                              <span className={`inline-block text-[10px] transition-transform ${isOpen ? "rotate-90" : ""}`}>▸</span>
+                              <span
+                                className={`inline-block text-[10px] transition-transform ${isOpen ? "rotate-90" : ""}`}
+                              >
+                                ▸
+                              </span>
                             </button>
                           ) : (
                             <span className="size-4" aria-hidden />
@@ -156,7 +179,10 @@ export function GoalsPanel() {
                         onPointerDown={(e) => e.stopPropagation()}
                       >
                         <div className="h-1.5 bg-black/60 rounded-full overflow-hidden flex-1">
-                          <div className="h-full bg-dota-gold/60 transition-all" style={{ width: `${pct}%` }} />
+                          <div
+                            className="h-full bg-dota-gold/60 transition-all"
+                            style={{ width: `${pct}%` }}
+                          />
                         </div>
                         <button
                           onClick={() => aegis.bumpGoal(g.id, 1)}
@@ -198,10 +224,16 @@ export function GoalsPanel() {
                         >
                           {linkedQuests.map((q) => (
                             <li key={q.id} className="flex items-center gap-1.5">
-                              <span className={q.completedAt ? "text-emerald-400" : "text-muted-foreground"}>
+                              <span
+                                className={
+                                  q.completedAt ? "text-emerald-400" : "text-muted-foreground"
+                                }
+                              >
                                 {q.completedAt ? "✓" : "○"}
                               </span>
-                              <span className={`truncate ${q.completedAt ? "line-through text-muted-foreground" : ""}`}>
+                              <span
+                                className={`truncate ${q.completedAt ? "line-through text-muted-foreground" : ""}`}
+                              >
                                 {q.title}
                               </span>
                             </li>

@@ -154,7 +154,9 @@ export function SettingsDialog({
                   {(accountEmail ?? "?").slice(0, 1).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[10px] uppercase tracking-widest text-stone-500">Signed in as</p>
+                  <p className="text-[10px] uppercase tracking-widest text-stone-500">
+                    Signed in as
+                  </p>
                   <p className="text-sm text-foreground/80 truncate">{accountEmail ?? "…"}</p>
                 </div>
                 <button
@@ -376,12 +378,7 @@ function ToggleRow({
   );
 }
 
-export function SettingsButton({
-  onClick,
-}: {
-  onClick: () => void;
-  sundayDot?: boolean;
-}) {
+export function SettingsButton({ onClick }: { onClick: () => void; sundayDot?: boolean }) {
   return (
     <button
       onClick={onClick}

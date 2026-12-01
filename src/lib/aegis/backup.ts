@@ -2,12 +2,7 @@ import { z } from "zod";
 import type { AegisState, CoinTier } from "./types";
 import { aegis } from "./store";
 import { CURRENT_VERSION, migrate, type MigrationResult } from "./migrations";
-import {
-  decryptJSON,
-  encryptJSON,
-  isEncryptedEnvelope,
-  type EncryptedEnvelope,
-} from "./crypto";
+import { decryptJSON, encryptJSON, isEncryptedEnvelope, type EncryptedEnvelope } from "./crypto";
 
 export const VAULT_VERSION = CURRENT_VERSION;
 export const VAULT_APP = "aegis.os";
@@ -83,7 +78,6 @@ const BookSchema = z.object({
   coverUrl: z.string().optional(),
   url: z.string().optional(),
 });
-
 
 const TrainingSchema = z.object({
   id: z.string(),
@@ -314,7 +308,9 @@ export async function readVaultFile(
     throw new Error(`Not a valid AEGIS.OS vault — ${detail}`);
   }
   if (env.data.version > VAULT_VERSION) {
-    throw new Error(`Vault version ${env.data.version} is newer than this app (${VAULT_VERSION}). Update the app first.`);
+    throw new Error(
+      `Vault version ${env.data.version} is newer than this app (${VAULT_VERSION}). Update the app first.`,
+    );
   }
 
   // Run migration first to fill defaults & reshape

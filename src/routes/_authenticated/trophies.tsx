@@ -74,9 +74,7 @@ function TrophyWall() {
                 <div
                   key={t.id}
                   className={`metallic-bevel rounded p-4 flex flex-col gap-2 transition-all ${
-                    unlocked
-                      ? "bg-dota-panel"
-                      : "bg-dota-panel/30 opacity-50 grayscale"
+                    unlocked ? "bg-dota-panel" : "bg-dota-panel/30 opacity-50 grayscale"
                   }`}
                   style={{
                     boxShadow: unlocked ? `0 0 16px -8px ${attrColor}` : undefined,

@@ -36,7 +36,6 @@ export function AddHabitDialog({
   const [coinTier, setCoinTier] = useState<CoinTier>("bronze");
   const [coinAmount, setCoinAmount] = useState(autoCoinReward(5).amount);
   const [coinTouched, setCoinTouched] = useState(false);
-  
 
   useEffect(() => {
     if (coinTouched) return;
@@ -47,16 +46,26 @@ export function AddHabitDialog({
 
   useEffect(() => onOpenDialog("habit", () => onOpenChange(true)), [onOpenChange]);
 
-
   function reset() {
-    setName(""); setXpPerCheck(5); setTagsInput(""); setCoinTouched(false);
+    setName("");
+    setXpPerCheck(5);
+    setTagsInput("");
+    setCoinTouched(false);
   }
 
   return (
-    <Dialog open={open} onOpenChange={(o) => { if (!o) reset(); onOpenChange(o); }}>
+    <Dialog
+      open={open}
+      onOpenChange={(o) => {
+        if (!o) reset();
+        onOpenChange(o);
+      }}
+    >
       <DialogContent className="bg-dota-panel border-dota-border">
         <DialogHeader>
-          <DialogTitle className="font-display uppercase tracking-widest text-dota-gold text-sm">Add Habit</DialogTitle>
+          <DialogTitle className="font-display uppercase tracking-widest text-dota-gold text-sm">
+            Add Habit
+          </DialogTitle>
         </DialogHeader>
         <form
           onSubmit={(e) => {
@@ -83,9 +92,15 @@ export function AddHabitDialog({
           />
           <div className="grid grid-cols-2 gap-3">
             <Select value={attribute} onValueChange={(v) => setAttribute(v as Attribute)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
-                {ATTRIBUTES.map((a) => <SelectItem key={a} value={a}>{ATTR_META[a].full}</SelectItem>)}
+                {ATTRIBUTES.map((a) => (
+                  <SelectItem key={a} value={a}>
+                    {ATTR_META[a].full}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
             <input
@@ -98,17 +113,32 @@ export function AddHabitDialog({
             />
           </div>
           <div className="flex gap-2">
-            <Select value={coinTier} onValueChange={(v) => { setCoinTier(v as CoinTier); setCoinTouched(true); }}>
-              <SelectTrigger className="flex-1 uppercase"><SelectValue /></SelectTrigger>
+            <Select
+              value={coinTier}
+              onValueChange={(v) => {
+                setCoinTier(v as CoinTier);
+                setCoinTouched(true);
+              }}
+            >
+              <SelectTrigger className="flex-1 uppercase">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
-                {TIERS.map((t) => <SelectItem key={t} value={t} className="uppercase">{t}</SelectItem>)}
+                {TIERS.map((t) => (
+                  <SelectItem key={t} value={t} className="uppercase">
+                    {t}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
             <input
               type="number"
               min={0}
               value={coinAmount}
-              onChange={(e) => { setCoinAmount(Math.max(0, Number(e.target.value))); setCoinTouched(true); }}
+              onChange={(e) => {
+                setCoinAmount(Math.max(0, Number(e.target.value)));
+                setCoinTouched(true);
+              }}
               className="w-20 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm"
             />
           </div>
@@ -123,18 +153,41 @@ export function AddHabitDialog({
               <button
                 key={t}
                 type="button"
-                onClick={() => setTagsInput((cur) => cur.split(/[,\s]+/).map((x) => x.trim()).includes(t) ? cur : `${cur} ${t}`.trim())}
+                onClick={() =>
+                  setTagsInput((cur) =>
+                    cur
+                      .split(/[,\s]+/)
+                      .map((x) => x.trim())
+                      .includes(t)
+                      ? cur
+                      : `${cur} ${t}`.trim(),
+                  )
+                }
                 className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded border"
                 style={tagStyle(t)}
-              >+ {t}</button>
+              >
+                + {t}
+              </button>
             ))}
           </div>
 
-
-
           <DialogFooter>
-            <button type="button" onClick={() => { reset(); onOpenChange(false); }} className="px-3 py-2 text-xs uppercase tracking-widest text-stone-400 hover:text-stone-200">Cancel</button>
-            <button type="submit" className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded">+ Add</button>
+            <button
+              type="button"
+              onClick={() => {
+                reset();
+                onOpenChange(false);
+              }}
+              className="px-3 py-2 text-xs uppercase tracking-widest text-stone-400 hover:text-stone-200"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded"
+            >
+              + Add
+            </button>
           </DialogFooter>
         </form>
       </DialogContent>

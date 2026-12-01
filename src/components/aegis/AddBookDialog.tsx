@@ -42,17 +42,29 @@ export function AddBookDialog({
   const [xpPerPage, setXpPerPage] = useState(1);
 
   function reset() {
-    setTitle(""); setAuthor(""); setPages(300); setCoverUrl(""); setBookUrl(""); setXpPerPage(1);
+    setTitle("");
+    setAuthor("");
+    setPages(300);
+    setCoverUrl("");
+    setBookUrl("");
+    setXpPerPage(1);
   }
 
   useEffect(() => onOpenDialog("tome", () => onOpenChange(true)), [onOpenChange]);
 
-
   return (
-    <Dialog open={open} onOpenChange={(o) => { if (!o) reset(); onOpenChange(o); }}>
+    <Dialog
+      open={open}
+      onOpenChange={(o) => {
+        if (!o) reset();
+        onOpenChange(o);
+      }}
+    >
       <DialogContent className="bg-dota-panel border-dota-border">
         <DialogHeader>
-          <DialogTitle className="font-display uppercase tracking-widest text-dota-gold text-sm">Add Tome</DialogTitle>
+          <DialogTitle className="font-display uppercase tracking-widest text-dota-gold text-sm">
+            Add Tome
+          </DialogTitle>
         </DialogHeader>
         <form
           onSubmit={(e) => {
@@ -95,15 +107,23 @@ export function AddBookDialog({
               className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm"
             />
             <Select value={attribute} onValueChange={(v) => setAttribute(v as Attribute)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
-                {ATTRIBUTES.map((a) => <SelectItem key={a} value={a}>{ATTR_META[a].full}</SelectItem>)}
+                {ATTRIBUTES.map((a) => (
+                  <SelectItem key={a} value={a}>
+                    {ATTR_META[a].full}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-widest text-stone-500">XP per page</span>
+              <span className="text-[10px] uppercase tracking-widest text-stone-500">
+                XP per page
+              </span>
               <input
                 type="number"
                 min={0}
@@ -128,8 +148,22 @@ export function AddBookDialog({
             className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm"
           />
           <DialogFooter>
-            <button type="button" onClick={() => { reset(); onOpenChange(false); }} className="px-3 py-2 text-xs uppercase tracking-widest text-stone-400 hover:text-stone-200">Cancel</button>
-            <button type="submit" className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded">+ Shelve</button>
+            <button
+              type="button"
+              onClick={() => {
+                reset();
+                onOpenChange(false);
+              }}
+              className="px-3 py-2 text-xs uppercase tracking-widest text-stone-400 hover:text-stone-200"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded"
+            >
+              + Shelve
+            </button>
           </DialogFooter>
         </form>
       </DialogContent>

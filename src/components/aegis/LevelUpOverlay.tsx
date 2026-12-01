@@ -38,8 +38,7 @@ export function LevelUpOverlay() {
           <div
             className="absolute inset-[-5%] rounded-full border-2 border-dota-gold/40"
             style={{
-              boxShadow:
-                "0 0 60px 10px color-mix(in oklab, var(--dota-gold) 45%, transparent)",
+              boxShadow: "0 0 60px 10px color-mix(in oklab, var(--dota-gold) 45%, transparent)",
             }}
           />
           {/* Outer radiant conic ring */}

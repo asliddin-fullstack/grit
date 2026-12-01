@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 import { aegis, useAegis } from "@/lib/aegis/store";
-import { ATTRIBUTES, ATTR_META, type Attribute, type CoinTier, type Quest } from "@/lib/aegis/types";
+import {
+  ATTRIBUTES,
+  ATTR_META,
+  type Attribute,
+  type CoinTier,
+  type Quest,
+} from "@/lib/aegis/types";
 import { autoCoinReward } from "@/lib/aegis/exchange";
 import { parseTags } from "@/lib/aegis/tags";
 import { DeadlinePicker } from "./DeadlinePicker";
@@ -105,7 +111,9 @@ export function QuestEditDialog({
           </label>
           <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-widest text-stone-500">Attribute</span>
+              <span className="text-[10px] uppercase tracking-widest text-stone-500">
+                Attribute
+              </span>
               <Select
                 value={attribute}
                 onValueChange={(v) => setAttribute(v as Attribute)}
@@ -193,7 +201,9 @@ export function QuestEditDialog({
             </div>
           </div>
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-500">Linked goal</span>
+            <span className="text-[10px] uppercase tracking-widest text-stone-500">
+              Linked goal
+            </span>
             <Select
               value={goalId === "" ? "__none__" : goalId}
               onValueChange={(v) => setGoalId(v === "__none__" ? "" : v)}

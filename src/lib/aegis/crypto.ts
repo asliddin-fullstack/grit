@@ -43,11 +43,20 @@ export interface EncryptedEnvelope {
 
 const ITERS = 200_000;
 
-export async function encryptJSON(plaintext: string, password: string, version: number, app: string): Promise<EncryptedEnvelope> {
+export async function encryptJSON(
+  plaintext: string,
+  password: string,
+  version: number,
+  app: string,
+): Promise<EncryptedEnvelope> {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const key = await deriveKey(password, salt, ITERS);
-  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(plaintext));
+  const ct = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv },
+    key,
+    new TextEncoder().encode(plaintext),
+  );
   return {
     app,
     encrypted: true,
@@ -63,10 +72,19 @@ export async function decryptJSON(env: EncryptedEnvelope, password: string): Pro
   const salt = unb64(env.kdf.salt);
   const iv = unb64(env.cipher.iv);
   const key = await deriveKey(password, salt as BufferSource, env.kdf.iterations);
-  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: iv as BufferSource }, key, unb64(env.ciphertext) as BufferSource);
+  const pt = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: iv as BufferSource },
+    key,
+    unb64(env.ciphertext) as BufferSource,
+  );
   return new TextDecoder().decode(pt);
 }
 
 export function isEncryptedEnvelope(x: unknown): x is EncryptedEnvelope {
-  return !!x && typeof x === "object" && (x as any).encrypted === true && typeof (x as any).ciphertext === "string";
+  return (
+    !!x &&
+    typeof x === "object" &&
+    (x as any).encrypted === true &&
+    typeof (x as any).ciphertext === "string"
+  );
 }

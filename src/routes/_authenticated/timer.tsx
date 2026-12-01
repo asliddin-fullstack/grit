@@ -125,7 +125,10 @@ function TimerPage() {
               </button>
               {overrideOpen ? (
                 <div className="mt-2 flex gap-2 items-center">
-                  <Select value={overrideTier} onValueChange={(v) => setOverrideTier(v as CoinTier)}>
+                  <Select
+                    value={overrideTier}
+                    onValueChange={(v) => setOverrideTier(v as CoinTier)}
+                  >
                     <SelectTrigger className="flex-1 uppercase">
                       <SelectValue />
                     </SelectTrigger>

@@ -12,7 +12,13 @@ const ROUTES: Array<{ to: string; label: string; hint: string }> = [
   { to: "/trophies", label: "Trophy Wall", hint: "Achievements" },
 ];
 
-export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+export function CommandPalette({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+}) {
   const [q, setQ] = useState("");
   const [idx, setIdx] = useState(0);
   const nav = useNavigate();

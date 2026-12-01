@@ -75,9 +75,27 @@ const initial: AegisState = {
     { id: id(), title: "Financial Freedom", current: 12, target: 100, unit: "%", order: 2 },
   ],
   shop: [
-    { id: id(), name: "1 Hour of Gaming", costTier: "silver", costAmount: 2, description: "Guilt-free play session." },
-    { id: id(), name: "YouTube Session", costTier: "bronze", costAmount: 3, description: "30 minutes of doom-scrolling, paid for." },
-    { id: id(), name: "Premium Meal Out", costTier: "gold", costAmount: 1, description: "Treat yourself." },
+    {
+      id: id(),
+      name: "1 Hour of Gaming",
+      costTier: "silver",
+      costAmount: 2,
+      description: "Guilt-free play session.",
+    },
+    {
+      id: id(),
+      name: "YouTube Session",
+      costTier: "bronze",
+      costAmount: 3,
+      description: "30 minutes of doom-scrolling, paid for.",
+    },
+    {
+      id: id(),
+      name: "Premium Meal Out",
+      costTier: "gold",
+      costAmount: 1,
+      description: "Treat yourself.",
+    },
   ],
   timer: null,
   library: [],
@@ -159,7 +177,6 @@ function ensureShape(parsed: Partial<AegisState>): AegisState {
   return out;
 }
 
-
 function load(): AegisState {
   if (typeof window === "undefined") return initial;
   try {
@@ -179,9 +196,11 @@ let saveTimer: ReturnType<typeof setTimeout> | null = null;
 async function flushCloud() {
   if (!cloudUserId) return;
   const uid = cloudUserId;
-  const { error } = await supabase
-    .from("hero_state")
-    .upsert({ user_id: uid, state: JSON.parse(JSON.stringify(state)), updated_at: new Date().toISOString() });
+  const { error } = await supabase.from("hero_state").upsert({
+    user_id: uid,
+    state: JSON.parse(JSON.stringify(state)),
+    updated_at: new Date().toISOString(),
+  });
   if (error) console.error("[aegis] cloud save failed", error);
 }
 
@@ -345,7 +364,12 @@ export const aegis = {
       },
     });
   },
-  applyRollover(patch: { habits: Habit[]; dailySnapshots: AegisState["dailySnapshots"]; monthlySnapshots?: AegisState["monthlySnapshots"]; lastRolloverDate: string }) {
+  applyRollover(patch: {
+    habits: Habit[];
+    dailySnapshots: AegisState["dailySnapshots"];
+    monthlySnapshots?: AegisState["monthlySnapshots"];
+    lastRolloverDate: string;
+  }) {
     set({
       ...state,
       habits: patch.habits,
@@ -381,7 +405,10 @@ export const aegis = {
   addQuest(q: Omit<Quest, "id" | "createdAt" | "order">) {
     set({
       ...state,
-      quests: [{ ...q, id: id(), createdAt: Date.now(), order: nextOrder(state.quests) }, ...state.quests],
+      quests: [
+        { ...q, id: id(), createdAt: Date.now(), order: nextOrder(state.quests) },
+        ...state.quests,
+      ],
     });
   },
   updateQuest(qid: string, patch: Partial<Quest>) {
@@ -394,7 +421,10 @@ export const aegis = {
     set({
       ...state,
       quests: state.quests.map((x) => (x.id === qid ? { ...x, completedAt: Date.now() } : x)),
-      hero: { ...state.hero, xp: { ...state.hero.xp, [q.attribute]: state.hero.xp[q.attribute] + q.minutes } },
+      hero: {
+        ...state.hero,
+        xp: { ...state.hero.xp, [q.attribute]: state.hero.xp[q.attribute] + q.minutes },
+      },
       coins: awardCoinReward(state.coins, reward),
     });
     feedback.coinClink(state.settings);
@@ -457,7 +487,14 @@ export const aegis = {
       ...state,
       coins: { ...state.coins, [item.costTier]: state.coins[item.costTier] - item.costAmount },
       purchases: [
-        { id: id(), itemId: item.id, name: item.name, tier: item.costTier, amount: item.costAmount, at: Date.now() },
+        {
+          id: id(),
+          itemId: item.id,
+          name: item.name,
+          tier: item.costTier,
+          amount: item.costAmount,
+          at: Date.now(),
+        },
         ...state.purchases,
       ].slice(0, 200),
     });
@@ -482,7 +519,10 @@ export const aegis = {
     set({
       ...state,
       timer: null,
-      hero: { ...state.hero, xp: { ...state.hero.xp, [t.attribute]: state.hero.xp[t.attribute] + minutes } },
+      hero: {
+        ...state.hero,
+        xp: { ...state.hero.xp, [t.attribute]: state.hero.xp[t.attribute] + minutes },
+      },
       coins: reward.amount > 0 ? awardCoinReward(state.coins, reward) : state.coins,
     });
     if (minutes > 0) feedback.coinClink(state.settings);
@@ -503,10 +543,19 @@ export const aegis = {
   },
   // Library
   addBook(b: Omit<Book, "id" | "pagesRead" | "order">) {
-    set({ ...state, library: [{ ...b, id: id(), pagesRead: 0, order: nextOrder(state.library) }, ...state.library] });
+    set({
+      ...state,
+      library: [
+        { ...b, id: id(), pagesRead: 0, order: nextOrder(state.library) },
+        ...state.library,
+      ],
+    });
   },
   updateBook(bookId: string, patch: Partial<Omit<Book, "id">>) {
-    set({ ...state, library: state.library.map((b) => (b.id === bookId ? { ...b, ...patch } : b)) });
+    set({
+      ...state,
+      library: state.library.map((b) => (b.id === bookId ? { ...b, ...patch } : b)),
+    });
   },
   reorderBooks(orderedIds: string[]) {
     const indexOf = new Map(orderedIds.map((id, i) => [id, i]));
@@ -542,7 +591,10 @@ export const aegis = {
             }
           : b,
       ),
-      hero: { ...state.hero, xp: { ...state.hero.xp, [book.attribute]: state.hero.xp[book.attribute] + xpGained } },
+      hero: {
+        ...state.hero,
+        xp: { ...state.hero.xp, [book.attribute]: state.hero.xp[book.attribute] + xpGained },
+      },
       coins: {
         ...state.coins,
         bronze: state.coins.bronze + bronzeDelta,
@@ -590,7 +642,7 @@ export const aegis = {
       let nextLastChecked = habit.lastCheckedDate;
       if (date === today) {
         // Find most recent day < today that still has a check
-        let cursor = new Date(today + "T00:00:00");
+        const cursor = new Date(today + "T00:00:00");
         cursor.setDate(cursor.getDate() - 1);
         const newLogs = { ...state.habitLogs, [date]: log };
         let streak = 0;
@@ -642,13 +694,14 @@ export const aegis = {
 
     set({
       ...state,
-      habits: state.habits.map((h) =>
-        h.id === habitId ? { ...h, streak, lastCheckedDate } : h,
-      ),
+      habits: state.habits.map((h) => (h.id === habitId ? { ...h, streak, lastCheckedDate } : h)),
       habitLogs: { ...state.habitLogs, [date]: log },
       hero: {
         ...state.hero,
-        xp: { ...state.hero.xp, [habit.attribute]: state.hero.xp[habit.attribute] + habit.xpPerCheck },
+        xp: {
+          ...state.hero.xp,
+          [habit.attribute]: state.hero.xp[habit.attribute] + habit.xpPerCheck,
+        },
       },
       coins: awardCoinReward(state.coins, reward),
     });
@@ -670,7 +723,12 @@ export const aegis = {
       }
       return;
     }
-    const note: DailyNote = { date, text: text.trim(), title: title?.trim() || undefined, updatedAt: Date.now() };
+    const note: DailyNote = {
+      date,
+      text: text.trim(),
+      title: title?.trim() || undefined,
+      updatedAt: Date.now(),
+    };
     set({
       ...state,
       dailyNotes: existing
@@ -746,7 +804,7 @@ export const aegis = {
       habits: mergeById(state.habits, incoming.habits ?? []),
       habitLogs: mergedHabitLogs,
       dailyNotes: [
-        ...incoming.dailyNotes ?? [],
+        ...(incoming.dailyNotes ?? []),
         ...state.dailyNotes.filter(
           (n) => !(incoming.dailyNotes ?? []).find((m) => m.date === n.date),
         ),

@@ -6,11 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  dueDateFromRelative,
-  relativeFromDueDate,
-  type DeadlineUnit,
-} from "@/lib/aegis/deadline";
+import { dueDateFromRelative, relativeFromDueDate, type DeadlineUnit } from "@/lib/aegis/deadline";
 
 export function DeadlinePicker({
   value,
@@ -33,7 +29,6 @@ export function DeadlinePicker({
     setN(r.n);
     setUnit(r.unit);
   }, [value]);
-
 
   function commitRelative(nextN: number, nextUnit: DeadlineUnit) {
     if (nextN <= 0) {
@@ -125,7 +120,6 @@ export function DeadlinePicker({
           )}
         </div>
       ) : (
-
         <input
           type="date"
           value={value}

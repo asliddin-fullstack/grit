@@ -89,8 +89,7 @@ function ensureWidget() {
     setTimeout(enforce, 1500);
   };
 
-
-  if (!document.querySelector('script[data-google-translate]')) {
+  if (!document.querySelector("script[data-google-translate]")) {
     const s = document.createElement("script");
     s.src = "//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
     s.async = true;
@@ -128,8 +127,8 @@ export function LanguageSection() {
           Interface language
         </p>
         <p className="text-[11px] text-stone-500 mt-1">
-          Translations are fetched live from Google Translate — nothing is stored in the app.
-          The page will reload to apply the new language.
+          Translations are fetched live from Google Translate — nothing is stored in the app. The
+          page will reload to apply the new language.
         </p>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-3 gap-2">

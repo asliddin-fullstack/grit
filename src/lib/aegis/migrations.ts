@@ -32,11 +32,19 @@ function migrateV1toV2(s: AnyObj, repairs: string[]): AnyObj {
 
 export function migrate(rawState: unknown, fromVersion: number): MigrationResult {
   const repairs: string[] = [];
-  let s: AnyObj = (rawState && typeof rawState === "object" ? { ...(rawState as AnyObj) } : {}) as AnyObj;
+  let s: AnyObj = (
+    rawState && typeof rawState === "object" ? { ...(rawState as AnyObj) } : {}
+  ) as AnyObj;
 
   // Ensure baseline shape (any missing arrays/objects)
-  s.hero = s.hero && typeof s.hero === "object" ? s.hero : { name: "Hero", xp: { str: 0, agi: 0, int: 0, vit: 0, cha: 0 } };
-  s.hero.xp = s.hero.xp && typeof s.hero.xp === "object" ? s.hero.xp : { str: 0, agi: 0, int: 0, vit: 0, cha: 0 };
+  s.hero =
+    s.hero && typeof s.hero === "object"
+      ? s.hero
+      : { name: "Hero", xp: { str: 0, agi: 0, int: 0, vit: 0, cha: 0 } };
+  s.hero.xp =
+    s.hero.xp && typeof s.hero.xp === "object"
+      ? s.hero.xp
+      : { str: 0, agi: 0, int: 0, vit: 0, cha: 0 };
   for (const k of ["str", "agi", "int", "vit", "cha"] as const) {
     if (typeof s.hero.xp[k] !== "number" || !isFinite(s.hero.xp[k])) {
       s.hero.xp[k] = 0;

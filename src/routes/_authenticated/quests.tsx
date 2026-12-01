@@ -102,8 +102,6 @@ function QuestsPage() {
       <AddQuestDialog open={addOpen} onOpenChange={setAddOpen} />
 
       <div className="flex flex-col gap-8 min-w-0">
-
-
         {allTags.length > 0 ? (
           <section className="flex flex-wrap gap-2 items-center">
             <span className="text-[10px] uppercase tracking-widest text-stone-500">Filter:</span>
@@ -147,7 +145,10 @@ function QuestsPage() {
               collisionDetection={closestCenter}
               onDragEnd={handleDragEnd}
             >
-              <SortableContext items={active.map((q) => q.id)} strategy={verticalListSortingStrategy}>
+              <SortableContext
+                items={active.map((q) => q.id)}
+                strategy={verticalListSortingStrategy}
+              >
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 auto-rows-fr">
                   {active.map((q) => (
                     <SortableItem key={q.id} id={q.id}>
@@ -171,7 +172,10 @@ function QuestsPage() {
               collisionDetection={closestCenter}
               onDragEnd={handleDragEnd}
             >
-              <SortableContext items={active.map((q) => q.id)} strategy={verticalListSortingStrategy}>
+              <SortableContext
+                items={active.map((q) => q.id)}
+                strategy={verticalListSortingStrategy}
+              >
                 {active.map((q) => (
                   <SortableItem key={q.id} id={q.id}>
                     {({ listeners, attributes }) => (
@@ -188,7 +192,6 @@ function QuestsPage() {
               </SortableContext>
             </DndContext>
           )}
-
         </section>
 
         {completed.length > 0 ? (
@@ -210,7 +213,6 @@ function QuestsPage() {
           </section>
         ) : null}
       </div>
-
     </div>
   );
 }

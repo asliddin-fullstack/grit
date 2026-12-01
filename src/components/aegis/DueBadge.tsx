@@ -50,9 +50,8 @@ export function DaysLeftBadge({ dueDate }: { dueDate?: string }) {
     cls = "border-amber-500/60 text-amber-300 bg-amber-950/30";
     label = "Due today";
   } else if (diff < 60) {
-    cls = diff <= 7
-      ? "border-amber-500/40 text-amber-300/90"
-      : "border-dota-border text-foreground/80";
+    cls =
+      diff <= 7 ? "border-amber-500/40 text-amber-300/90" : "border-dota-border text-foreground/80";
     label = `${diff}d left`;
   } else {
     const months = Math.round(diff / 30);
@@ -60,7 +59,9 @@ export function DaysLeftBadge({ dueDate }: { dueDate?: string }) {
     label = `${months}mo left`;
   }
   return (
-    <span className={`text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded border tabular-nums ${cls}`}>
+    <span
+      className={`text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded border tabular-nums ${cls}`}
+    >
       {label}
     </span>
   );

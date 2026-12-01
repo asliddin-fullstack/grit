@@ -10,7 +10,10 @@ export const Route = createFileRoute("/auth")({
       { title: "Sign in — AEGIS.OS" },
       { name: "description", content: "Sign in to AEGIS.OS to sync your hero across devices." },
       { property: "og:title", content: "Sign in — AEGIS.OS" },
-      { property: "og:description", content: "Sign in to AEGIS.OS to sync your hero across devices." },
+      {
+        property: "og:description",
+        content: "Sign in to AEGIS.OS to sync your hero across devices.",
+      },
     ],
   }),
   component: AuthPage,

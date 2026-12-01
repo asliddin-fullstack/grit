@@ -81,7 +81,6 @@ export interface Book {
   order?: number;
 }
 
-
 export interface Habit {
   id: string;
   name: string;
@@ -185,7 +184,6 @@ export interface Settings {
   language?: string;
 }
 
-
 export interface DailySnapshot {
   date: string;
   completedHabitIds: string[];
@@ -255,5 +253,3 @@ export const DEFAULT_SETTINGS: Settings = {
   haptics: true,
   backup: { schedule: "off", encrypt: false },
 };
-
-

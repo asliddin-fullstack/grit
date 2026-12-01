@@ -96,9 +96,7 @@ export function FaqSection() {
                     ▸
                   </span>
                 </summary>
-                <p className="px-3 pb-3 pt-0 text-[13px] leading-relaxed text-stone-400">
-                  {it.a}
-                </p>
+                <p className="px-3 pb-3 pt-0 text-[13px] leading-relaxed text-stone-400">{it.a}</p>
               </details>
             ))}
           </div>

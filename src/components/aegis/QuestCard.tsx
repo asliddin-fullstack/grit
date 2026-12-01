@@ -39,28 +39,35 @@ export function QuestCard({
     <>
       <div
         className={`bg-linear-to-r ${TIER_BAR[quest.tier]} border-l-4 ${TIER_RING[quest.tier]} p-4 metallic-bevel ${
-          isGrid ? "flex flex-col gap-3 h-full min-h-full" : "flex justify-between items-center gap-4"
+          isGrid
+            ? "flex flex-col gap-3 h-full min-h-full"
+            : "flex justify-between items-center gap-4"
         } ${done ? "opacity-50" : ""}`}
       >
         <div className={`min-w-0 flex-1 ${isGrid ? "flex flex-col gap-2" : ""}`}>
-          <h4 className={`text-sm font-bold ${isGrid ? "line-clamp-2" : "truncate"} ${done ? "line-through text-stone-400" : ""}`}>
+          <h4
+            className={`text-sm font-bold ${isGrid ? "line-clamp-2" : "truncate"} ${done ? "line-through text-stone-400" : ""}`}
+          >
             {quest.title}
           </h4>
           <p className="text-xs text-stone-400 mt-1 flex items-center gap-2 flex-wrap">
-            <span style={{ color: attr.color }} className="font-bold">{attr.label}</span>
+            <span style={{ color: attr.color }} className="font-bold">
+              {attr.label}
+            </span>
             <span>•</span>
-            <span>{quest.minutes}m · {quest.minutes} XP</span>
+            <span>
+              {quest.minutes}m · {quest.minutes} XP
+            </span>
             <span className="flex items-center gap-1 text-stone-300">
               • <Coin tier={reward.tier} size={14} amount={reward.amount} />
             </span>
             {linkedGoal ? (
-              <span className="text-[10px] uppercase tracking-widest text-dota-gold/70">→ {linkedGoal.title}</span>
+              <span className="text-[10px] uppercase tracking-widest text-dota-gold/70">
+                → {linkedGoal.title}
+              </span>
             ) : null}
             <CreatedBadge createdAt={quest.createdAt} />
             <DueBadge dueDate={quest.dueDate} />
-
-
-
           </p>
           {quest.tags && quest.tags.length > 0 ? (
             <div className="flex gap-1 mt-2 flex-wrap">
@@ -77,7 +84,9 @@ export function QuestCard({
           ) : null}
         </div>
         {!compact ? (
-          <div className={`flex items-center gap-2 shrink-0 ${isGrid ? "justify-end mt-auto pt-2" : ""}`}>
+          <div
+            className={`flex items-center gap-2 shrink-0 ${isGrid ? "justify-end mt-auto pt-2" : ""}`}
+          >
             {!done ? (
               <button
                 onClick={() => aegis.completeQuest(quest.id)}
@@ -112,4 +121,3 @@ export function QuestCard({
     </>
   );
 }
-

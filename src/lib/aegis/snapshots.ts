@@ -1,11 +1,6 @@
 // Pure snapshot computations. No store imports → safe to import from store.
 import { todayKey } from "./store-keys";
-import type {
-  AegisState,
-  MonthlySnapshot,
-  WeeklySnapshot,
-  YearlySnapshot,
-} from "./types";
+import type { AegisState, MonthlySnapshot, WeeklySnapshot, YearlySnapshot } from "./types";
 
 export function weekStartKey(d: Date = new Date()): string {
   const dt = new Date(d);
@@ -85,7 +80,8 @@ export function computeMonthlySnapshot(state: AegisState, month: string): Monthl
     questsCompleted,
     habitCheckRate: habitRate(state, days),
     moodAvg,
-    trophiesEarned: state.trophies.filter((t) => new Date(t.at).toISOString().slice(0, 7) === month).length,
+    trophiesEarned: state.trophies.filter((t) => new Date(t.at).toISOString().slice(0, 7) === month)
+      .length,
     topTag: topTagOf(state, inMonth),
   };
 }
@@ -105,7 +101,8 @@ export function computeYearlySnapshot(state: AegisState, year: string): YearlySn
     questsCompleted,
     habitCheckRate: habitRate(state, days),
     moodAvg,
-    trophiesEarned: state.trophies.filter((t) => new Date(t.at).toISOString().slice(0, 4) === year).length,
+    trophiesEarned: state.trophies.filter((t) => new Date(t.at).toISOString().slice(0, 4) === year)
+      .length,
     topTag: topTagOf(state, inYear),
     savedAt: Date.now(),
   };

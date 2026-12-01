@@ -15,7 +15,13 @@ function ac(): AudioContext | null {
   return ctx;
 }
 
-function tone(freq: number, durMs: number, type: OscillatorType = "sine", gain = 0.08, delayMs = 0) {
+function tone(
+  freq: number,
+  durMs: number,
+  type: OscillatorType = "sine",
+  gain = 0.08,
+  delayMs = 0,
+) {
   const c = ac();
   if (!c) return;
   const start = c.currentTime + delayMs / 1000;

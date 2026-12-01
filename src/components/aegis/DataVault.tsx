@@ -92,7 +92,13 @@ export function DataVault({ compact = false }: { compact?: boolean }) {
             ⬇ Import
           </button>
         </div>
-        <input ref={inputRef} type="file" accept="application/json" className="hidden" onChange={onFileChange} />
+        <input
+          ref={inputRef}
+          type="file"
+          accept="application/json"
+          className="hidden"
+          onChange={onFileChange}
+        />
         {askPassword ? (
           <PasswordDialog
             title="Decrypt vault"
@@ -133,7 +139,9 @@ export function DataVault({ compact = false }: { compact?: boolean }) {
   return (
     <section className="bg-dota-panel/40 border border-dota-border rounded-lg p-6 flex flex-col gap-5">
       <div>
-        <h2 className="font-display text-sm uppercase tracking-widest text-dota-gold mb-1">Data Vault</h2>
+        <h2 className="font-display text-sm uppercase tracking-widest text-dota-gold mb-1">
+          Data Vault
+        </h2>
         <p className="text-[11px] text-stone-500 italic">
           Back up or restore your hero. All progress lives in this browser — export regularly.
         </p>
@@ -170,7 +178,9 @@ export function DataVault({ compact = false }: { compact?: boolean }) {
         </div>
 
         <div className="bg-dota-bg/40 border border-dota-border rounded p-3 flex flex-col gap-2">
-          <label className="text-[10px] uppercase tracking-widest text-stone-500">Auto-backup schedule</label>
+          <label className="text-[10px] uppercase tracking-widest text-stone-500">
+            Auto-backup schedule
+          </label>
           <Select
             value={cfg.schedule}
             onValueChange={(v) =>
@@ -197,13 +207,21 @@ export function DataVault({ compact = false }: { compact?: boolean }) {
           onClick={pickFile}
           className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-panel hover:bg-dota-panel-light border border-dota-border text-stone-300 rounded transition-colors"
         >
-            ⬇ Import vault…
+          ⬇ Import vault…
         </button>
-        <input ref={inputRef} type="file" accept="application/json" className="hidden" onChange={onFileChange} />
+        <input
+          ref={inputRef}
+          type="file"
+          accept="application/json"
+          className="hidden"
+          onChange={onFileChange}
+        />
       </div>
 
       {view?.kind === "error" ? <p className="text-xs text-red-400">{view.msg}</p> : null}
-      {view?.kind === "ok" ? <p className="text-xs text-dota-gold uppercase tracking-wider">{view.msg}</p> : null}
+      {view?.kind === "ok" ? (
+        <p className="text-xs text-dota-gold uppercase tracking-wider">{view.msg}</p>
+      ) : null}
 
       {askPassword ? (
         <PasswordDialog
@@ -243,11 +261,11 @@ function FloatingToast({
   onClose?: () => void;
 }) {
   const cls =
-    color === "red"
-      ? "border-red-500/60 text-red-300"
-      : "border-dota-gold/50 text-dota-gold";
+    color === "red" ? "border-red-500/60 text-red-300" : "border-dota-gold/50 text-dota-gold";
   return (
-    <div className={`fixed bottom-6 left-6 z-50 bg-dota-panel border ${cls} px-4 py-3 rounded text-xs font-display uppercase tracking-wider max-w-sm`}>
+    <div
+      className={`fixed bottom-6 left-6 z-50 bg-dota-panel border ${cls} px-4 py-3 rounded text-xs font-display uppercase tracking-wider max-w-sm`}
+    >
       {children}
       {onClose ? (
         <button onClick={onClose} className="ml-3 text-stone-500">
@@ -272,10 +290,20 @@ function PasswordDialog({
   onConfirm: () => void;
 }) {
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onClick={onCancel}>
-      <div onClick={(e) => e.stopPropagation()} className="bg-dota-panel border-2 border-dota-gold/60 rounded-lg p-6 max-w-sm w-full">
-        <h3 className="font-display text-lg text-dota-gold uppercase tracking-widest mb-3">{title}</h3>
-        <p className="text-xs text-stone-500 mb-3">This vault is encrypted. Enter the password used at export.</p>
+    <div
+      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+      onClick={onCancel}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-dota-panel border-2 border-dota-gold/60 rounded-lg p-6 max-w-sm w-full"
+      >
+        <h3 className="font-display text-lg text-dota-gold uppercase tracking-widest mb-3">
+          {title}
+        </h3>
+        <p className="text-xs text-stone-500 mb-3">
+          This vault is encrypted. Enter the password used at export.
+        </p>
         <input
           autoFocus
           type="password"
@@ -288,10 +316,16 @@ function PasswordDialog({
           placeholder="Password"
         />
         <div className="flex justify-end gap-2 mt-4">
-          <button onClick={onCancel} className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-stone-800 hover:bg-stone-700 text-stone-400 rounded">
+          <button
+            onClick={onCancel}
+            className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-stone-800 hover:bg-stone-700 text-stone-400 rounded"
+          >
             Cancel
           </button>
-          <button onClick={onConfirm} className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded">
+          <button
+            onClick={onConfirm}
+            className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded"
+          >
             Decrypt
           </button>
         </div>
@@ -313,15 +347,23 @@ function ImportPreview({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
-  const exported = preview.exportedAt && preview.exportedAt !== "unknown" ? new Date(preview.exportedAt).toLocaleString() : "unknown";
+  const exported =
+    preview.exportedAt && preview.exportedAt !== "unknown"
+      ? new Date(preview.exportedAt).toLocaleString()
+      : "unknown";
   const d = preview.diff;
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" onClick={onCancel}>
+    <div
+      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+      onClick={onCancel}
+    >
       <div
         onClick={(e) => e.stopPropagation()}
         className="bg-dota-panel border-2 border-dota-gold/60 rounded-lg p-6 max-w-xl w-full shadow-[0_0_40px_-10px_#C2A676] my-8"
       >
-        <h3 className="font-display text-lg text-dota-gold uppercase tracking-widest mb-1">Import Preview</h3>
+        <h3 className="font-display text-lg text-dota-gold uppercase tracking-widest mb-1">
+          Import Preview
+        </h3>
         <p className="text-[11px] text-stone-500 italic mb-4 break-all">
           {preview.fileName} · {preview.encrypted ? "encrypted · " : ""}exported {exported}
           {preview.migrated.from !== preview.migrated.to
@@ -331,12 +373,12 @@ function ImportPreview({
 
         <div className="grid grid-cols-2 gap-3 mb-4 text-xs">
           <DiffRow label="Hero name" cur={d.heroName.current} inc={d.heroName.incoming} />
-          <DiffRow label="Total XP delta" cur="" inc={d.xpDelta >= 0 ? `+${d.xpDelta}` : `${d.xpDelta}`} />
-          <DiffSection
-            label="Quests"
-            added={d.questsAdded}
-            replaced={d.questsReplaced}
+          <DiffRow
+            label="Total XP delta"
+            cur=""
+            inc={d.xpDelta >= 0 ? `+${d.xpDelta}` : `${d.xpDelta}`}
           />
+          <DiffSection label="Quests" added={d.questsAdded} replaced={d.questsReplaced} />
           <DiffSection label="Habits" added={d.habitsAdded} replaced={d.habitsReplaced} />
           <DiffSection label="Goals" added={d.goalsAdded} replaced={0} />
           <DiffSection label="Books" added={d.booksAdded} replaced={0} />
@@ -345,9 +387,18 @@ function ImportPreview({
 
         <div className="flex items-center gap-3 mb-4 text-xs text-stone-300">
           <span className="text-[10px] uppercase tracking-widest text-stone-500">Coins delta:</span>
-          <span className="flex items-center gap-1"><Coin tier="gold" size={14} /> {d.coinDelta.gold >= 0 ? "+" : ""}{d.coinDelta.gold}</span>
-          <span className="flex items-center gap-1"><Coin tier="silver" size={14} /> {d.coinDelta.silver >= 0 ? "+" : ""}{d.coinDelta.silver}</span>
-          <span className="flex items-center gap-1"><Coin tier="bronze" size={14} /> {d.coinDelta.bronze >= 0 ? "+" : ""}{d.coinDelta.bronze}</span>
+          <span className="flex items-center gap-1">
+            <Coin tier="gold" size={14} /> {d.coinDelta.gold >= 0 ? "+" : ""}
+            {d.coinDelta.gold}
+          </span>
+          <span className="flex items-center gap-1">
+            <Coin tier="silver" size={14} /> {d.coinDelta.silver >= 0 ? "+" : ""}
+            {d.coinDelta.silver}
+          </span>
+          <span className="flex items-center gap-1">
+            <Coin tier="bronze" size={14} /> {d.coinDelta.bronze >= 0 ? "+" : ""}
+            {d.coinDelta.bronze}
+          </span>
         </div>
 
         {preview.repairs.length > 0 ? (
@@ -366,26 +417,46 @@ function ImportPreview({
 
         <div className="flex flex-col gap-2 mb-5 text-xs">
           <label className="flex items-start gap-2 cursor-pointer">
-            <input type="radio" checked={mode === "replace"} onChange={() => setMode("replace")} className="mt-0.5 accent-dota-gold" />
+            <input
+              type="radio"
+              checked={mode === "replace"}
+              onChange={() => setMode("replace")}
+              className="mt-0.5 accent-dota-gold"
+            />
             <span>
               <span className="text-stone-200 font-bold uppercase tracking-wider">Replace</span>
-              <span className="text-stone-500 block">Overwrite current progress with the file's data.</span>
+              <span className="text-stone-500 block">
+                Overwrite current progress with the file's data.
+              </span>
             </span>
           </label>
           <label className="flex items-start gap-2 cursor-pointer">
-            <input type="radio" checked={mode === "merge"} onChange={() => setMode("merge")} className="mt-0.5 accent-dota-gold" />
+            <input
+              type="radio"
+              checked={mode === "merge"}
+              onChange={() => setMode("merge")}
+              className="mt-0.5 accent-dota-gold"
+            />
             <span>
               <span className="text-stone-200 font-bold uppercase tracking-wider">Merge</span>
-              <span className="text-stone-500 block">Keep current data, append new items, take max XP/coins.</span>
+              <span className="text-stone-500 block">
+                Keep current data, append new items, take max XP/coins.
+              </span>
             </span>
           </label>
         </div>
 
         <div className="flex justify-end gap-2">
-          <button onClick={onCancel} className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-stone-800 hover:bg-stone-700 text-stone-400 rounded">
+          <button
+            onClick={onCancel}
+            className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-stone-800 hover:bg-stone-700 text-stone-400 rounded"
+          >
             Cancel
           </button>
-          <button onClick={onConfirm} className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded">
+          <button
+            onClick={onConfirm}
+            className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded"
+          >
             Restore ({mode})
           </button>
         </div>
@@ -406,7 +477,15 @@ function DiffRow({ label, cur, inc }: { label: string; cur: string; inc: string 
   );
 }
 
-function DiffSection({ label, added, replaced }: { label: string; added: number; replaced: number }) {
+function DiffSection({
+  label,
+  added,
+  replaced,
+}: {
+  label: string;
+  added: number;
+  replaced: number;
+}) {
   return (
     <div className="bg-dota-bg/40 border border-dota-border rounded p-2">
       <p className="text-[10px] uppercase tracking-widest text-stone-500">{label}</p>
