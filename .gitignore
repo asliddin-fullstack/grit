@@ -39,3 +39,6 @@ dist-ssr
 # Tests
 test-results/
 playwright-report/
+
+# Agent scratch
+.superpowers/
