@@ -1,0 +1,48 @@
+import { useEffect } from "react";
+
+export type ShortcutHandler = (e: KeyboardEvent) => void;
+
+export interface ShortcutMap {
+  newHabit?: ShortcutHandler;
+  newQuest?: ShortcutHandler;
+  newTome?: ShortcutHandler;
+  palette?: ShortcutHandler;
+}
+
+function isTyping(el: EventTarget | null) {
+  if (!el || !(el instanceof HTMLElement)) return false;
+  const tag = el.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+  if (el.isContentEditable) return true;
+  return false;
+}
+
+export function useShortcuts(map: ShortcutMap) {
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      const mod = e.ctrlKey || e.metaKey;
+      if (!mod || !e.shiftKey) return;
+      const k = e.key.toLowerCase();
+      const typing = isTyping(e.target);
+      // Palette is allowed even while typing
+      if (k === "g" && map.palette) {
+        e.preventDefault();
+        map.palette(e);
+        return;
+      }
+      if (typing) return;
+      if (k === "h" && map.newHabit) {
+        e.preventDefault();
+        map.newHabit(e);
+      } else if (k === "q" && map.newQuest) {
+        e.preventDefault();
+        map.newQuest(e);
+      } else if (k === "b" && map.newTome) {
+        e.preventDefault();
+        map.newTome(e);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [map]);
+}

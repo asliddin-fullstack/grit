@@ -1,0 +1,120 @@
+import { useEffect, useState } from "react";
+import { aegis } from "@/lib/aegis/store";
+import type { Goal } from "@/lib/aegis/types";
+import { DeadlinePicker } from "./DeadlinePicker";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+
+export function GoalEditDialog({
+  goal,
+  open,
+  onOpenChange,
+}: {
+  goal: Goal | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const [title, setTitle] = useState("");
+  const [current, setCurrent] = useState(0);
+  const [target, setTarget] = useState(100);
+  const [unit, setUnit] = useState("%");
+  const [dueDate, setDueDate] = useState("");
+
+  useEffect(() => {
+    if (!goal) return;
+    setTitle(goal.title);
+    setCurrent(goal.current);
+    setTarget(goal.target);
+    setUnit(goal.unit);
+    setDueDate(goal.dueDate ?? "");
+  }, [goal, open]);
+
+  if (!goal) return null;
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="bg-dota-panel border-dota-border">
+        <DialogHeader>
+          <DialogTitle className="font-display uppercase tracking-widest text-dota-gold text-sm">
+            Edit Long-Term Goal
+          </DialogTitle>
+        </DialogHeader>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!title.trim()) return;
+            const t = Math.max(1, target);
+            aegis.updateGoal(goal.id, {
+              title: title.trim(),
+              current: Math.max(0, Math.min(t, current)),
+              target: t,
+              unit: unit.trim() || "%",
+              dueDate: dueDate || undefined,
+            });
+            onOpenChange(false);
+          }}
+          className="flex flex-col gap-3"
+        >
+          <label className="flex flex-col gap-1">
+            <span className="text-[10px] uppercase tracking-widest text-stone-500">Title</span>
+            <input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+            />
+          </label>
+          <div className="grid grid-cols-3 gap-3">
+            <label className="flex flex-col gap-1">
+              <span className="text-[10px] uppercase tracking-widest text-stone-500">Current</span>
+              <input
+                type="number"
+                value={current}
+                onChange={(e) => setCurrent(Number(e.target.value))}
+                className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-[10px] uppercase tracking-widest text-stone-500">Target</span>
+              <input
+                type="number"
+                min={1}
+                value={target}
+                onChange={(e) => setTarget(Number(e.target.value))}
+                className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-[10px] uppercase tracking-widest text-stone-500">Unit</span>
+              <input
+                value={unit}
+                onChange={(e) => setUnit(e.target.value)}
+                className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+              />
+            </label>
+          </div>
+          <DeadlinePicker value={dueDate} onChange={setDueDate} />
+          <DialogFooter>
+            <button
+              type="button"
+              onClick={() => onOpenChange(false)}
+              className="px-3 py-2 text-xs uppercase tracking-widest text-stone-400 hover:text-stone-200"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded"
+            >
+              Save
+            </button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

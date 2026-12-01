@@ -1,0 +1,138 @@
+import { useEffect, useState } from "react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  dueDateFromRelative,
+  relativeFromDueDate,
+  type DeadlineUnit,
+} from "@/lib/aegis/deadline";
+
+export function DeadlinePicker({
+  value,
+  onChange,
+  label = "How long until done?",
+}: {
+  value: string; // dueDate ISO YYYY-MM-DD or ""
+  onChange: (v: string) => void;
+  label?: string;
+}) {
+  const [mode, setMode] = useState<"relative" | "exact">("relative");
+  const init = relativeFromDueDate(value || undefined);
+  const [n, setN] = useState<number>(init.n);
+  const [unit, setUnit] = useState<DeadlineUnit>(init.unit);
+
+  // When parent value clears (e.g. dialog re-opens), reseed the relative pieces
+  // but stay in whichever mode the user last picked.
+  useEffect(() => {
+    const r = relativeFromDueDate(value || undefined);
+    setN(r.n);
+    setUnit(r.unit);
+  }, [value]);
+
+
+  function commitRelative(nextN: number, nextUnit: DeadlineUnit) {
+    if (nextN <= 0) {
+      onChange("");
+      return;
+    }
+    onChange(dueDateFromRelative(nextN, nextUnit));
+  }
+
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="flex items-center justify-between">
+        <span className="text-[10px] uppercase tracking-widest text-stone-500">{label}</span>
+        <div className="flex gap-1 text-[10px] uppercase tracking-widest">
+          <button
+            type="button"
+            onClick={() => setMode("relative")}
+            className={`px-2 py-0.5 rounded border ${
+              mode === "relative"
+                ? "border-dota-gold text-dota-gold"
+                : "border-dota-border text-stone-500 hover:text-stone-300"
+            }`}
+          >
+            Relative
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode("exact")}
+            className={`px-2 py-0.5 rounded border ${
+              mode === "exact"
+                ? "border-dota-gold text-dota-gold"
+                : "border-dota-border text-stone-500 hover:text-stone-300"
+            }`}
+          >
+            Exact date
+          </button>
+          {value ? (
+            <button
+              type="button"
+              onClick={() => onChange("")}
+              className="px-2 py-0.5 rounded border border-dota-border text-stone-500 hover:text-dota-gold"
+            >
+              Clear
+            </button>
+          ) : null}
+        </div>
+      </div>
+      {mode === "relative" ? (
+        <div className="flex flex-col gap-1">
+          <div className="flex gap-2">
+            <input
+              type="number"
+              min={0}
+              value={n}
+              onChange={(e) => {
+                const v = Math.max(0, Number(e.target.value));
+                setN(v);
+                commitRelative(v, unit);
+              }}
+              className="w-24 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+            />
+            <Select
+              value={unit}
+              onValueChange={(v) => {
+                const u = v as DeadlineUnit;
+                setUnit(u);
+                commitRelative(n, u);
+              }}
+            >
+              <SelectTrigger className="flex-1 uppercase">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="days" className="uppercase">
+                  Days
+                </SelectItem>
+                <SelectItem value="months" className="uppercase">
+                  Months
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          {n > 0 ? (
+            <span className="text-[10px] text-stone-500 tabular-nums">
+              → {dueDateFromRelative(n, unit)}
+            </span>
+          ) : (
+            <span className="text-[10px] text-stone-600 italic">No deadline</span>
+          )}
+        </div>
+      ) : (
+
+        <input
+          type="date"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+        />
+      )}
+    </div>
+  );
+}

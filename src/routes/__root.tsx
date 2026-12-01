@@ -1,0 +1,174 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  Outlet,
+  createRootRouteWithContext,
+  useRouter,
+  useRouterState,
+  HeadContent,
+  Scripts,
+  type ErrorComponentProps,
+} from "@tanstack/react-router";
+import { useEffect, type ReactNode } from "react";
+import { Toaster } from "sonner";
+
+import appCss from "../styles.css?url";
+import { reportLovableError } from "../lib/lovable-error-reporting";
+import { SideRail } from "../components/aegis/SideRail";
+import { disconnectCloud, useAegis } from "../lib/aegis/store";
+import { supabase } from "../integrations/supabase/client";
+import { startScheduler } from "../lib/aegis/scheduler";
+import { startRollover } from "../lib/aegis/rollover";
+import { initLanguage } from "../components/aegis/LanguageSection";
+import { LevelUpOverlay } from "../components/aegis/LevelUpOverlay";
+
+function NotFoundComponent() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-dota-bg px-4">
+      <div className="max-w-md text-center">
+        <h1 className="text-7xl font-display text-dota-gold">404</h1>
+        <h2 className="mt-4 text-xl font-display text-foreground">Path Unforged</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          The path you seek does not exist on this map.
+        </p>
+        <a
+          href="/"
+          className="mt-6 inline-flex items-center justify-center rounded-md bg-dota-gold/10 border border-dota-gold/40 text-dota-gold px-4 py-2 text-sm font-display tracking-widest uppercase hover:bg-dota-gold/20"
+        >
+          Return to Fountain
+        </a>
+      </div>
+    </div>
+  );
+}
+
+function ErrorComponent({ error, reset }: ErrorComponentProps) {
+  const router = useRouter();
+  const err = error instanceof Error ? error : new Error(String(error));
+  useEffect(() => {
+    reportLovableError(err, { boundary: "tanstack_root_error_component" });
+  }, [err]);
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-dota-bg px-4">
+      <div className="max-w-md text-center">
+        <h1 className="text-xl font-display text-foreground">Critical Hit</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{err.message}</p>
+        <button
+          onClick={() => {
+            router.invalidate();
+            reset();
+          }}
+          className="mt-6 inline-flex rounded-md bg-dota-gold/10 border border-dota-gold/40 text-dota-gold px-4 py-2 text-sm font-display uppercase tracking-widest hover:bg-dota-gold/20"
+        >
+          Try Again
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  head: () => ({
+    meta: [
+      { charSet: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { title: "AEGIS.OS — Hero Management System" },
+      {
+        name: "description",
+        content: "A Dota 2-inspired life management RPG. Level up your real-world hero.",
+      },
+      { name: "theme-color", content: "#c2a676" },
+      { property: "og:title", content: "AEGIS.OS — Hero Management System" },
+      { name: "twitter:title", content: "AEGIS.OS — Hero Management System" },
+      {
+        property: "og:description",
+        content: "A Dota 2-inspired life management RPG. Level up your real-world hero.",
+      },
+      {
+        name: "twitter:description",
+        content: "A Dota 2-inspired life management RPG. Level up your real-world hero.",
+      },
+      { name: "twitter:card", content: "summary" },
+      { property: "og:type", content: "website" },
+    ],
+    links: [
+      { rel: "stylesheet", href: appCss },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "icon", href: "/manifest-icon-192.png", type: "image/png" },
+      { rel: "apple-touch-icon", href: "/manifest-icon-192.png" },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;600;700&family=Karla:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&family=Bebas+Neue&family=Barlow:wght@400;500;700&display=swap",
+      },
+    ],
+  }),
+  shellComponent: RootShell,
+  component: RootComponent,
+  notFoundComponent: NotFoundComponent,
+  errorComponent: ErrorComponent,
+});
+
+function RootShell({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        {children}
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+function RootComponent() {
+  const { queryClient } = Route.useRouteContext();
+  const state = useAegis();
+  const router = useRouter();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const onAuthPage = pathname === "/auth";
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = state.settings.theme;
+    document.documentElement.dataset.font = state.settings.font ?? "cinzel";
+  }, [state.settings.theme, state.settings.font]);
+
+  useEffect(() => {
+    startRollover();
+    startScheduler();
+    initLanguage(state.settings.language);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // React to sign-in/sign-out without a page reload.
+  useEffect(() => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") {
+        disconnectCloud();
+        router.navigate({ to: "/auth", replace: true });
+      } else if (event === "SIGNED_IN") {
+        router.invalidate();
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [router]);
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <div className="min-h-screen flex bg-dota-bg text-foreground">
+        {onAuthPage ? null : <SideRail />}
+        <main
+          className={`flex-1 min-w-0 [&>*]:mx-auto [&>*]:w-full ${onAuthPage ? "" : "pt-14 lg:pt-0"}`}
+        >
+          <Outlet />
+        </main>
+      </div>
+      <Toaster theme="dark" position="bottom-right" richColors />
+      <LevelUpOverlay />
+    </QueryClientProvider>
+  );
+}

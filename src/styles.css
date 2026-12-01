@@ -1,0 +1,477 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Dota tokens */
+  --color-dota-bg: var(--dota-bg);
+  --color-dota-panel: var(--dota-panel);
+  --color-dota-panel-light: var(--dota-panel-light);
+  --color-dota-border: var(--dota-border);
+  --color-dota-gold: var(--dota-gold);
+  --color-str: var(--str);
+  --color-agi: var(--agi);
+  --color-int: var(--int);
+  --color-vit: var(--vit);
+  --color-cha: var(--cha);
+
+  --font-display: var(--font-heading);
+  --font-sans: var(--font-body);
+}
+
+:root {
+  --font-heading: "Cinzel", serif;
+  --font-body: "Inter", system-ui, sans-serif;
+}
+
+[data-font="cinzel"] { --font-heading: "Cinzel", serif; --font-body: "Inter", system-ui, sans-serif; }
+[data-font="modern"] { --font-heading: "Inter", system-ui, sans-serif; --font-body: "Inter", system-ui, sans-serif; }
+[data-font="serif"] { --font-heading: "Cormorant Garamond", serif; --font-body: "Karla", system-ui, sans-serif; }
+[data-font="mono"] { --font-heading: "JetBrains Mono", monospace; --font-body: "Inter", system-ui, sans-serif; }
+[data-font="display"] { --font-heading: "Bebas Neue", sans-serif; --font-body: "Barlow", system-ui, sans-serif; }
+
+:root,
+[data-theme="stone"] {
+  --radius: 0.375rem;
+
+  --dota-bg: #0b0e11;
+  --dota-panel: #1c1f26;
+  --dota-panel-light: #242832;
+  --dota-border: #3a3e47;
+  --dota-gold: #c2a676;
+  --str: #ef4444;
+  --agi: #22c55e;
+  --int: #3b82f6;
+  --vit: #a855f7;
+  --cha: #06b6d4;
+
+  --background: var(--dota-bg);
+  --foreground: oklch(0.92 0.01 80);
+  --card: var(--dota-panel);
+  --card-foreground: oklch(0.92 0.01 80);
+  --popover: var(--dota-panel);
+  --popover-foreground: oklch(0.92 0.01 80);
+  --primary: var(--dota-gold);
+  --primary-foreground: #0b0e11;
+  --secondary: var(--dota-panel-light);
+  --secondary-foreground: oklch(0.92 0.01 80);
+  --muted: var(--dota-panel-light);
+  --muted-foreground: oklch(0.65 0.01 80);
+  --accent: var(--dota-panel-light);
+  --accent-foreground: var(--dota-gold);
+  --destructive: oklch(0.6 0.22 25);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: var(--dota-border);
+  --input: var(--dota-border);
+  --ring: var(--dota-gold);
+}
+
+[data-theme="obsidian"] {
+  --dota-bg: #06070a;
+  --dota-panel: #11131a;
+  --dota-panel-light: #1a1d27;
+  --dota-border: #2a2e3a;
+  --dota-gold: #8c8aff;
+  --str: #ff6b81;
+  --agi: #3ddc97;
+  --int: #6aa9ff;
+  --vit: #c084fc;
+  --cha: #22d3ee;
+}
+
+[data-theme="verdant"] {
+  --dota-bg: #0a120d;
+  --dota-panel: #16241b;
+  --dota-panel-light: #1f3128;
+  --dota-border: #2f4a3a;
+  --dota-gold: #b9d97d;
+  --str: #f97316;
+  --agi: #84cc16;
+  --int: #14b8a6;
+  --vit: #a3e635;
+  --cha: #38bdf8;
+}
+
+[data-theme="royal"] {
+  --dota-bg: #0b0814;
+  --dota-panel: #1a1330;
+  --dota-panel-light: #251a44;
+  --dota-border: #3b2a63;
+  --dota-gold: #f0c75e;
+  --str: #f43f5e;
+  --agi: #34d399;
+  --int: #818cf8;
+  --vit: #c084fc;
+  --cha: #f472b6;
+}
+
+[data-theme="ember"] {
+  --dota-bg: #140806;
+  --dota-panel: #261210;
+  --dota-panel-light: #361a16;
+  --dota-border: #5c2a22;
+  --dota-gold: #f5a25d;
+  --str: #ef4444;
+  --agi: #fbbf24;
+  --int: #fb923c;
+  --vit: #f87171;
+  --cha: #fde68a;
+}
+
+[data-theme="aurora"] {
+  --dota-bg: #06121a;
+  --dota-panel: #0d2230;
+  --dota-panel-light: #143246;
+  --dota-border: #1f4f6e;
+  --dota-gold: #5eead4;
+  --str: #f472b6;
+  --agi: #34d399;
+  --int: #38bdf8;
+  --vit: #a78bfa;
+  --cha: #f0abfc;
+}
+
+[data-theme="parchment"] {
+  --dota-bg: #f4ecd8;
+  --dota-panel: #ede0c2;
+  --dota-panel-light: #e3d3a8;
+  --dota-border: #8a6b3d;
+  --dota-gold: #5a3a0a;
+  --str: #991b1b;
+  --agi: #14532d;
+  --int: #1e3a8a;
+  --vit: #6b21a8;
+  --cha: #155e75;
+
+  --background: var(--dota-bg);
+  --foreground: oklch(0.20 0.04 60);
+  --card: var(--dota-panel);
+  --card-foreground: oklch(0.20 0.04 60);
+  --popover: var(--dota-panel);
+  --popover-foreground: oklch(0.20 0.04 60);
+  --muted-foreground: oklch(0.35 0.04 60);
+  --primary: var(--dota-gold);
+  --primary-foreground: oklch(0.97 0.02 80);
+  --accent-foreground: var(--dota-gold);
+  --border: var(--dota-border);
+}
+
+[data-theme="void"] {
+  --dota-bg: #020202;
+  --dota-panel: #0a0a0a;
+  --dota-panel-light: #141414;
+  --dota-border: #1f2937;
+  --dota-gold: #4ade80;
+  --str: #ef4444;
+  --agi: #4ade80;
+  --int: #22d3ee;
+  --vit: #a855f7;
+  --cha: #f472b6;
+}
+
+[data-theme="crimson"] {
+  --dota-bg: #100507;
+  --dota-panel: #1f0a0e;
+  --dota-panel-light: #2c1015;
+  --dota-border: #5a1f29;
+  --dota-gold: #d4a24a;
+  --str: #ef4444;
+  --agi: #fb923c;
+  --int: #f59e0b;
+  --vit: #be123c;
+  --cha: #fb7185;
+}
+
+[data-theme="arcane"] {
+  --dota-bg: #060d12;
+  --dota-panel: #0d1a24;
+  --dota-panel-light: #142736;
+  --dota-border: #1f3f5c;
+  --dota-gold: #a78bfa;
+  --str: #f472b6;
+  --agi: #22d3ee;
+  --int: #818cf8;
+  --vit: #c084fc;
+  --cha: #67e8f9;
+}
+
+[data-theme="frost"] {
+  --dota-bg: #0a1018;
+  --dota-panel: #131c2a;
+  --dota-panel-light: #1d2a3d;
+  --dota-border: #355072;
+  --dota-gold: #bae6fd;
+  --str: #f87171;
+  --agi: #5eead4;
+  --int: #93c5fd;
+  --vit: #c4b5fd;
+  --cha: #e0f2fe;
+}
+
+[data-theme="cyber"] {
+  --dota-bg: #07060d;
+  --dota-panel: #110d1a;
+  --dota-panel-light: #1c1530;
+  --dota-border: #3a1e5c;
+  --dota-gold: #f0abfc;
+  --str: #f43f5e;
+  --agi: #4ade80;
+  --int: #22d3ee;
+  --vit: #a78bfa;
+  --cha: #f0abfc;
+}
+
+[data-theme="sepulcher"] {
+  --dota-bg: #f1ece2;
+  --dota-panel: #e6dccb;
+  --dota-panel-light: #d8ccb6;
+  --dota-border: #6b4a38;
+  --dota-gold: #7a1414;
+  --str: #7a1414;
+  --agi: #3f6b0c;
+  --int: #163481;
+  --vit: #4f1086;
+  --cha: #0c4a5e;
+
+  --background: var(--dota-bg);
+  --foreground: oklch(0.18 0.03 30);
+  --card: var(--dota-panel);
+  --card-foreground: oklch(0.18 0.03 30);
+  --popover: var(--dota-panel);
+  --popover-foreground: oklch(0.18 0.03 30);
+  --muted-foreground: oklch(0.32 0.03 30);
+  --primary: var(--dota-gold);
+  --primary-foreground: oklch(0.98 0.02 60);
+}
+
+[data-theme="solar"] {
+  --dota-bg: #fff7e6;
+  --dota-panel: #ffe9bf;
+  --dota-panel-light: #f7d999;
+  --dota-border: #92671b;
+  --dota-gold: #8a3e07;
+  --str: #991b1b;
+  --agi: #14532d;
+  --int: #1e3a8a;
+  --vit: #5b21b6;
+  --cha: #9a3412;
+
+  --background: var(--dota-bg);
+  --foreground: oklch(0.22 0.05 60);
+  --card: var(--dota-panel);
+  --card-foreground: oklch(0.22 0.05 60);
+  --popover: var(--dota-panel);
+  --popover-foreground: oklch(0.22 0.05 60);
+  --muted-foreground: oklch(0.35 0.05 60);
+  --primary: var(--dota-gold);
+  --primary-foreground: oklch(0.98 0.02 70);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html,
+  body {
+    background-color: var(--color-dota-bg);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+
+  /* Custom scrollbar — global */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--dota-gold) 50%, transparent) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--dota-gold) 35%, transparent);
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background-clip: padding-box;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklab, var(--dota-gold) 60%, transparent);
+    background-clip: padding-box;
+  }
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+@utility metallic-bevel {
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.05), 0 4px 10px rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--color-dota-border);
+}
+
+@utility font-display {
+  font-family: var(--font-display);
+}
+
+@utility animate-spin-slow {
+  animation: spin 6s linear infinite;
+}
+
+@layer components {
+  .aegis-field {
+    position: relative;
+    display: block;
+  }
+}
+
+@utility aegis-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.375rem;
+  border: 1px solid color-mix(in oklab, var(--dota-border) 80%, var(--dota-gold) 20%);
+  background: color-mix(in oklab, var(--dota-panel) 70%, transparent);
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease,
+    box-shadow 0.18s ease, transform 0.18s ease;
+}
+@utility aegis-icon-btn-hover {
+  &:hover {
+    background: color-mix(in oklab, var(--dota-gold) 14%, var(--dota-panel));
+    border-color: var(--dota-gold);
+    color: var(--dota-gold);
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklab, var(--dota-gold) 70%, transparent),
+      0 0 0 1px color-mix(in oklab, var(--dota-gold) 35%, transparent),
+      0 8px 18px -8px color-mix(in oklab, var(--dota-gold) 55%, transparent);
+  }
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--dota-gold) 60%, transparent);
+  }
+}
+@utility aegis-icon-btn-danger {
+  &:hover {
+    background: color-mix(in oklab, var(--destructive) 18%, var(--dota-panel));
+    border-color: var(--destructive);
+    color: oklch(0.78 0.2 25);
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklab, var(--destructive) 80%, transparent),
+      0 0 0 1px color-mix(in oklab, var(--destructive) 40%, transparent),
+      0 8px 18px -8px color-mix(in oklab, var(--destructive) 60%, transparent);
+  }
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--destructive) 65%, transparent);
+  }
+}
+@utility aegis-icon-btn-gold {
+  background: color-mix(in oklab, var(--dota-gold) 14%, var(--dota-panel));
+  border-color: color-mix(in oklab, var(--dota-gold) 60%, var(--dota-border));
+  color: var(--dota-gold);
+  &:hover {
+    background: color-mix(in oklab, var(--dota-gold) 26%, var(--dota-panel));
+    border-color: var(--dota-gold);
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 0 0 1px var(--dota-gold),
+      0 0 0 1px color-mix(in oklab, var(--dota-gold) 45%, transparent),
+      0 10px 22px -10px color-mix(in oklab, var(--dota-gold) 70%, transparent);
+  }
+}
+
+@layer components {
+  .aegis-input,
+  .aegis-select,
+  .aegis-textarea {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--dota-border);
+    color: var(--foreground);
+    padding: 0.65rem 0.25rem 0.45rem;
+    font-size: 0.875rem;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+    border-radius: 0;
+  }
+  .aegis-textarea {
+    border: 1px solid var(--dota-border);
+    border-radius: 0.375rem;
+    padding: 0.6rem 0.75rem;
+    background: color-mix(in oklab, var(--dota-bg) 60%, transparent);
+    resize: vertical;
+  }
+  .aegis-input:focus,
+  .aegis-select:focus,
+  .aegis-textarea:focus {
+    border-color: var(--dota-gold);
+    box-shadow: 0 1px 0 0 var(--dota-gold);
+  }
+  .aegis-textarea:focus {
+    box-shadow: 0 0 0 1px var(--dota-gold);
+  }
+  .aegis-select {
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--dota-gold) 50%),
+      linear-gradient(135deg, var(--dota-gold) 50%, transparent 50%);
+    background-position: calc(100% - 14px) center, calc(100% - 9px) center;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 1.5rem;
+  }
+  .aegis-label {
+    position: absolute;
+    top: 0.65rem;
+    left: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+    pointer-events: none;
+    transition: all 0.15s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .aegis-input:focus + .aegis-label,
+  .aegis-input:not(:placeholder-shown) + .aegis-label,
+  .aegis-select:focus + .aegis-label,
+  .aegis-select:not([value=""]) + .aegis-label {
+    top: -0.55rem;
+    font-size: 0.6rem;
+    color: var(--dota-gold);
+    letter-spacing: 0.15em;
+  }
+}

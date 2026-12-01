@@ -1,0 +1,326 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { aegis, formatElapsed, useAegis } from "@/lib/aegis/store";
+import { ATTRIBUTES, ATTR_META, type Attribute, type CoinTier } from "@/lib/aegis/types";
+import { autoCoinReward } from "@/lib/aegis/exchange";
+import { Coin } from "@/components/aegis/Coin";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+export const Route = createFileRoute("/_authenticated/timer")({
+  head: () => ({
+    meta: [
+      { title: "Match Timer — AEGIS.OS" },
+      {
+        name: "description",
+        content: "Live-track productive time. 1 minute = 1 XP. Persists across restarts.",
+      },
+    ],
+  }),
+  component: TimerPage,
+});
+
+const TIERS: CoinTier[] = ["gold", "silver", "bronze"];
+
+function TimerPage() {
+  const state = useAegis();
+  const [picked, setPicked] = useState<Attribute>("int");
+  const [now, setNow] = useState(() => Date.now());
+  const [manualAttr, setManualAttr] = useState<Attribute>("str");
+  const [manualMinutes, setManualMinutes] = useState(30);
+  const [manualCoinTier, setManualCoinTier] = useState<CoinTier>("bronze");
+  const [manualCoinAmount, setManualCoinAmount] = useState(autoCoinReward(30).amount);
+  const [manualCoinTouched, setManualCoinTouched] = useState(false);
+  const [overrideOpen, setOverrideOpen] = useState(false);
+  const [overrideTier, setOverrideTier] = useState<CoinTier>("bronze");
+  const [overrideAmount, setOverrideAmount] = useState(0);
+  const [toast, setToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!state.timer) return;
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [state.timer]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const id = window.setTimeout(() => setToast(null), 3000);
+    return () => window.clearTimeout(id);
+  }, [toast]);
+
+  useEffect(() => {
+    if (manualCoinTouched) return;
+    const auto = autoCoinReward(manualMinutes);
+    setManualCoinTier(auto.tier);
+    setManualCoinAmount(auto.amount);
+  }, [manualMinutes, manualCoinTouched]);
+
+  // Sync override controls with the active timer's override (if any) on mount/change
+  useEffect(() => {
+    const o = state.timer?.coinOverride;
+    if (o) {
+      setOverrideOpen(true);
+      setOverrideTier(o.tier);
+      setOverrideAmount(o.amount);
+    }
+  }, [state.timer?.startedAt]);
+
+  const active = state.timer;
+  const elapsedMs = active ? now - active.startedAt : 0;
+  const elapsedMin = Math.floor(elapsedMs / 60000);
+  const activeAttr = active ? ATTR_META[active.attribute] : null;
+  const autoLive = autoCoinReward(elapsedMin);
+  const liveReward = active?.coinOverride ?? autoLive;
+
+  return (
+    <div className="p-4 sm:p-6 lg:p-10 flex flex-col gap-8 max-w-4xl">
+      <header>
+        <h1 className="font-display text-3xl text-white tracking-wider">Match Timer</h1>
+        <p className="text-sm text-stone-500 mt-1 italic">
+          One productive minute equals one experience point. The timer persists.
+        </p>
+      </header>
+
+      <section
+        className="bg-dota-panel/60 border border-dota-border rounded-lg p-8 text-center metallic-bevel"
+        style={{
+          boxShadow: active ? `0 0 60px -20px ${activeAttr!.color}` : undefined,
+        }}
+      >
+        {active ? (
+          <>
+            <p className="text-xs uppercase tracking-[0.4em] text-stone-500 mb-4">
+              Tracking{" "}
+              <span style={{ color: activeAttr!.color }} className="font-bold">
+                {activeAttr!.full}
+              </span>
+            </p>
+            <div
+              className="font-display text-7xl tabular-nums tracking-wider"
+              style={{ color: activeAttr!.color, textShadow: `0 0 30px ${activeAttr!.color}` }}
+            >
+              {formatElapsed(elapsedMs)}
+            </div>
+            <p className="text-xs text-stone-400 mt-4 flex items-center justify-center gap-2 flex-wrap">
+              <span>+{elapsedMin} XP banked when you stop</span>
+              <span>·</span>
+              <Coin tier={liveReward.tier} size={14} amount={liveReward.amount} />
+              <span className="text-stone-500">
+                {active.coinOverride ? "(override)" : "(auto)"}
+              </span>
+            </p>
+
+            <div className="mt-4 max-w-md mx-auto text-left">
+              <button
+                type="button"
+                onClick={() => setOverrideOpen((o) => !o)}
+                className="text-[10px] uppercase tracking-widest text-stone-500 hover:text-dota-gold"
+              >
+                {overrideOpen ? "▾" : "▸"} Override reward
+              </button>
+              {overrideOpen ? (
+                <div className="mt-2 flex gap-2 items-center">
+                  <Select value={overrideTier} onValueChange={(v) => setOverrideTier(v as CoinTier)}>
+                    <SelectTrigger className="flex-1 uppercase">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {TIERS.map((t) => (
+                        <SelectItem key={t} value={t} className="uppercase">
+                          {t}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <input
+                    type="number"
+                    min={0}
+                    value={overrideAmount}
+                    onChange={(e) => setOverrideAmount(Math.max(0, Number(e.target.value)))}
+                    className="w-24 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      aegis.setTimerCoinOverride({ tier: overrideTier, amount: overrideAmount })
+                    }
+                    className="text-[10px] uppercase tracking-widest py-2 px-3 bg-dota-gold/10 hover:bg-dota-gold/20 border border-dota-gold/40 text-dota-gold rounded"
+                  >
+                    Set
+                  </button>
+                  {active.coinOverride ? (
+                    <button
+                      type="button"
+                      onClick={() => aegis.setTimerCoinOverride(null)}
+                      className="text-[10px] uppercase tracking-widest py-2 px-3 text-stone-500 hover:text-red-400 border border-dota-border rounded"
+                    >
+                      Clear
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+
+            <div className="mt-6 flex gap-3 justify-center">
+              <button
+                onClick={() => {
+                  const r = aegis.stopTimer();
+                  if (r)
+                    setToast(
+                      `Banked ${r.minutes} XP into ${ATTR_META[r.attribute].full} + ${r.coins} ${r.tier}`,
+                    );
+                }}
+                className="px-6 py-3 font-display uppercase tracking-widest text-sm bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded transition-colors"
+              >
+                Stop & Bank XP
+              </button>
+              <button
+                onClick={() => aegis.cancelTimer()}
+                className="px-6 py-3 font-display uppercase tracking-widest text-sm bg-stone-800 hover:bg-stone-700 text-stone-400 rounded transition-colors"
+              >
+                Abandon
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="text-xs uppercase tracking-[0.4em] text-stone-500 mb-6">Ready</p>
+            <div className="flex flex-wrap gap-2 justify-center mb-6">
+              {ATTRIBUTES.map((a) => {
+                const meta = ATTR_META[a];
+                const selected = picked === a;
+                return (
+                  <button
+                    key={a}
+                    onClick={() => setPicked(a)}
+                    className="px-4 py-2 rounded text-xs uppercase font-display tracking-widest border transition-all"
+                    style={{
+                      borderColor: selected ? meta.color : "var(--dota-border)",
+                      background: selected ? `${meta.color}15` : "transparent",
+                      color: selected ? meta.color : "#9ca3af",
+                      boxShadow: selected ? `0 0 12px -2px ${meta.color}` : undefined,
+                    }}
+                  >
+                    {meta.label} · {meta.full}
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              onClick={() => aegis.startTimer(picked)}
+              className="px-8 py-3 font-display uppercase tracking-widest text-sm bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded transition-colors"
+            >
+              ▶ Start Match
+            </button>
+          </>
+        )}
+      </section>
+
+      <section className="bg-dota-panel/40 border border-dota-border rounded-lg p-6">
+        <h2 className="font-display text-sm uppercase tracking-widest text-dota-gold mb-4">
+          Manual Log — Backfill Time
+        </h2>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (manualMinutes <= 0) return;
+            const override = manualCoinTouched
+              ? { tier: manualCoinTier, amount: Math.max(0, manualCoinAmount) }
+              : undefined;
+            aegis.logManual(manualAttr, manualMinutes, override);
+            const earned = override ? override.amount : Math.floor(manualMinutes / 10);
+            const tier = override ? override.tier : "bronze";
+            setToast(
+              `Logged ${manualMinutes} XP into ${ATTR_META[manualAttr].full} + ${earned} ${tier}`,
+            );
+            setManualMinutes(30);
+            setManualCoinTouched(false);
+          }}
+          className="flex flex-wrap gap-3 items-end"
+        >
+          <div className="flex flex-col gap-1">
+            <label className="text-[10px] uppercase tracking-widest text-stone-500">
+              Attribute
+            </label>
+            <Select value={manualAttr} onValueChange={(v) => setManualAttr(v as Attribute)}>
+              <SelectTrigger className="w-44">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {ATTRIBUTES.map((a) => (
+                  <SelectItem key={a} value={a}>
+                    {ATTR_META[a].full}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex flex-col gap-1">
+            <label className="text-[10px] uppercase tracking-widest text-stone-500">Minutes</label>
+            <input
+              type="number"
+              min={1}
+              value={manualMinutes}
+              onChange={(e) => setManualMinutes(Math.max(0, Number(e.target.value)))}
+              className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm w-32 focus:outline-none focus:border-dota-gold"
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <label className="text-[10px] uppercase tracking-widest text-stone-500">
+              Coin {manualCoinTouched ? "" : "· auto"}
+            </label>
+            <div className="flex gap-2">
+              <Select
+                value={manualCoinTier}
+                onValueChange={(v) => {
+                  setManualCoinTier(v as CoinTier);
+                  setManualCoinTouched(true);
+                }}
+              >
+                <SelectTrigger className="w-28 uppercase">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {TIERS.map((t) => (
+                    <SelectItem key={t} value={t} className="uppercase">
+                      {t}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <input
+                type="number"
+                min={0}
+                value={manualCoinAmount}
+                onChange={(e) => {
+                  setManualCoinAmount(Math.max(0, Number(e.target.value)));
+                  setManualCoinTouched(true);
+                }}
+                className="w-20 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+                title={manualCoinTouched ? "" : "Auto: 1 bronze per 10 XP"}
+              />
+            </div>
+          </div>
+          <button
+            type="submit"
+            className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/10 hover:bg-dota-gold/20 border border-dota-gold/40 text-dota-gold rounded transition-colors"
+          >
+            + Bank ({manualCoinAmount} {manualCoinTier}
+            {manualCoinTouched ? "" : " · auto"})
+          </button>
+        </form>
+      </section>
+
+      {toast ? (
+        <div className="fixed bottom-6 right-6 bg-dota-panel border border-dota-gold/50 text-dota-gold px-4 py-3 rounded shadow-2xl text-sm font-display uppercase tracking-wider">
+          {toast}
+        </div>
+      ) : null}
+    </div>
+  );
+}

@@ -1,0 +1,259 @@
+export type Attribute = "str" | "agi" | "int" | "vit" | "cha";
+export type CoinTier = "gold" | "silver" | "bronze";
+
+export const ATTRIBUTES: Attribute[] = ["str", "agi", "int", "vit", "cha"];
+
+export const ATTR_META: Record<
+  Attribute,
+  { label: string; full: string; tagline: string; color: string }
+> = {
+  str: { label: "STR", full: "Strength", tagline: "Body & Power", color: "var(--str)" },
+  agi: { label: "AGI", full: "Agility", tagline: "Craft & Flow", color: "var(--agi)" },
+  int: { label: "INT", full: "Intellect", tagline: "Logic & Lore", color: "var(--int)" },
+  vit: { label: "VIT", full: "Vitality", tagline: "Spirit & Rest", color: "var(--vit)" },
+  cha: { label: "CHA", full: "Charisma", tagline: "Influence", color: "var(--cha)" },
+};
+
+export interface Hero {
+  name: string;
+  avatar?: string;
+  xp: Record<Attribute, number>;
+}
+
+export interface CoinReward {
+  tier: CoinTier;
+  amount: number;
+}
+
+export interface Quest {
+  id: string;
+  title: string;
+  attribute: Attribute;
+  tier: CoinTier;
+  minutes: number;
+  completedAt?: number;
+  createdAt: number;
+  tags?: string[];
+  coinReward?: CoinReward;
+  goalId?: string;
+  dueDate?: string; // YYYY-MM-DD
+  order?: number;
+}
+
+export interface Goal {
+  id: string;
+  title: string;
+  current: number;
+  target: number;
+  unit: string;
+  dueDate?: string; // YYYY-MM-DD
+  order?: number;
+  createdAt?: number;
+}
+
+export interface ShopItem {
+  id: string;
+  name: string;
+  costTier: CoinTier;
+  costAmount: number;
+  description?: string;
+}
+
+export interface TimerState {
+  startedAt: number;
+  attribute: Attribute;
+  label?: string;
+  coinOverride?: CoinReward;
+}
+
+export interface Book {
+  id: string;
+  title: string;
+  author?: string;
+  totalPages: number;
+  pagesRead: number;
+  attribute: Attribute;
+  finishedAt?: number;
+  coverUrl?: string;
+  url?: string;
+  /** XP awarded per page read. Defaults to 1 when unset. */
+  xpPerPage?: number;
+  order?: number;
+}
+
+
+export interface Habit {
+  id: string;
+  name: string;
+  attribute: Attribute;
+  xpPerCheck: number;
+  streak: number;
+  lastCheckedDate?: string;
+  tags?: string[];
+  coinReward?: CoinReward;
+  dueDate?: string;
+  order?: number;
+  createdAt?: number;
+}
+
+export type HabitLog = Record<string, Record<string, true>>;
+
+export type Mood = 1 | 2 | 3 | 4 | 5;
+export interface DailyNote {
+  date: string; // YYYY-MM-DD
+  title?: string;
+  text: string;
+  updatedAt: number;
+}
+
+export interface TrainingSession {
+  id: string;
+  name: string;
+  attribute: Attribute;
+  minutes: number;
+  at: number;
+}
+
+export interface Purchase {
+  id: string;
+  itemId: string;
+  name: string;
+  tier: CoinTier;
+  amount: number;
+  at: number;
+}
+
+export interface UnlockedTrophy {
+  id: string;
+  at: number;
+}
+
+export type ThemeName =
+  | "stone"
+  | "obsidian"
+  | "verdant"
+  | "royal"
+  | "ember"
+  | "aurora"
+  | "parchment"
+  | "void"
+  | "crimson"
+  | "arcane"
+  | "frost"
+  | "sepulcher"
+  | "solar"
+  | "cyber";
+
+export const LIGHT_THEMES: ThemeName[] = ["parchment", "sepulcher", "solar"];
+export const DARK_THEMES: ThemeName[] = [
+  "stone",
+  "obsidian",
+  "verdant",
+  "royal",
+  "ember",
+  "aurora",
+  "void",
+  "crimson",
+  "arcane",
+  "frost",
+  "cyber",
+];
+
+export type FontName = "cinzel" | "modern" | "serif" | "mono" | "display";
+
+export const FONT_OPTIONS: { id: FontName; label: string; hint: string }[] = [
+  { id: "cinzel", label: "Cinzel + Inter", hint: "Default heroic" },
+  { id: "modern", label: "Inter", hint: "Modern sans" },
+  { id: "serif", label: "Cormorant + Karla", hint: "Classic serif" },
+  { id: "mono", label: "JetBrains Mono", hint: "Tech mono" },
+  { id: "display", label: "Bebas + Barlow", hint: "Bold display" },
+];
+
+export type BackupSchedule = "off" | "daily" | "weekly";
+
+export interface Settings {
+  theme: ThemeName;
+  font?: FontName;
+  sound: boolean;
+  haptics: boolean;
+  backup: {
+    schedule: BackupSchedule;
+    lastRun?: number;
+    encrypt: boolean;
+  };
+  /** BCP-47 language code (e.g. "en", "es", "fr"). */
+  language?: string;
+}
+
+
+export interface DailySnapshot {
+  date: string;
+  completedHabitIds: string[];
+  missedHabitIds: string[];
+}
+
+export interface MonthlySnapshot {
+  month: string; // YYYY-MM
+  totalXp: number;
+  questsCompleted: number;
+  habitCheckRate: number; // 0..1
+  moodAvg: number | null;
+  trophiesEarned: number;
+  topTag?: string;
+}
+
+export interface WeeklySnapshot {
+  weekStart: string; // YYYY-MM-DD (Monday)
+  totalXp: number;
+  questsCompleted: number;
+  habitCheckRate: number;
+  moodAvg: number | null;
+  trophiesEarned: number;
+  topTag?: string;
+  savedAt: number;
+}
+
+export interface YearlySnapshot {
+  year: string; // YYYY
+  totalXp: number;
+  questsCompleted: number;
+  habitCheckRate: number;
+  moodAvg: number | null;
+  trophiesEarned: number;
+  topTag?: string;
+  savedAt: number;
+}
+
+export interface AegisState {
+  hero: Hero;
+  coins: Record<CoinTier, number>;
+  quests: Quest[];
+  goals: Goal[];
+  shop: ShopItem[];
+  timer: TimerState | null;
+  library: Book[];
+  habits: Habit[];
+  habitLogs: HabitLog;
+  dailyNotes: DailyNote[];
+  training: TrainingSession[];
+  trophies: UnlockedTrophy[];
+  purchases: Purchase[];
+  settings: Settings;
+  dailySnapshots: DailySnapshot[];
+  monthlySnapshots: MonthlySnapshot[];
+  weeklySnapshots: WeeklySnapshot[];
+  yearlySnapshots: YearlySnapshot[];
+  lastRolloverDate?: string;
+  lastWeeklySnapshotDate?: string; // last Sunday we ran the weekly snapshot job
+  lastMonthlySnapshotKey?: string; // YYYY-MM we last ran the monthly snapshot job
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  theme: "stone",
+  font: "cinzel",
+  sound: true,
+  haptics: true,
+  backup: { schedule: "off", encrypt: false },
+};
+
+
