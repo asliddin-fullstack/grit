@@ -78,7 +78,7 @@ export function SettingsDialog({
     onClose();
     await queryClient.cancelQueries();
     queryClient.clear();
-    disconnectCloud();
+    disconnectCloud({ forget: true });
     await supabase.auth.signOut();
     navigate({ to: "/auth", replace: true });
   }

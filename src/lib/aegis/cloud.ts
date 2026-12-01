@@ -1,13 +1,22 @@
 // Cloud sync for the single per-user `hero_state` row.
 //
 // - Saves go through the `save_hero_state(p_state, p_expected_version)` RPC (compare-and-swap).
-//   On `version_conflict` the remote row wins: it replaces local state, the user sees
-//   "Updated from another device", and the local edit pending at that moment is dropped.
+//   Every saved state carries a client nonce `__saveId`; nonces of saves whose response has
+//   not been seen yet are kept in `pending` (memory + cache). A remote row carrying one of our
+//   pending nonces is our own write (e.g. the response was lost when the tab closed), never a
+//   conflict.
+// - On a real `version_conflict` the remote row wins: it replaces local state, the user sees
+//   CONFLICT_MESSAGE, and the local edit pending at that moment is dropped (accepted trade-off).
 // - Every local change is mirrored to localStorage `aegis.os.v2.<uid>` as
-//   `{ state, version, dirty }`, where `version` is the server version the state is based on.
-//   If the page closes before a save lands, the next load uploads the dirty cache when its
-//   base version still equals the remote version (otherwise the remote wins, as above).
-// - Network failures switch to the cache + "offline" status and retry with backoff (2s → 60s).
+//   `{ state, version, dirty, pending }`, where `version` is the server version the state is
+//   based on. On next load a dirty cache is uploaded when its base version equals the remote
+//   version, or when the remote row is one of our pending saves.
+// - Network failures switch to the cache + "offline" status and retry with backoff (2s → 60s);
+//   the backoff only resets after a successful save or load.
+// - On `pagehide` / `visibilitychange=hidden` the latest state is sent with a raw
+//   `fetch(..., { keepalive: true })` (supabase-js builders are lazy and await the session
+//   first, so they cannot be relied on while the page unloads). Bodies over the keepalive
+//   limit fall back to the normal RPC + the dirty cache.
 //
 // Dependency direction: store.ts imports this module (never the reverse). The store registers
 // an adapter so this module can read and replace state without importing it.
@@ -31,23 +40,49 @@ export interface CloudAdapter {
 export const DEBOUNCE_MS = 1000;
 const RETRY_MIN_MS = 2000;
 const RETRY_MAX_MS = 60_000;
+/** Browsers cap the total in-flight keepalive body size at 64 KiB; stay below it. */
+export const KEEPALIVE_MAX_BYTES = 60_000;
+const MAX_PENDING = 10;
+export const SAVE_ID_FIELD = "__saveId";
 export const LEGACY_KEYS = ["aegis.os.v2", "aegis.os.v1"] as const;
 export const cacheKey = (uid: string) => `aegis.os.v2.${uid}`;
-export const CONFLICT_MESSAGE = "Updated from another device";
+export const CONFLICT_MESSAGE =
+  "Updated from another device — your unsaved changes on this device were replaced.";
 
 interface CacheEntry {
   state: unknown;
   version: number | null;
   dirty: boolean;
+  pending: string[];
   savedAt: number;
 }
 
 type RemoteRow = { state: unknown; version: number };
 type FetchResult = { ok: true; row: RemoteRow | null } | { ok: false; network: boolean };
 type RpcError = { message: string; code?: string | null };
+type SaveResult = { data: unknown; error: RpcError | null };
 
 let adapter: CloudAdapter | null = null;
 let current: CloudSession | null = null;
+
+// ---- Auth snapshot (needed synchronously for keepalive saves and session isolation) -------
+let authUser: { id: string; token: string } | null = null;
+
+function setAuth(session: { access_token?: string; user?: { id: string } | null } | null) {
+  authUser =
+    session?.access_token && session.user?.id
+      ? { id: session.user.id, token: session.access_token }
+      : null;
+}
+
+async function refreshAuth() {
+  try {
+    const { data } = await supabase.auth.getSession();
+    setAuth(data.session);
+  } catch {
+    /* keep the last known session */
+  }
+}
 
 // ---- Status store ------------------------------------------------------------------------
 let status: SyncStatus = "saved";
@@ -87,6 +122,34 @@ function isNetworkError(error: RpcError): boolean {
   );
 }
 
+function randomId(): string {
+  const c = globalThis.crypto as Crypto | undefined;
+  if (c && typeof c.randomUUID === "function") return c.randomUUID();
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+}
+
+function saveIdOf(state: unknown): string | null {
+  if (!state || typeof state !== "object") return null;
+  const id = (state as Record<string, unknown>)[SAVE_ID_FIELD];
+  return typeof id === "string" ? id : null;
+}
+
+/** Remote state without sync metadata. */
+function stripMeta(state: unknown): unknown {
+  if (!state || typeof state !== "object" || !(SAVE_ID_FIELD in state)) return state;
+  const copy = { ...(state as Record<string, unknown>) };
+  delete copy[SAVE_ID_FIELD];
+  return copy;
+}
+
+function removeKey(key: string) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    /* storage disabled */
+  }
+}
+
 function readCache(uid: string): CacheEntry | null {
   try {
     const raw = localStorage.getItem(cacheKey(uid));
@@ -97,6 +160,9 @@ function readCache(uid: string): CacheEntry | null {
       state: parsed.state,
       version: typeof parsed.version === "number" ? parsed.version : null,
       dirty: parsed.dirty === true,
+      pending: Array.isArray(parsed.pending)
+        ? parsed.pending.filter((x): x is string => typeof x === "string")
+        : [],
       savedAt: parsed.savedAt ?? 0,
     };
   } catch {
@@ -123,6 +189,71 @@ async function fetchRemote(uid: string): Promise<FetchResult> {
   }
 }
 
+async function settle(request: PromiseLike<SaveResult>): Promise<SaveResult> {
+  try {
+    return await request;
+  } catch (err) {
+    return { data: null, error: { message: String(err), code: "" } };
+  }
+}
+
+function rpcSave(p_state: Record<string, unknown>, expected: number): PromiseLike<SaveResult> {
+  try {
+    // The builder is lazy: the HTTP request starts when this is awaited (after getSession()).
+    return supabase.rpc("save_hero_state", {
+      p_state: p_state as Json,
+      p_expected_version: expected,
+    });
+  } catch (err) {
+    return Promise.resolve({ data: null, error: { message: String(err), code: "" } });
+  }
+}
+
+/**
+ * Same RPC as a raw keepalive fetch, started synchronously so it survives page unload.
+ * Returns null when it can't be used (no token, missing config, or body over the limit).
+ */
+function keepaliveSave(
+  p_state: Record<string, unknown>,
+  expected: number,
+  token: string,
+): Promise<SaveResult> | null {
+  const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+  const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
+  if (!url || !key || typeof fetch !== "function") return null;
+  const body = JSON.stringify({ p_state, p_expected_version: expected });
+  if (new TextEncoder().encode(body).length > KEEPALIVE_MAX_BYTES) return null;
+  try {
+    return fetch(`${url.replace(/\/$/, "")}/rest/v1/rpc/save_hero_state`, {
+      method: "POST",
+      keepalive: true,
+      headers: {
+        apikey: key,
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body,
+    }).then(
+      async (res): Promise<SaveResult> => {
+        const payload = (await res.json().catch(() => null)) as unknown;
+        if (res.ok) return { data: payload, error: null };
+        const err = (payload ?? {}) as { message?: string; code?: string };
+        return {
+          data: null,
+          error: {
+            message: err.message ?? `HTTP ${res.status}`,
+            code: err.code ?? String(res.status),
+          },
+        };
+      },
+      (err: unknown): SaveResult => ({ data: null, error: { message: String(err), code: "" } }),
+    );
+  } catch {
+    return null;
+  }
+}
+
 // ---- Session (one per connected user) -----------------------------------------------------
 class CloudSession {
   /** Server version the local state is based on; null = unknown (never reached the server). */
@@ -132,13 +263,19 @@ class CloudSession {
   /** Local state has been loaded (from cache, legacy data or the server). */
   ready = false;
   closed = false;
+  /** Closed without a final flush (or cache removed): never write the cache again. */
+  private discarded = false;
   paused = false;
   retrying = false;
+  /** Nonces of saves sent whose success response has not been processed. */
+  private pending: string[] = [];
+  private usedLegacy = false;
   private finalState: unknown = undefined;
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private retryDelay = RETRY_MIN_MS;
   inFlight: Promise<void> | null = null;
+  private inFlightExpected = 0;
   private again = false;
 
   constructor(readonly uid: string) {}
@@ -156,11 +293,13 @@ class CloudSession {
   }
 
   writeCache(state: unknown = this.stateNow()) {
+    if (this.discarded || state === undefined) return;
     try {
       const entry: CacheEntry = {
         state,
         version: this.version,
         dirty: this.dirty,
+        pending: this.pending,
         savedAt: Date.now(),
       };
       localStorage.setItem(cacheKey(this.uid), JSON.stringify(entry));
@@ -169,18 +308,26 @@ class CloudSession {
     }
   }
 
-  loadCache(): boolean {
+  private loadCache(): boolean {
     const cache = readCache(this.uid);
     if (!cache) return false;
     adapter?.replace(cache.state);
     this.version = cache.version;
     this.dirty = cache.dirty;
+    this.pending = cache.pending;
     this.ready = true;
     return true;
   }
 
+  private useLegacy() {
+    adapter?.replace(adapter.legacy());
+    this.usedLegacy = true;
+    this.ready = true;
+  }
+
   async connect(): Promise<void> {
     this.status("saving");
+    await refreshAuth();
     const res = await fetchRemote(this.uid);
     if (!this.active) return;
     if (res.ok) {
@@ -188,36 +335,51 @@ class CloudSession {
       await this.reconcile(res.row);
       return;
     }
-    if (!this.loadCache()) {
-      adapter?.replace(adapter.legacy());
-      this.ready = true;
-    }
+    if (!this.loadCache()) this.useLegacy();
     this.enterRetry(res.network);
+  }
+
+  /** The remote row was written by one of our saves whose response we never processed. */
+  private isOurs(row: RemoteRow): boolean {
+    const id = saveIdOf(row.state);
+    return id !== null && this.pending.includes(id);
+  }
+
+  private adoptOwn(row: RemoteRow) {
+    const id = saveIdOf(row.state);
+    const idx = id ? this.pending.indexOf(id) : -1;
+    if (idx >= 0) this.pending = this.pending.slice(idx + 1);
+    this.version = row.version;
+    this.writeCache();
   }
 
   /** Bring local and remote together after a successful fetch. */
   private async reconcile(row: RemoteRow | null): Promise<void> {
-    if (!this.active) return;
+    if (!this.active || this.paused) return;
     const remoteVersion = row?.version ?? 0;
     if (!row || isEmptyState(row.state)) {
       // First sign-in (or an empty row): upload what this browser has.
-      if (!this.ready) adapter?.replace(adapter.legacy());
-      this.ready = true;
+      if (!this.ready) this.useLegacy();
       this.version = remoteVersion;
       this.dirty = true;
       this.writeCache();
       await this.flush();
       return;
     }
-    if (this.ready && this.dirty && this.version === remoteVersion) {
+    if (this.ready && this.dirty && (this.version === remoteVersion || this.isOurs(row))) {
+      if (this.isOurs(row)) this.adoptOwn(row);
+      this.version = remoteVersion;
       await this.flush();
       return;
     }
     const lostLocalEdits = this.ready && this.dirty;
-    adapter?.replace(row.state);
+    adapter?.replace(stripMeta(row.state));
     this.ready = true;
+    this.usedLegacy = false;
     this.version = remoteVersion;
     this.dirty = false;
+    this.pending = [];
+    this.retryDelay = RETRY_MIN_MS;
     this.writeCache();
     this.status("saved");
     if (lostLocalEdits) toast(CONFLICT_MESSAGE);
@@ -243,42 +405,74 @@ class CloudSession {
     }
   }
 
-  /** Save now (no debounce). The RPC request is issued synchronously. */
-  flush(): Promise<void> {
-    this.clearSaveTimer();
-    if (this.inFlight) {
-      this.again = true;
-      return this.inFlight;
+  /**
+   * Issue one save request. Refuses if this session is discarded or the signed-in user is not
+   * this session's user (a closed session must never write under someone else's token).
+   */
+  private send(
+    snapshot: unknown,
+    expected: number,
+    keepalive: boolean,
+  ): { saveId: string; request: PromiseLike<SaveResult> } | null {
+    if (this.discarded || !authUser || authUser.id !== this.uid) return null;
+    const saveId = randomId();
+    const p_state = {
+      ...(JSON.parse(JSON.stringify(snapshot ?? {})) as Record<string, unknown>),
+      [SAVE_ID_FIELD]: saveId,
+    };
+    this.pending = [...this.pending, saveId].slice(-MAX_PENDING);
+    this.writeCache();
+    const request =
+      (keepalive ? keepaliveSave(p_state, expected, authUser.token) : null) ??
+      rpcSave(p_state, expected);
+    return { saveId, request };
+  }
+
+  private onSaved(saveId: string, snapshot: unknown, newVersion: number) {
+    // Saves sent before this one are superseded (the server has moved past them); keep later
+    // ones, which may still be in flight.
+    const idx = this.pending.indexOf(saveId);
+    this.pending = idx >= 0 ? this.pending.slice(idx + 1) : this.pending;
+    this.version = Math.max(this.version ?? 0, newVersion);
+    if (this.stateNow() === snapshot) this.dirty = false;
+    this.retryDelay = RETRY_MIN_MS;
+    this.writeCache();
+    this.status(this.dirty ? "saving" : "saved");
+    if (!this.dirty && this.usedLegacy) {
+      // Legacy browser data now lives in this account; don't let another account import it.
+      this.usedLegacy = false;
+      for (const k of LEGACY_KEYS) removeKey(k);
     }
+  }
+
+  /** Save now (no debounce). With `keepalive`, the request starts synchronously. */
+  flush(opts: { keepalive?: boolean } = {}): Promise<void> {
+    this.clearSaveTimer();
+    if (this.closed || this.paused) return Promise.resolve();
     if (!this.ready || !this.dirty || this.retrying || this.version === null) {
       return Promise.resolve();
     }
+    if (this.inFlight) {
+      // The tab may be closing: send the latest state now, based on the in-flight save
+      // landing. Whatever happens, the normal follow-up below (or the next load) sorts it out.
+      if (opts.keepalive) this.speculativeSend(true);
+      this.again = true;
+      return this.inFlight;
+    }
     const snapshot = this.stateNow();
     const expected = this.version;
+    const sent = this.send(snapshot, expected, opts.keepalive ?? false);
+    if (!sent) return Promise.resolve();
     this.status("saving");
-    let request: PromiseLike<{ data: unknown; error: RpcError | null }>;
-    try {
-      request = supabase.rpc("save_hero_state", {
-        p_state: JSON.parse(JSON.stringify(snapshot ?? {})) as Json,
-        p_expected_version: expected,
-      });
-    } catch (err) {
-      request = Promise.resolve({ data: null, error: { message: String(err), code: "" } });
-    }
+    this.inFlightExpected = expected;
     const run = (async () => {
-      let result: { data: unknown; error: RpcError | null };
-      try {
-        result = await request;
-      } catch (err) {
-        result = { data: null, error: { message: String(err), code: "" } };
-      }
+      const result = await settle(sent.request);
+      if (this.discarded) return;
       if (!result.error) {
-        this.version = Number(result.data);
-        if (this.stateNow() === snapshot) this.dirty = false;
-        this.writeCache();
-        this.status(this.dirty ? "saving" : "saved");
+        this.onSaved(sent.saveId, snapshot, Number(result.data));
         return;
       }
+      if (this.closed) return;
       if (result.error.message === "version_conflict") {
         await this.resolveConflict();
         return;
@@ -290,19 +484,34 @@ class CloudSession {
       this.inFlight = null;
       if (this.again) {
         this.again = false;
-        if (this.dirty) void this.flush();
+        if (this.dirty && this.active && !this.paused) void this.flush();
       }
     });
     return this.inFlight;
   }
 
-  /** Flush a pending (debounced) save right away, e.g. when the page is being hidden. */
+  /** While a save is in flight, send the latest state assuming the in-flight one lands. */
+  private speculativeSend(keepalive: boolean) {
+    const snapshot = this.stateNow();
+    const sent = this.send(snapshot, this.inFlightExpected + 1, keepalive);
+    if (!sent) return;
+    void settle(sent.request).then((result) => {
+      // Errors are fine here: the follow-up save or the dirty cache covers them.
+      if (!this.discarded && !result.error) {
+        this.onSaved(sent.saveId, snapshot, Number(result.data));
+      }
+    });
+  }
+
+  /** Page is being hidden or unloaded: send any unsaved state right now. */
   flushPending() {
-    if (this.saveTimer || (this.dirty && !this.inFlight)) void this.flush();
+    if (!this.active || !this.dirty) return;
+    void this.flush({ keepalive: true });
   }
 
   private async resolveConflict() {
     const res = await fetchRemote(this.uid);
+    if (!this.active || this.paused) return;
     if (!res.ok) {
       this.enterRetry(res.network);
       return;
@@ -312,15 +521,18 @@ class CloudSession {
       this.enterRetry(false);
       return;
     }
-    this.version = res.row.version;
-    this.dirty = false;
-    if (!this.active) {
-      this.writeCache(res.row.state);
+    if (this.isOurs(res.row)) {
+      // One of our own saves landed first (its response was not processed yet).
+      this.adoptOwn(res.row);
+      if (this.dirty) this.again = true;
       return;
     }
+    this.version = res.row.version;
+    this.dirty = false;
+    this.pending = [];
     this.again = false;
     this.clearSaveTimer();
-    adapter?.replace(res.row.state);
+    adapter?.replace(stripMeta(res.row.state));
     this.writeCache();
     this.status("saved");
     toast(CONFLICT_MESSAGE);
@@ -331,7 +543,7 @@ class CloudSession {
     this.retrying = true;
     this.clearSaveTimer();
     this.status(network ? "offline" : "error");
-    this.scheduleRetry();
+    if (!this.paused) this.scheduleRetry();
   }
 
   private scheduleRetry() {
@@ -345,48 +557,75 @@ class CloudSession {
   }
 
   retryNow() {
-    if (!this.retrying || !this.retryTimer) return;
+    if (!this.retrying || !this.retryTimer || this.paused) return;
     clearTimeout(this.retryTimer);
     this.retryTimer = null;
     void this.resync();
   }
 
   private async resync() {
-    if (!this.active) return;
+    if (!this.active || this.paused) return;
     const res = await fetchRemote(this.uid);
-    if (!this.active) return;
+    if (!this.active || this.paused) return;
     if (!res.ok) {
       this.status(res.network ? "offline" : "error");
       this.scheduleRetry();
       return;
     }
+    // retryDelay is only reset by a successful save/load, so persistent errors keep backing off.
     this.retrying = false;
-    this.retryDelay = RETRY_MIN_MS;
     await this.reconcile(res.row);
   }
 
   pause() {
     this.paused = true;
     this.clearSaveTimer();
+    if (this.retryTimer) clearTimeout(this.retryTimer);
+    this.retryTimer = null;
   }
 
   resume() {
     this.paused = false;
-    if (this.dirty) this.onLocalChange();
+    if (this.retrying) this.scheduleRetry();
+    else if (this.dirty) this.onLocalChange();
   }
 
-  close(flush: boolean) {
+  /**
+   * Stop this session. With `flush`, send the unsaved state once (and only once); with
+   * `forget`, remove the cache as soon as nothing unsaved is left in it.
+   */
+  close(flush: boolean, forget = false) {
     if (this.closed) return;
     if (flush && this.ready) this.finalState = adapter?.getState();
+    else this.discarded = true;
     this.closed = true;
+    this.again = false;
     this.clearSaveTimer();
     if (this.retryTimer) clearTimeout(this.retryTimer);
     this.retryTimer = null;
-    if (flush && this.ready && this.dirty) {
-      this.writeCache();
-      this.retrying = false;
-      void this.flush();
+    if (this.discarded) return;
+
+    const forgetIfClean = () => {
+      if (forget && !this.dirty) {
+        removeKey(cacheKey(this.uid));
+        this.discarded = true;
+      }
+    };
+    if (!this.dirty) {
+      forgetIfClean();
+      return;
     }
+    this.writeCache();
+    if (this.version === null || this.retrying) return; // keep the dirty cache for next load
+    const snapshot = this.finalState;
+    const expected = this.inFlight ? this.inFlightExpected + 1 : this.version;
+    const sent = this.send(snapshot, expected, false);
+    if (!sent) return;
+    void settle(sent.request).then((result) => {
+      if (this.discarded || result.error) return;
+      this.onSaved(sent.saveId, snapshot, Number(result.data));
+      forgetIfClean();
+    });
   }
 }
 
@@ -396,8 +635,7 @@ let lifecycleAttached = false;
 function attachLifecycle() {
   if (lifecycleAttached || typeof window === "undefined") return;
   lifecycleAttached = true;
-  // supabase-js RPCs can't use fetch keepalive, so on hide we flush immediately and rely on
-  // the dirty localStorage mirror (uploaded on next load) if the request doesn't make it.
+  supabase.auth.onAuthStateChange((_event, session) => setAuth(session));
   window.addEventListener("pagehide", () => current?.flushPending());
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") current?.flushPending();
@@ -428,11 +666,14 @@ export async function connectCloud(userId: string): Promise<void> {
   await session.connect();
 }
 
-/** Stop syncing (flushing a pending save unless `flush: false`) and reset to default state. */
-export function disconnectCloud(opts: { flush?: boolean } = {}) {
+/**
+ * Stop syncing and reset to the default state. By default a pending save is flushed once.
+ * `forget: true` (explicit sign-out) also removes this user's cache once nothing is unsaved.
+ */
+export function disconnectCloud(opts: { flush?: boolean; forget?: boolean } = {}) {
   const session = current;
   current = null;
-  session?.close(opts.flush !== false);
+  session?.close(opts.flush !== false, opts.forget === true);
   adapter?.reset();
   setStatus("saved");
 }
@@ -474,12 +715,8 @@ export async function deleteAccount(): Promise<void> {
     session?.resume();
     throw err;
   }
-  try {
-    localStorage.removeItem(cacheKey(uid));
-    for (const k of LEGACY_KEYS) localStorage.removeItem(k);
-  } catch {
-    /* storage disabled */
-  }
   if (current === session) disconnectCloud({ flush: false });
+  removeKey(cacheKey(uid));
+  for (const k of LEGACY_KEYS) removeKey(k);
   await supabase.auth.signOut({ scope: "local" });
 }

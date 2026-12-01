@@ -16,7 +16,17 @@ const h = vi.hoisted(() => {
     row: null as null | { state: Record<string, unknown>; version: number },
     offline: false,
     files: [] as string[],
+    /** normal | lost (applied, response never arrives) | hold (applied on release) | error */
+    rpcMode: "normal" as "normal" | "lost" | "hold" | "error",
+    /** normal | lost (applied, response never arrives) | fail (never reaches the server) */
+    fetchMode: "normal" as "normal" | "lost" | "fail",
+    held: [] as Array<() => void>,
   };
+  const auth = {
+    uid: null as string | null,
+    cb: null as null | ((event: string, session: unknown) => void),
+  };
+  const fetch = vi.fn();
   const rpc = vi.fn();
   const maybeSingle = vi.fn();
   const list = vi.fn();
@@ -28,7 +38,7 @@ const h = vi.hoisted(() => {
     error: vi.fn(),
     message: vi.fn(),
   });
-  return { server, rpc, maybeSingle, list, remove, upload, signOut, toast };
+  return { server, auth, fetch, rpc, maybeSingle, list, remove, upload, signOut, toast };
 });
 
 vi.mock("sonner", () => ({ toast: h.toast }));
@@ -53,11 +63,50 @@ vi.mock("@/integrations/supabase/client", () => ({
         }),
       }),
     },
-    auth: { signOut: (...a: unknown[]) => h.signOut(...(a as [])) },
+    auth: {
+      signOut: (...a: unknown[]) => h.signOut(...(a as [])),
+      getSession: async () => ({
+        data: {
+          session: h.auth.uid
+            ? { access_token: `tok-${h.auth.uid}`, user: { id: h.auth.uid } }
+            : null,
+        },
+        error: null,
+      }),
+      onAuthStateChange: (cb: (event: string, session: unknown) => void) => {
+        h.auth.cb = cb;
+        return { data: { subscription: { unsubscribe: () => {} } } };
+      },
+    },
   },
 }));
 
+function serverSave(expected: number, state: unknown) {
+  const current = h.server.row?.version ?? 0;
+  if (current !== expected) {
+    return {
+      data: null,
+      error: { message: "version_conflict", code: "P0001", details: null, hint: null },
+    };
+  }
+  h.server.row = { state: JSON.parse(JSON.stringify(state)), version: current + 1 };
+  return { data: current + 1, error: null };
+}
+
+const never = () => new Promise<never>(() => {});
+
 function installServer() {
+  h.fetch.mockImplementation((_url: string, init: { body: string }) => {
+    if (h.server.fetchMode === "fail") return never();
+    const body = JSON.parse(init.body) as { p_state: unknown; p_expected_version: number };
+    const r = serverSave(body.p_expected_version, body.p_state);
+    if (h.server.fetchMode === "lost") return never();
+    return Promise.resolve({
+      ok: !r.error,
+      status: r.error ? 400 : 200,
+      json: async () => (r.error ? r.error : r.data),
+    });
+  });
   h.maybeSingle.mockImplementation(async () => {
     if (h.server.offline) return { data: null, error: NETWORK_ERROR };
     return { data: h.server.row ? { ...h.server.row } : null, error: null };
@@ -66,18 +115,20 @@ function installServer() {
     if (h.server.offline) return { data: null, error: NETWORK_ERROR };
     if (fn === "save_hero_state") {
       const expected = args.p_expected_version as number;
-      const current = h.server.row?.version ?? 0;
-      if (current !== expected) {
+      if (h.server.rpcMode === "error") {
         return {
           data: null,
-          error: { message: "version_conflict", code: "P0001", details: null, hint: null },
+          error: { message: "invalid_argument", code: "22023", details: null, hint: null },
         };
       }
-      h.server.row = {
-        state: JSON.parse(JSON.stringify(args.p_state)),
-        version: current + 1,
-      };
-      return { data: current + 1, error: null };
+      if (h.server.rpcMode === "hold") {
+        return new Promise((resolve) => {
+          h.server.held.push(() => resolve(serverSave(expected, args.p_state)));
+        });
+      }
+      const r = serverSave(expected, args.p_state);
+      if (h.server.rpcMode === "lost") return never();
+      return r;
     }
     if (fn === "delete_my_account") {
       h.server.row = null;
@@ -123,7 +174,22 @@ beforeEach(async () => {
   h.server.row = null;
   h.server.offline = false;
   h.server.files = [];
-  for (const fn of [h.rpc, h.maybeSingle, h.list, h.remove, h.upload, h.signOut, h.toast]) {
+  h.server.rpcMode = "normal";
+  h.server.fetchMode = "normal";
+  h.server.held = [];
+  h.auth.uid = null;
+  h.auth.cb = null;
+  vi.stubGlobal("fetch", h.fetch);
+  for (const fn of [
+    h.fetch,
+    h.rpc,
+    h.maybeSingle,
+    h.list,
+    h.remove,
+    h.upload,
+    h.signOut,
+    h.toast,
+  ]) {
     fn.mockClear();
   }
   installServer();
@@ -134,13 +200,28 @@ beforeEach(async () => {
 
 afterEach(() => {
   store.disconnectCloud({ flush: false });
+  vi.unstubAllGlobals();
   vi.useRealTimers();
 });
+
+/** Sign in (auth snapshot) and connect the store for `uid`. */
+async function connect(uid: string) {
+  h.auth.uid = uid;
+  h.auth.cb?.("SIGNED_IN", { access_token: `tok-${uid}`, user: { id: uid } });
+  await store.connectCloud(uid);
+}
+
+const fetchCalls = () => h.fetch.mock.calls as Array<[string, RequestInit & { body: string }]>;
+const fetchBody = (i: number) =>
+  JSON.parse(fetchCalls()[i][1].body) as {
+    p_state: { hero: { name: string } };
+    p_expected_version: number;
+  };
 
 describe("cloud sync: versioned saves", () => {
   it("loads remote state and saves with the last known version, then updates it", async () => {
     h.server.row = remoteRow("Remote", 5);
-    await store.connectCloud("u1");
+    await connect("u1");
     expect(store.aegis.getState().hero.name).toBe("Remote");
     expect(cloud.getSyncStatus()).toBe("saved");
 
@@ -166,7 +247,7 @@ describe("cloud sync: versioned saves", () => {
 
   it("debounces: several quick edits produce one save with the latest state", async () => {
     h.server.row = remoteRow("Remote", 1);
-    await store.connectCloud("u1");
+    await connect("u1");
     store.aegis.setHero({ name: "x1" });
     await vi.advanceTimersByTimeAsync(400);
     store.aegis.setHero({ name: "x2" });
@@ -181,7 +262,7 @@ describe("cloud sync: versioned saves", () => {
 
   it("mirrors every local change to the per-user cache as dirty", async () => {
     h.server.row = remoteRow("Remote", 2);
-    await store.connectCloud("u1");
+    await connect("u1");
     store.aegis.setHero({ name: "Local" });
     expect(readCache("u1")).toMatchObject({
       version: 2,
@@ -192,19 +273,21 @@ describe("cloud sync: versioned saves", () => {
 
   it("first sign-in with no cloud row uploads legacy browser data with expected version 0", async () => {
     localStorage.setItem("aegis.os.v2", JSON.stringify({ hero: { name: "Legacy" } }));
-    await store.connectCloud("u1");
+    await connect("u1");
     expect(store.aegis.getState().hero.name).toBe("Legacy");
     expect(saveCalls()).toHaveLength(1);
     expect(lastSaveArgs().p_expected_version).toBe(0);
     expect(h.server.row?.version).toBe(1);
     expect((h.server.row?.state as { hero: { name: string } }).hero.name).toBe("Legacy");
+    expect(localStorage.getItem("aegis.os.v2")).toBeNull();
+    expect(localStorage.getItem("aegis.os.v1")).toBeNull();
   });
 });
 
 describe("cloud sync: conflicts", () => {
   it("on version_conflict applies the remote state, toasts, and never overwrites", async () => {
     h.server.row = remoteRow("Mine-base", 5);
-    await store.connectCloud("u1");
+    await connect("u1");
     // Another device saves first.
     h.server.row = remoteRow("Other device", 6);
 
@@ -214,7 +297,7 @@ describe("cloud sync: conflicts", () => {
     expect(saveCalls()).toHaveLength(1); // no retry that could overwrite
     expect(h.server.row).toMatchObject({ version: 6, state: { hero: { name: "Other device" } } });
     expect(store.aegis.getState().hero.name).toBe("Other device");
-    expect(h.toast).toHaveBeenCalledWith("Updated from another device");
+    expect(h.toast).toHaveBeenCalledWith(cloud.CONFLICT_MESSAGE);
     expect(cloud.getSyncStatus()).toBe("saved");
     expect(readCache("u1")).toMatchObject({ version: 6, dirty: false });
 
@@ -238,7 +321,7 @@ describe("cloud sync: offline cache", () => {
     h.server.offline = true;
     h.server.row = remoteRow("Cached", 3);
 
-    await store.connectCloud("u3"); // resolves, does not throw
+    await connect("u3"); // resolves, does not throw
     expect(store.aegis.getState().hero.name).toBe("Cached");
     expect(cloud.getSyncStatus()).toBe("offline");
     expect(h.maybeSingle).toHaveBeenCalledTimes(1);
@@ -272,7 +355,7 @@ describe("cloud sync: offline cache", () => {
       "aegis.os.v2.u4",
       JSON.stringify({ state: { hero: { name: "Unsaved edit" } }, version: 3, dirty: true }),
     );
-    await store.connectCloud("u4");
+    await connect("u4");
     expect(store.aegis.getState().hero.name).toBe("Unsaved edit");
     expect(saveCalls()).toHaveLength(1);
     expect(lastSaveArgs()).toMatchObject({
@@ -289,16 +372,16 @@ describe("cloud sync: offline cache", () => {
       "aegis.os.v2.u5",
       JSON.stringify({ state: { hero: { name: "Stale edit" } }, version: 3, dirty: true }),
     );
-    await store.connectCloud("u5");
+    await connect("u5");
     expect(store.aegis.getState().hero.name).toBe("Newer remote");
     expect(saveCalls()).toHaveLength(0);
-    expect(h.toast).toHaveBeenCalledWith("Updated from another device");
+    expect(h.toast).toHaveBeenCalledWith(cloud.CONFLICT_MESSAGE);
     expect(readCache("u5")).toMatchObject({ version: 4, dirty: false });
   });
 
   it("goes offline when a save hits a network error and pushes once back online", async () => {
     h.server.row = remoteRow("R", 1);
-    await store.connectCloud("u6");
+    await connect("u6");
     h.server.offline = true;
     store.aegis.setHero({ name: "N" });
     await vi.advanceTimersByTimeAsync(1000);
@@ -311,26 +394,197 @@ describe("cloud sync: offline cache", () => {
 });
 
 describe("cloud sync: page lifecycle", () => {
-  it("flushes a pending save immediately on pagehide", async () => {
+  it("on pagehide sends the pending save synchronously as a keepalive fetch", async () => {
     h.server.row = remoteRow("R", 1);
-    await store.connectCloud("u7");
+    await connect("u7");
     store.aegis.setHero({ name: "Closing" });
-    expect(saveCalls()).toHaveLength(0);
+    expect(fetchCalls()).toHaveLength(0);
     window.dispatchEvent(new Event("pagehide"));
-    expect(saveCalls()).toHaveLength(1);
-    expect(lastSaveArgs().p_state.hero.name).toBe("Closing");
+    expect(fetchCalls()).toHaveLength(1); // synchronously, inside the event handler
+    const [url, init] = fetchCalls()[0];
+    expect(url).toBe("http://localhost:54321/rest/v1/rpc/save_hero_state");
+    expect(init).toMatchObject({ method: "POST", keepalive: true });
+    expect(init.headers).toMatchObject({
+      apikey: "test-key",
+      Authorization: "Bearer tok-u7",
+      "Content-Type": "application/json",
+    });
+    expect(fetchBody(0)).toMatchObject({
+      p_expected_version: 1,
+      p_state: { hero: { name: "Closing" } },
+    });
     await vi.advanceTimersByTimeAsync(2000);
-    expect(saveCalls()).toHaveLength(1);
+    expect(saveCalls()).toHaveLength(0); // the debounced save was replaced, not repeated
+    expect(h.server.row?.version).toBe(2);
+    expect(cloud.getSyncStatus()).toBe("saved");
+    expect(readCache("u7")).toMatchObject({ version: 2, dirty: false });
   });
 
-  it("flushes a pending save immediately when the page becomes hidden", async () => {
+  it("sends a keepalive save when the page becomes hidden", async () => {
     h.server.row = remoteRow("R", 1);
-    await store.connectCloud("u8");
+    await connect("u8");
     store.aegis.setHero({ name: "Hidden" });
     Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
     document.dispatchEvent(new Event("visibilitychange"));
     Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
+    expect(fetchCalls()).toHaveLength(1);
+    expect(fetchCalls()[0][1].keepalive).toBe(true);
+  });
+
+  it("falls back to the normal RPC when the body exceeds the keepalive limit", async () => {
+    h.server.row = remoteRow("R", 1);
+    await connect("u8");
+    store.aegis.setHero({ name: "x".repeat(cloud.KEEPALIVE_MAX_BYTES) });
+    window.dispatchEvent(new Event("pagehide"));
+    expect(fetchCalls()).toHaveLength(0);
     expect(saveCalls()).toHaveLength(1);
+    expect(readCache("u8")).toMatchObject({ dirty: true });
+  });
+
+  async function closeTabAndReopen(uid: string) {
+    // The old page is gone: no flush, no more responses processed.
+    store.disconnectCloud({ flush: false });
+    h.server.rpcMode = "normal";
+    h.server.fetchMode = "normal";
+    vi.resetModules();
+    store = await import("../store");
+    cloud = await import("../cloud");
+    await connect(uid);
+  }
+
+  it("tab close during an in-flight save keeps the latest edit, without a conflict toast", async () => {
+    h.server.row = remoteRow("R", 1);
+    await connect("u10");
+    h.server.rpcMode = "lost"; // edit1 lands on the server, its response never arrives
+    store.aegis.setHero({ name: "edit1" });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(h.server.row?.version).toBe(2);
+    store.aegis.setHero({ name: "edit2" });
+    h.server.fetchMode = "fail"; // the keepalive doesn't make it either
+    window.dispatchEvent(new Event("pagehide"));
+    expect(fetchCalls()).toHaveLength(1);
+    expect(fetchBody(0).p_expected_version).toBe(2); // based on the in-flight save landing
+    expect(readCache("u10")).toMatchObject({
+      version: 1,
+      dirty: true,
+      state: { hero: { name: "edit2" } },
+    });
+
+    await closeTabAndReopen("u10");
+
+    expect(store.aegis.getState().hero.name).toBe("edit2");
+    expect(h.server.row).toMatchObject({ version: 3, state: { hero: { name: "edit2" } } });
+    expect(lastSaveArgs().p_expected_version).toBe(2);
+    expect(h.toast).not.toHaveBeenCalled();
+    expect(readCache("u10")).toMatchObject({ version: 3, dirty: false, pending: [] });
+    expect(store.aegis.getState()).not.toHaveProperty("__saveId");
+  });
+
+  it("tab close after the keepalive landed (response unseen) shows no conflict toast", async () => {
+    h.server.row = remoteRow("R", 1);
+    await connect("u11");
+    h.server.rpcMode = "lost";
+    store.aegis.setHero({ name: "edit1" });
+    await vi.advanceTimersByTimeAsync(1000);
+    store.aegis.setHero({ name: "edit2" });
+    h.server.fetchMode = "lost"; // lands as v3, response never processed
+    window.dispatchEvent(new Event("pagehide"));
+    expect(h.server.row).toMatchObject({ version: 3, state: { hero: { name: "edit2" } } });
+
+    await closeTabAndReopen("u11");
+
+    expect(store.aegis.getState().hero.name).toBe("edit2");
+    expect(h.toast).not.toHaveBeenCalled();
+    expect(readCache("u11")).toMatchObject({ dirty: false });
+  });
+});
+
+describe("cloud sync: session isolation and cache hygiene", () => {
+  it("a closed session sends only its single close-flush, never after another user signs in", async () => {
+    h.server.row = remoteRow("Shared", 1);
+    await connect("uA");
+    h.server.rpcMode = "hold";
+    store.aegis.setHero({ name: "A-edit1" });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(saveCalls()).toHaveLength(1); // held in flight
+    store.aegis.setHero({ name: "A-edit2" });
+    store.disconnectCloud(); // sign-out: one close-flush
+    expect(saveCalls()).toHaveLength(2);
+    expect(lastSaveArgs()).toMatchObject({
+      p_expected_version: 2,
+      p_state: { hero: { name: "A-edit2" } },
+    });
+    const atClose = saveCalls().length;
+
+    h.server.rpcMode = "normal";
+    await connect("uB");
+    const held = h.server.held;
+    h.server.held = [];
+    held.forEach((release) => release());
+    await vi.advanceTimersByTimeAsync(10_000);
+    const later = saveCalls()
+      .slice(atClose)
+      .map((c) => (c[1] as { p_state: { hero: { name: string } } }).p_state.hero.name);
+    expect(later.filter((n) => n.startsWith("A-"))).toEqual([]);
+  });
+
+  it("explicit sign-out clears the cache once the final save succeeds", async () => {
+    h.server.row = remoteRow("R", 1);
+    await connect("u12");
+    store.aegis.setHero({ name: "last" });
+    expect(readCache("u12")).not.toBeNull();
+    store.disconnectCloud({ forget: true });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(h.server.row).toMatchObject({ version: 2, state: { hero: { name: "last" } } });
+    expect(readCache("u12")).toBeNull();
+  });
+
+  it("explicit sign-out with nothing pending clears the cache immediately", async () => {
+    h.server.row = remoteRow("R", 1);
+    await connect("u13");
+    expect(readCache("u13")).not.toBeNull();
+    store.disconnectCloud({ forget: true });
+    expect(readCache("u13")).toBeNull();
+  });
+
+  it("explicit sign-out keeps a dirty cache when the final save fails", async () => {
+    h.server.row = remoteRow("R", 1);
+    await connect("u14");
+    store.aegis.setHero({ name: "unsaved" });
+    h.server.offline = true;
+    store.disconnectCloud({ forget: true });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(readCache("u14")).toMatchObject({ dirty: true, state: { hero: { name: "unsaved" } } });
+  });
+
+  it("persistent save errors keep backing off (2s, 4s, 8s…)", async () => {
+    h.server.row = remoteRow("R", 1);
+    await connect("u15");
+    h.server.rpcMode = "error";
+    store.aegis.setHero({ name: "x" });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(saveCalls()).toHaveLength(1);
+    expect(cloud.getSyncStatus()).toBe("error");
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(saveCalls()).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(3999);
+    expect(saveCalls()).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(saveCalls()).toHaveLength(3);
+    await vi.advanceTimersByTimeAsync(7999);
+    expect(saveCalls()).toHaveLength(3);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(saveCalls()).toHaveLength(4);
+    h.server.rpcMode = "normal";
+    await vi.advanceTimersByTimeAsync(16_000);
+    expect(saveCalls()).toHaveLength(5);
+    expect(cloud.getSyncStatus()).toBe("saved");
+  });
+
+  it("the conflict toast says local changes were replaced", () => {
+    expect(cloud.CONFLICT_MESSAGE).toBe(
+      "Updated from another device — your unsaved changes on this device were replaced.",
+    );
   });
 });
 
@@ -340,7 +594,7 @@ describe("account deletion", () => {
     h.server.files = ["a.webp", "b.webp"];
     localStorage.setItem("aegis.os.v2", "{}");
     localStorage.setItem("aegis.os.v1", "{}");
-    await store.connectCloud("u-del");
+    await connect("u-del");
     store.aegis.setHero({ name: "pending" }); // must NOT be saved after deletion
 
     await cloud.deleteAccount();
@@ -359,7 +613,7 @@ describe("account deletion", () => {
 
   it("does not delete the account if removing files fails", async () => {
     h.server.row = remoteRow("R", 1);
-    await store.connectCloud("u-del");
+    await connect("u-del");
     h.list.mockResolvedValueOnce({ data: null, error: { message: "boom" } });
     await expect(cloud.deleteAccount()).rejects.toThrow();
     expect(h.rpc).not.toHaveBeenCalledWith("delete_my_account");
@@ -370,7 +624,7 @@ describe("account deletion", () => {
 describe("image upload", () => {
   it("uploads under <uid>/ and returns the public URL", async () => {
     h.server.row = remoteRow("R", 1);
-    await store.connectCloud("u9");
+    await connect("u9");
     h.upload.mockResolvedValueOnce({ data: { path: "x" }, error: null });
     const { uploadImageBlob } = await import("../images");
     const url = await uploadImageBlob(new Blob(["x"], { type: "image/webp" }), "data:fallback");
@@ -383,7 +637,7 @@ describe("image upload", () => {
 
   it("falls back to the data URL when the upload fails", async () => {
     h.server.row = remoteRow("R", 1);
-    await store.connectCloud("u9");
+    await connect("u9");
     h.upload.mockResolvedValueOnce({ data: null, error: { message: "Failed to fetch" } });
     const { uploadImageBlob } = await import("../images");
     const url = await uploadImageBlob(new Blob(["x"], { type: "image/jpeg" }), "data:fallback");
