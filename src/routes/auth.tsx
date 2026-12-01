@@ -4,6 +4,29 @@ import { supabase } from "@/integrations/supabase/client";
 
 type AuthSearch = { error?: string };
 
+const LINK_EXPIRED =
+  "This sign-in link has expired or was opened in a different browser. Request a new one.";
+const GENERIC_AUTH_ERROR = "Sign-in failed. Please try again.";
+
+// Known Supabase / OAuth error codes → fixed copy. The raw query value is never rendered.
+const AUTH_ERROR_MESSAGES: Record<string, string> = {
+  link_invalid: LINK_EXPIRED,
+  otp_expired: LINK_EXPIRED,
+  flow_state_expired: LINK_EXPIRED,
+  flow_state_not_found: LINK_EXPIRED,
+  bad_code_verifier: LINK_EXPIRED,
+  access_denied: "Sign-in was cancelled.",
+  signup_disabled: "New sign-ups are currently disabled.",
+  email_not_confirmed: "Please confirm your email address first.",
+  user_banned: "This account has been disabled.",
+};
+
+function authErrorMessage(code: string): string {
+  return Object.prototype.hasOwnProperty.call(AUTH_ERROR_MESSAGES, code)
+    ? AUTH_ERROR_MESSAGES[code]
+    : GENERIC_AUTH_ERROR;
+}
+
 type MagicLinkState =
   | { kind: "idle" }
   | { kind: "sending" }
@@ -90,7 +113,7 @@ function AuthPage() {
 
         {redirectError ? (
           <p role="alert" className="text-xs text-destructive">
-            {redirectError}
+            {authErrorMessage(redirectError)}
           </p>
         ) : null}
 

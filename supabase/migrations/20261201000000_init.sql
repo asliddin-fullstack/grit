@@ -14,9 +14,38 @@ create table public.hero_state (
 
 alter table public.hero_state enable row level security;
 
-revoke all on public.hero_state from anon;
+revoke all on public.hero_state from anon, authenticated;
 grant select, insert, update, delete on public.hero_state to authenticated;
 grant all on public.hero_state to service_role;
+
+-- The version column is owned by the database: every direct write (PostgREST
+-- insert/update/upsert) gets version 1 on insert and old + 1 on update, whatever the
+-- client sent, so a direct write can never fake or skip a version and defeat the
+-- optimistic lock in save_hero_state.
+create or replace function public.hero_state_enforce_version()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if tg_op = 'INSERT' then
+    new.version := 1;
+  else
+    new.version := old.version + 1;
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function public.hero_state_enforce_version() from public, anon, authenticated;
+
+create trigger hero_state_enforce_version_insert
+  before insert on public.hero_state
+  for each row execute function public.hero_state_enforce_version();
+
+create trigger hero_state_enforce_version_update
+  before update on public.hero_state
+  for each row execute function public.hero_state_enforce_version();
 
 create policy "own select" on public.hero_state
   for select to authenticated using ((select auth.uid()) = user_id);

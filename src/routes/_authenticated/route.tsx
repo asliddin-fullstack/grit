@@ -11,12 +11,11 @@ export const Route = createFileRoute("/_authenticated")({
     const { data: sessionData } = await supabase.auth.getSession();
     if (!sessionData.session) {
       const params = new URLSearchParams(window.location.search);
+      // Forward only an error *code*; /auth maps it to a fixed message and never renders it.
       const authError =
-        params.get("error_description") ??
+        params.get("error_code") ??
         params.get("error") ??
-        (params.has("code")
-          ? "This sign-in link has expired or was opened in a different browser. Request a new one."
-          : null);
+        (params.has("code") ? "link_invalid" : null);
       throw redirect({ to: "/auth", search: authError ? { error: authError } : {} });
     }
     // Drop the one-time auth params from the router's view of the URL.
