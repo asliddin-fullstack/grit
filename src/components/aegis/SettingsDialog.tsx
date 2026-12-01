@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { disconnectCloud } from "@/lib/aegis/store";
-import { aegis, useAegis } from "@/lib/aegis/store";
+import { toast } from "sonner";
+import { aegis, disconnectCloud, useAegis } from "@/lib/aegis/store";
+import { deleteAccount } from "@/lib/aegis/cloud";
+import { isImageSrc, uploadImageFile } from "@/lib/aegis/images";
 import { DataVault } from "./DataVault";
 import { Modal } from "./Modal";
 import { FaqSection } from "./FaqSection";
@@ -37,29 +39,6 @@ const EMOJIS = [
 
 type Tab = "profile" | "appearance" | "audio" | "language" | "data" | "faq";
 
-async function fileToCompressedDataUrl(file: File, maxSize = 256, quality = 0.7): Promise<string> {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = await new Promise<HTMLImageElement>((res, rej) => {
-      const i = new Image();
-      i.onload = () => res(i);
-      i.onerror = rej;
-      i.src = url;
-    });
-    const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
-    const w = Math.round(img.width * scale);
-    const h = Math.round(img.height * scale);
-    const canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext("2d")!;
-    ctx.drawImage(img, 0, 0, w, h);
-    return canvas.toDataURL("image/jpeg", quality);
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
-
 export function SettingsDialog({
   open,
   onClose,
@@ -75,6 +54,8 @@ export function SettingsDialog({
   const [avatar, setAvatar] = useState(state.hero.avatar);
   const fileRef = useRef<HTMLInputElement>(null);
   const [accountEmail, setAccountEmail] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -108,10 +89,13 @@ export function SettingsDialog({
     const f = e.target.files?.[0];
     e.target.value = "";
     if (!f) return;
+    setUploading(true);
     try {
-      setAvatar(await fileToCompressedDataUrl(f));
+      setAvatar(await uploadImageFile(f, 256, 0.7));
     } catch {
-      /* ignore */
+      toast.error("Could not read that image");
+    } finally {
+      setUploading(false);
     }
   }
 
@@ -178,9 +162,26 @@ export function SettingsDialog({
                   Sign out
                 </button>
               </div>
+              <div className="p-3 border border-red-900/50 rounded-lg flex items-center gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] uppercase tracking-widest text-red-400/80">
+                    Danger zone
+                  </p>
+                  <p className="text-xs text-stone-500">
+                    Permanently delete your account, hero and uploaded images.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDeleteOpen(true)}
+                  className="shrink-0 px-3 py-2 text-[11px] uppercase tracking-widest font-display border border-red-900/60 rounded text-red-400 hover:bg-red-950/40 transition-colors"
+                >
+                  Delete account
+                </button>
+              </div>
               <div className="flex items-center gap-4 sm:gap-5">
                 <div className="size-20 rounded-lg border-2 border-dota-gold/60 bg-dota-bg flex items-center justify-center overflow-hidden shrink-0">
-                  {avatar?.startsWith("data:") ? (
+                  {isImageSrc(avatar) ? (
                     <img src={avatar} alt="avatar" className="size-full object-cover" />
                   ) : (
                     <span className="text-4xl">{avatar || "🛡️"}</span>
@@ -218,9 +219,10 @@ export function SettingsDialog({
                 <div className="flex gap-2 mt-3">
                   <button
                     onClick={() => fileRef.current?.click()}
+                    disabled={uploading}
                     className="text-[10px] uppercase tracking-widest py-2 px-3 bg-dota-panel-light hover:bg-dota-border border border-dota-border rounded"
                   >
-                    ⬆ Upload image
+                    {uploading ? "Uploading…" : "⬆ Upload image"}
                   </button>
                   {avatar ? (
                     <button
@@ -242,6 +244,7 @@ export function SettingsDialog({
 
               <div className="flex justify-end">
                 <button
+                  disabled={uploading}
                   onClick={() => {
                     saveProfile();
                     onClose();
@@ -320,6 +323,109 @@ export function SettingsDialog({
           {tab === "faq" ? <FaqSection /> : null}
         </div>
       </div>
+      <DeleteAccountDialog
+        open={deleteOpen}
+        onCancel={() => setDeleteOpen(false)}
+        onDeleted={async () => {
+          setDeleteOpen(false);
+          onClose();
+          await queryClient.cancelQueries();
+          queryClient.clear();
+          navigate({ to: "/auth", replace: true });
+        }}
+      />
+    </Modal>
+  );
+}
+
+const DELETE_WORD = "DELETE";
+
+function DeleteAccountDialog({
+  open,
+  onCancel,
+  onDeleted,
+}: {
+  open: boolean;
+  onCancel: () => void;
+  onDeleted: () => void | Promise<void>;
+}) {
+  const [typed, setTyped] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (open) setTyped("");
+  }, [open]);
+
+  async function confirm() {
+    if (typed !== DELETE_WORD || busy) return;
+    setBusy(true);
+    try {
+      await deleteAccount();
+      toast.success("Your account was deleted");
+      await onDeleted();
+    } catch (err) {
+      toast.error("Account deletion failed", {
+        description: err instanceof Error ? err.message : "Please try again.",
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Modal
+      open={open}
+      onClose={() => {
+        if (!busy) onCancel();
+      }}
+      label="Delete account"
+      overlayClassName="fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4"
+      className="bg-dota-panel border-2 border-red-900/70 rounded-lg w-full max-w-md p-5 outline-none"
+    >
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void confirm();
+        }}
+        className="flex flex-col gap-4"
+      >
+        <h4 className="font-display text-red-400 uppercase tracking-widest">Delete account</h4>
+        <p className="text-sm text-stone-300">
+          This permanently deletes your account, your hero and every image you uploaded. It cannot
+          be undone. Export a backup from the Data Vault first if you want to keep a copy.
+        </p>
+        <label className="flex flex-col gap-1 text-xs text-stone-400">
+          <span>
+            Type <strong className="text-red-400 font-mono">{DELETE_WORD}</strong> to confirm
+          </span>
+          <input
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            autoComplete="off"
+            spellCheck={false}
+            disabled={busy}
+            aria-label={`Type ${DELETE_WORD} to confirm`}
+            className="aegis-input font-mono"
+          />
+        </label>
+        <div className="flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={busy}
+            className="px-4 py-2 text-[11px] uppercase tracking-widest font-display border border-dota-border rounded text-stone-400 hover:text-stone-200"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={typed !== DELETE_WORD || busy}
+            className="px-4 py-2 text-[11px] uppercase tracking-widest font-display border border-red-800 rounded text-red-300 bg-red-950/40 hover:bg-red-900/50 disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            {busy ? "Deleting…" : "Delete forever"}
+          </button>
+        </div>
+      </form>
     </Modal>
   );
 }

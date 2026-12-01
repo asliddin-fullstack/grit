@@ -1,5 +1,5 @@
 // Pure snapshot computations. No store imports → safe to import from store.
-import { todayKey } from "./store-keys";
+import { monthKey, todayKey, yearKey } from "./store-keys";
 import type { AegisState, MonthlySnapshot, WeeklySnapshot, YearlySnapshot } from "./types";
 
 export function weekStartKey(d: Date = new Date()): string {
@@ -66,7 +66,7 @@ export function computeWeeklySnapshot(state: AegisState, weekStart: string): Wee
 }
 
 export function computeMonthlySnapshot(state: AegisState, month: string): MonthlySnapshot {
-  const inMonth = (ms?: number) => !!ms && new Date(ms).toISOString().slice(0, 7) === month;
+  const inMonth = (ms?: number) => !!ms && monthKey(new Date(ms)) === month;
   const questsCompleted = state.quests.filter((q) => inMonth(q.completedAt)).length;
   const totalXp =
     state.quests.reduce((s, q) => (inMonth(q.completedAt) ? s + q.minutes : s), 0) +
@@ -80,14 +80,13 @@ export function computeMonthlySnapshot(state: AegisState, month: string): Monthl
     questsCompleted,
     habitCheckRate: habitRate(state, days),
     moodAvg,
-    trophiesEarned: state.trophies.filter((t) => new Date(t.at).toISOString().slice(0, 7) === month)
-      .length,
+    trophiesEarned: state.trophies.filter((t) => inMonth(t.at)).length,
     topTag: topTagOf(state, inMonth),
   };
 }
 
 export function computeYearlySnapshot(state: AegisState, year: string): YearlySnapshot {
-  const inYear = (ms?: number) => !!ms && new Date(ms).toISOString().slice(0, 4) === year;
+  const inYear = (ms?: number) => !!ms && yearKey(new Date(ms)) === year;
   const questsCompleted = state.quests.filter((q) => inYear(q.completedAt)).length;
   const totalXp =
     state.quests.reduce((s, q) => (inYear(q.completedAt) ? s + q.minutes : s), 0) +
@@ -101,8 +100,7 @@ export function computeYearlySnapshot(state: AegisState, year: string): YearlySn
     questsCompleted,
     habitCheckRate: habitRate(state, days),
     moodAvg,
-    trophiesEarned: state.trophies.filter((t) => new Date(t.at).toISOString().slice(0, 4) === year)
-      .length,
+    trophiesEarned: state.trophies.filter((t) => inYear(t.at)).length,
     topTag: topTagOf(state, inYear),
     savedAt: Date.now(),
   };

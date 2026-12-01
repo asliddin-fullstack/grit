@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useAegis } from "@/lib/aegis/store";
+import { isImageSrc } from "@/lib/aegis/images";
 import { levelProgress, rankForLevel, totalXp } from "@/lib/aegis/leveling";
 import { AttributeGrid } from "@/components/aegis/AttributeGrid";
 import { GoalsPanel } from "@/components/aegis/GoalsPanel";
@@ -42,7 +43,7 @@ function Dashboard() {
       <header className="flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-8 pr-14">
         <div className="relative shrink-0">
           <div className="size-24 sm:size-32 rounded-lg overflow-hidden border-2 border-dota-gold/50 shadow-2xl relative z-10 bg-stone-900 grid place-items-center">
-            {state.hero.avatar?.startsWith("data:") ? (
+            {isImageSrc(state.hero.avatar) ? (
               <img src={state.hero.avatar} alt="avatar" className="size-full object-cover" />
             ) : state.hero.avatar ? (
               <span className="text-6xl">{state.hero.avatar}</span>

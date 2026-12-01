@@ -3,6 +3,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { aegis, formatElapsed, onTrophyUnlocked, useAegis } from "@/lib/aegis/store";
 import { ATTR_META } from "@/lib/aegis/types";
 import { Modal } from "./Modal";
+import { SyncIndicator } from "./SyncIndicator";
 import { CommandPalette } from "./CommandPalette";
 import { useShortcuts } from "@/hooks/use-shortcuts";
 import { openDialog } from "@/lib/aegis/ui-events";
@@ -91,6 +92,9 @@ export function SideRail() {
             Hero Management System
           </p>
         </Link>
+        <div className="mt-2">
+          <SyncIndicator />
+        </div>
       </div>
 
       <div className="flex flex-col gap-1">
@@ -208,22 +212,25 @@ export function SideRail() {
             AEGIS.OS
           </span>
         </Link>
-        <Link
-          to="/timer"
-          className="shrink-0 flex items-center gap-2 rounded-full border border-dota-border bg-dota-panel/60 px-3 h-9"
-          style={{ borderColor: state.timer ? attrColor : undefined }}
-        >
-          <span
-            className="h-2 w-2 rounded-full"
-            style={{ background: state.timer ? attrColor : "var(--muted-foreground)" }}
-          />
-          <span
-            className="font-mono text-xs tabular-nums"
-            style={{ color: state.timer ? attrColor : "var(--muted-foreground)" }}
+        <div className="shrink-0 flex items-center gap-2">
+          <SyncIndicator compact />
+          <Link
+            to="/timer"
+            className="shrink-0 flex items-center gap-2 rounded-full border border-dota-border bg-dota-panel/60 px-3 h-9"
+            style={{ borderColor: state.timer ? attrColor : undefined }}
           >
-            {state.timer ? formatElapsed(elapsed) : "—:—"}
-          </span>
-        </Link>
+            <span
+              className="h-2 w-2 rounded-full"
+              style={{ background: state.timer ? attrColor : "var(--muted-foreground)" }}
+            />
+            <span
+              className="font-mono text-xs tabular-nums"
+              style={{ color: state.timer ? attrColor : "var(--muted-foreground)" }}
+            >
+              {state.timer ? formatElapsed(elapsed) : "—:—"}
+            </span>
+          </Link>
+        </div>
       </header>
 
       {/* Mobile drawer */}

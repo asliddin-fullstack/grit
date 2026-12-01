@@ -1,9 +1,9 @@
-// Auto-backup scheduler + weekly/monthly snapshot scheduler.
+// Auto-backup reminder + weekly/monthly snapshot scheduler.
 import { toast } from "sonner";
 import { aegis } from "./store";
 import { exportVault } from "./backup";
 import { weekStartKey } from "./snapshots";
-import { todayKey } from "./store-keys";
+import { monthKey, todayKey } from "./store-keys";
 
 let timer: number | null = null;
 let unsubscribeStore: (() => void) | null = null;
@@ -18,65 +18,64 @@ function dueNow(now: number, lastRun: number | undefined, schedule: "off" | "dai
   return now - lastRun >= window;
 }
 
-async function backupTick() {
+/**
+ * Auto-backup is a reminder, not a forced download (browsers block unprompted downloads).
+ * The toast stays until dismissed; lastRun is marked when it is shown.
+ */
+export async function backupTick(now: number = Date.now()) {
   if (running) return;
-  const state = aegis.getState();
-  const cfg = state.settings.backup;
-  if (!dueNow(Date.now(), cfg.lastRun, cfg.schedule)) return;
+  const cfg = aegis.getState().settings.backup;
+  if (!dueNow(now, cfg.lastRun, cfg.schedule)) return;
   running = true;
   try {
-    await exportVault(state);
-    aegis.setBackupRan(Date.now());
-    toast.success("Auto-backup exported", {
-      description: "Your vault was saved to your downloads folder.",
-    });
-  } catch (err) {
-    toast.error("Auto-backup failed", {
-      description: err instanceof Error ? err.message : "Browser may have blocked the download.",
+    aegis.setBackupRan(now);
+    toast("Time to back up your vault", {
+      description: "Download a copy of your hero to keep somewhere safe.",
+      duration: Infinity,
+      action: {
+        label: "Download",
+        onClick: () => {
+          exportVault(aegis.getState()).catch((err: unknown) => {
+            toast.error("Backup download failed", {
+              description:
+                err instanceof Error ? err.message : "Browser may have blocked the download.",
+            });
+          });
+        },
+      },
     });
   } finally {
     running = false;
   }
 }
 
-function snapshotTick() {
-  const now = new Date();
-  const state = aegis.getState();
-  const today = todayKey(now);
-  const dow = now.getDay(); // 0 = Sunday
-  const hh = now.getHours();
-  const mm = now.getMinutes();
+/** Monday (local) of the last fully completed Mon–Sun week before the week containing `now`. */
+export function previousWeekStart(now: Date = new Date()): string {
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+  d.setDate(d.getDate() - 7);
+  return weekStartKey(d);
+}
 
-  // Weekly snapshot: at/after Sunday 23:59 local
-  if (dow === 0 && (hh > 23 || (hh === 23 && mm >= 59))) {
-    if (state.lastWeeklySnapshotDate !== today) {
-      aegis.saveWeeklySnapshot();
-      aegis.setLastWeeklySnapshotDate(today);
-    }
-  }
+/** Local "YYYY-MM" of the last fully completed month. */
+export function previousMonthKey(now: Date = new Date()): string {
+  return monthKey(new Date(now.getFullYear(), now.getMonth() - 1, 1, 12));
+}
 
-  // Monthly snapshot: on last day of month at/after 23:59 local
-  const tomorrow = new Date(now);
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  const isLastDay = tomorrow.getMonth() !== now.getMonth();
-  const monthKey = now.toISOString().slice(0, 7);
-  if (isLastDay && (hh > 23 || (hh === 23 && mm >= 59))) {
-    if (state.lastMonthlySnapshotKey !== monthKey) {
-      aegis.saveMonthlySnapshot();
-      aegis.setLastMonthlySnapshotKey(monthKey);
-    }
+/**
+ * On any tick, make sure the most recent completed week and month have a snapshot. This
+ * back-fills periods that ended while the app was closed instead of only firing at 23:59.
+ */
+export function snapshotTick(now: Date = new Date()) {
+  const week = previousWeekStart(now);
+  if (!aegis.getState().weeklySnapshots.some((w) => w.weekStart === week)) {
+    aegis.saveWeeklySnapshot(week);
+    aegis.setLastWeeklySnapshotDate(todayKey(now));
   }
-
-  // Backfill: if we missed past Sundays (user hadn't opened app), snapshot last
-  // completed week once.
-  const lastWeek = state.lastWeeklySnapshotDate;
-  const currentWeekStart = weekStartKey(now);
-  // If we have NO weekly snapshot for the previous completed week, and we're now past Mon, generate it.
-  if (!lastWeek) {
-    aegis.saveWeeklySnapshot();
-    aegis.setLastWeeklySnapshotDate(today);
+  const month = previousMonthKey(now);
+  if (!aegis.getState().monthlySnapshots.some((m) => m.month === month)) {
+    aegis.saveMonthlySnapshot(month);
+    aegis.setLastMonthlySnapshotKey(month);
   }
-  void currentWeekStart;
 }
 
 async function tick() {

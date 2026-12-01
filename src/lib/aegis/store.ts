@@ -1,5 +1,4 @@
 import { useSyncExternalStore } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import {
   DEFAULT_SETTINGS,
   type AegisState,
@@ -28,6 +27,12 @@ import {
 } from "./snapshots";
 import { totalXp, xpToLevel } from "./leveling";
 import { habitReward, questReward } from "./rewards";
+import { monthKey, todayKey } from "./store-keys";
+import { connectCloud, disconnectCloud, notifyLocalChange, registerCloudAdapter } from "./cloud";
+
+export { todayKey };
+// Existing callers import these from the store.
+export { connectCloud, disconnectCloud };
 
 const KEY = "aegis.os.v2";
 const LEGACY_KEY = "aegis.os.v1";
@@ -119,13 +124,6 @@ function id() {
   return Math.random().toString(36).slice(2, 10);
 }
 
-export function todayKey(d: Date = new Date()): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
-
 let state: AegisState = initial;
 const listeners = new Set<() => void>();
 
@@ -195,60 +193,22 @@ function load(): AegisState {
   }
 }
 
-// ---- Cloud sync ----
-let cloudUserId: string | null = null;
-let saveTimer: ReturnType<typeof setTimeout> | null = null;
-
-async function flushCloud() {
-  if (!cloudUserId) return;
-  const uid = cloudUserId;
-  const { error } = await supabase.from("hero_state").upsert({
-    user_id: uid,
-    state: JSON.parse(JSON.stringify(state)),
-    updated_at: new Date().toISOString(),
-  });
-  if (error) console.error("[aegis] cloud save failed", error);
-}
+// ---- Cloud sync (see ./cloud.ts) ----
+registerCloudAdapter({
+  getState: () => state,
+  replace(raw) {
+    state = ensureShape(raw && typeof raw === "object" ? (raw as Partial<AegisState>) : {});
+    listeners.forEach((l) => l());
+  },
+  legacy: () => load(),
+  reset() {
+    state = initial;
+    listeners.forEach((l) => l());
+  },
+});
 
 function persist() {
-  if (typeof window === "undefined" || !cloudUserId) return;
-  if (saveTimer) clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    saveTimer = null;
-    void flushCloud();
-  }, 1000);
-}
-
-/** Load the signed-in user's hero from the cloud (uploading any existing browser data on first sign-in). */
-export async function connectCloud(userId: string): Promise<void> {
-  if (cloudUserId === userId) return;
-  cloudUserId = null;
-  const { data, error } = await supabase
-    .from("hero_state")
-    .select("state")
-    .eq("user_id", userId)
-    .maybeSingle();
-  if (error) throw error;
-  if (data?.state && Object.keys(data.state as object).length > 0) {
-    state = ensureShape(data.state as Partial<AegisState>);
-    cloudUserId = userId;
-  } else {
-    state = load();
-    cloudUserId = userId;
-    await flushCloud();
-  }
-  listeners.forEach((l) => l());
-}
-
-export function disconnectCloud() {
-  if (saveTimer) {
-    clearTimeout(saveTimer);
-    saveTimer = null;
-    void flushCloud();
-  }
-  cloudUserId = null;
-  state = initial;
-  listeners.forEach((l) => l());
+  notifyLocalChange();
 }
 
 function emit() {
@@ -777,15 +737,13 @@ export const aegis = {
   resetAll() {
     set(initial);
   },
-  saveWeeklySnapshot() {
-    const ws = weekStartKey();
+  saveWeeklySnapshot(ws: string = weekStartKey()) {
     const snap = computeWeeklySnapshot(state, ws);
     const existing = state.weeklySnapshots.filter((s) => s.weekStart !== ws);
     set({ ...state, weeklySnapshots: [...existing, snap].slice(-104) });
     return snap;
   },
-  saveMonthlySnapshot() {
-    const month = new Date().toISOString().slice(0, 7);
+  saveMonthlySnapshot(month: string = monthKey()) {
     const snap = computeMonthlySnapshot(state, month);
     const existing = state.monthlySnapshots.filter((s) => s.month !== month);
     set({ ...state, monthlySnapshots: [...existing, snap].slice(-60) });

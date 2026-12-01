@@ -7,6 +7,7 @@ import { ViewToggle, useViewMode } from "@/components/aegis/ViewToggle";
 import { ConfirmDelete } from "@/components/aegis/ConfirmDelete";
 import { clampInt } from "@/lib/num";
 import { isSafeUrl } from "@/lib/url";
+import { uploadImageFile } from "@/lib/aegis/images";
 import { BookEditDialog } from "@/components/aegis/BookEditDialog";
 import { AddBookDialog } from "@/components/aegis/AddBookDialog";
 import { DndContext, closestCenter, type DragEndEvent } from "@dnd-kit/core";
@@ -29,29 +30,6 @@ export const Route = createFileRoute("/_authenticated/library")({
 });
 
 const MAX_COVER_BYTES = 500_000;
-
-async function fileToCompressedDataUrl(file: File, maxSize = 320, quality = 0.75): Promise<string> {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = await new Promise<HTMLImageElement>((res, rej) => {
-      const i = new Image();
-      i.onload = () => res(i);
-      i.onerror = rej;
-      i.src = url;
-    });
-    const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
-    const w = Math.round(img.width * scale);
-    const h = Math.round(img.height * scale);
-    const canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext("2d")!;
-    ctx.drawImage(img, 0, 0, w, h);
-    return canvas.toDataURL("image/jpeg", quality);
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
 
 function LibraryPage() {
   const state = useAegis();
@@ -167,7 +145,7 @@ function BookCard({
     e.target.value = "";
     if (!f) return;
     try {
-      const url = await fileToCompressedDataUrl(f);
+      const url = await uploadImageFile(f, 320, 0.75);
       aegis.updateBook(book.id, { coverUrl: url });
     } catch {
       /* ignore */
