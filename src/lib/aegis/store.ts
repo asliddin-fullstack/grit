@@ -102,6 +102,8 @@ const initial: AegisState = {
   library: [],
   habits: [],
   habitLogs: {},
+  habitAwards: {},
+  levelRewardedUpTo: 1,
   dailyNotes: [],
   training: [],
   trophies: [],
@@ -301,8 +303,6 @@ function set(next: AegisState) {
     persist();
     listeners.forEach((l) => l());
     levelUpListeners.forEach((l) => l({ newLevel, prevLevel: rewardedUpTo }));
-  } else if (state.levelRewardedUpTo === undefined) {
-    state = { ...state, levelRewardedUpTo: rewardedUpTo };
   }
 }
 
@@ -353,9 +353,6 @@ export const aegis = {
         ...("avatar" in patch ? { avatar: patch.avatar } : {}),
       },
     });
-  },
-  setHeroName(name: string) {
-    set({ ...state, hero: { ...state.hero, name } });
   },
   setSettings(patch: Partial<Settings>) {
     const prevSchedule = state.settings.backup.schedule;
@@ -679,10 +676,12 @@ export const aegis = {
       const current = habitReward(habit);
       const paid = awardsForDay[habitId] ?? {
         xp: habit.xpPerCheck,
+        attribute: habit.attribute,
         tier: current.tier,
         amount: current.amount,
       };
-      if (state.hero.xp[habit.attribute] < paid.xp) {
+      const paidAttr = paid.attribute ?? habit.attribute;
+      if (state.hero.xp[paidAttr] < paid.xp) {
         return { ok: false, reason: "Can't undo: not enough XP left to refund" };
       }
       if (state.coins[paid.tier] < paid.amount) {
@@ -702,7 +701,7 @@ export const aegis = {
         habitAwards,
         hero: {
           ...state.hero,
-          xp: { ...state.hero.xp, [habit.attribute]: state.hero.xp[habit.attribute] - paid.xp },
+          xp: { ...state.hero.xp, [paidAttr]: state.hero.xp[paidAttr] - paid.xp },
         },
         coins: { ...state.coins, [paid.tier]: state.coins[paid.tier] - paid.amount },
       });
@@ -711,7 +710,12 @@ export const aegis = {
 
     const reward = habitReward(habit);
     log[habitId] = true;
-    awardsForDay[habitId] = { xp: habit.xpPerCheck, tier: reward.tier, amount: reward.amount };
+    awardsForDay[habitId] = {
+      xp: habit.xpPerCheck,
+      attribute: habit.attribute,
+      tier: reward.tier,
+      amount: reward.amount,
+    };
     const habitLogs = { ...state.habitLogs, [date]: log };
     const streakInfo = recomputeStreak(habitLogs, habitId, today);
     set({
@@ -735,7 +739,13 @@ export const aegis = {
     return aegis.toggleHabit(habitId, todayKey());
   },
   deleteHabit(habitId: string) {
-    set({ ...state, habits: state.habits.filter((h) => h.id !== habitId) });
+    const habitAwards: NonNullable<AegisState["habitAwards"]> = {};
+    for (const [date, day] of Object.entries(state.habitAwards ?? {})) {
+      const { [habitId]: _drop, ...rest } = day;
+      void _drop;
+      if (Object.keys(rest).length > 0) habitAwards[date] = rest;
+    }
+    set({ ...state, habits: state.habits.filter((h) => h.id !== habitId), habitAwards });
   },
   // Daily Notes
   saveDailyNote(date: string, text: string, title?: string) {

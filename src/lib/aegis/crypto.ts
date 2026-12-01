@@ -84,7 +84,7 @@ export function isEncryptedEnvelope(x: unknown): x is EncryptedEnvelope {
   return (
     !!x &&
     typeof x === "object" &&
-    (x as any).encrypted === true &&
-    typeof (x as any).ciphertext === "string"
+    (x as Record<string, unknown>).encrypted === true &&
+    typeof (x as Record<string, unknown>).ciphertext === "string"
   );
 }

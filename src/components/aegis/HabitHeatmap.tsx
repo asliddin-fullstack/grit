@@ -305,7 +305,7 @@ export function longestStreak(habitId: string, logs: Record<string, Record<strin
   for (let i = 1; i < dates.length; i++) {
     const prev = new Date(dates[i - 1] + "T00:00:00").getTime();
     const next = new Date(dates[i] + "T00:00:00").getTime();
-    cur = next - prev === 86400000 ? cur + 1 : 1;
+    cur = Math.round((next - prev) / 86400000) === 1 ? cur + 1 : 1;
     if (cur > best) best = cur;
   }
   return best;

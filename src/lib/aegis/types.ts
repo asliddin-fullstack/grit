@@ -251,7 +251,10 @@ export interface AegisState {
   /** Highest level for which the +1 gold level-up bonus has been paid. */
   levelRewardedUpTo?: number;
   /** What each habit check actually paid, by date then habit id (refunded exactly on uncheck). */
-  habitAwards?: Record<string, Record<string, { xp: number; tier: CoinTier; amount: number }>>;
+  habitAwards?: Record<
+    string,
+    Record<string, { xp: number; attribute?: Attribute; tier: CoinTier; amount: number }>
+  >;
 }
 
 export const DEFAULT_SETTINGS: Settings = {

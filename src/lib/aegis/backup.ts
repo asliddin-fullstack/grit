@@ -182,6 +182,7 @@ const StateSchema = z.object({
       z.record(
         z.object({
           xp: z.number(),
+          attribute: z.enum(["str", "agi", "int", "vit", "cha"] as const).optional(),
           tier: z.enum(["gold", "silver", "bronze"] as const),
           amount: z.number(),
         }),
@@ -341,7 +342,7 @@ export async function readVaultFile(
   }
 
   const repairs = [...mig.repairs];
-  const s = stateValidation.data as any as AegisState;
+  const s = stateValidation.data as unknown as AegisState;
 
   delete (s as unknown as Record<string, unknown>).journal;
   // Per-item repair (drop malformed)

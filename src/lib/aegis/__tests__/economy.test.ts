@@ -43,10 +43,8 @@ describe("level-up gold", () => {
       levelRewardedUpTo: 1,
     });
     const before = snapshot();
-    let levelUps = 0;
     // check -> +1 gold once
     aegis.toggleHabit(h.id);
-    levelUps++;
     const afterFirst = aegis.getState().coins.gold;
     expect(afterFirst).toBe(before.coins.gold + 1);
     for (let i = 0; i < 3; i++) {
@@ -56,10 +54,12 @@ describe("level-up gold", () => {
     expect(aegis.getState().coins.gold).toBe(afterFirst);
     aegis.toggleHabit(h.id); // uncheck
     const end = snapshot();
+    // The level-up gold is intentionally kept (high-water-mark design): the +1 from the
+    // first crossing is paid once and never clawed back on uncheck.
+    expect(aegis.getState().coins.gold).toBe(before.coins.gold + 1);
     expect(end.xp).toEqual(before.xp);
     expect(end.coins.silver).toBe(before.coins.silver);
     expect(end.coins.bronze).toBe(before.coins.bronze);
-    expect(levelUps).toBe(1);
   });
 });
 
@@ -85,6 +85,38 @@ describe("refunds", () => {
     const end = snapshot();
     expect(end.xp).toEqual(before.xp);
     expect(end.coins).toEqual(before.coins);
+  });
+
+  it("refunds XP to the attribute that was credited even if the habit attribute changed", () => {
+    const h = addHabit({ attribute: "str", xpPerCheck: 10 });
+    const before = snapshot();
+    aegis.toggleHabit(h.id);
+    aegis.updateHabit(h.id, { attribute: "int" });
+    expect(aegis.toggleHabit(h.id).ok).toBe(true);
+    expect(snapshot().xp).toEqual(before.xp);
+  });
+
+  it("legacy awards without attribute fall back to the current attribute", () => {
+    const h = addHabit({ attribute: "str", xpPerCheck: 10 });
+    aegis.toggleHabit(h.id);
+    const s = aegis.getState();
+    const day = todayKey();
+    const { attribute: _a, ...legacy } = s.habitAwards![day][h.id];
+    void _a;
+    aegis.replaceState({ ...s, habitAwards: { [day]: { [h.id]: legacy } } });
+    expect(aegis.toggleHabit(h.id).ok).toBe(true);
+    expect(aegis.getState().hero.xp.str).toBe(0);
+  });
+
+  it("deleteHabit drops its awards", () => {
+    const a = addHabit({ name: "a" });
+    const b = addHabit({ name: "b" });
+    aegis.toggleHabit(a.id);
+    aegis.toggleHabit(b.id);
+    aegis.deleteHabit(a.id);
+    const day = aegis.getState().habitAwards?.[todayKey()] ?? {};
+    expect(day[a.id]).toBeUndefined();
+    expect(day[b.id]).toBeDefined();
   });
 
   it("deletes empty day logs on uncheck", () => {

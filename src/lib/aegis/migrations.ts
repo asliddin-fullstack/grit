@@ -10,6 +10,8 @@ export interface MigrationResult {
   repairs: string[];
 }
 
+// Legacy vaults are untyped by nature; migrations probe arbitrary historical shapes.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyObj = Record<string, any>;
 
 function asArray<T>(v: unknown, label: string, repairs: string[]): T[] {

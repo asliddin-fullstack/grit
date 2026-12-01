@@ -1,5 +1,4 @@
 // Helpers for "how many days/months left" deadline inputs.
-import { todayKey } from "./store";
 
 export type DeadlineUnit = "days" | "months";
 
@@ -19,7 +18,11 @@ export function addDays(base: Date, n: number): Date {
 
 export function addMonths(base: Date, n: number): Date {
   const d = new Date(base);
+  const day = d.getDate();
+  d.setDate(1);
   d.setMonth(d.getMonth() + n);
+  const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  d.setDate(Math.min(day, last));
   return d;
 }
 
@@ -54,16 +57,3 @@ export function daysUntil(dueDate?: string): number | null {
   const due = new Date(dueDate + "T00:00:00");
   return Math.round((due.getTime() - today.getTime()) / 86400000);
 }
-
-export function formatDaysLeft(dueDate?: string): string | null {
-  const d = daysUntil(dueDate);
-  if (d === null) return null;
-  if (d < 0) return `${Math.abs(d)}d overdue`;
-  if (d === 0) return "Due today";
-  if (d < 60) return `${d}d left`;
-  const months = Math.round(d / 30);
-  return `${months}mo left`;
-}
-
-// Re-export to avoid an unused import warning in build:dev when codepaths shrink.
-export { todayKey };
