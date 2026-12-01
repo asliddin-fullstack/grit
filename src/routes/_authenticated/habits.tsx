@@ -12,16 +12,10 @@ import { DueBadge, CreatedBadge } from "@/components/aegis/DueBadge";
 import { HabitHeatmap, longestStreak } from "@/components/aegis/HabitHeatmap";
 import { useTodayKey } from "@/hooks/use-today";
 
-import {
-  DndContext,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  closestCenter,
-  type DragEndEvent,
-} from "@dnd-kit/core";
+import { DndContext, closestCenter, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { SortableItem } from "@/components/aegis/Sortable";
+import { ConfirmDelete } from "@/components/aegis/ConfirmDelete";
+import { SortableItem, useSortSensors } from "@/components/aegis/Sortable";
 
 export const Route = createFileRoute("/_authenticated/habits")({
   head: () => ({
@@ -169,7 +163,7 @@ function HabitsList({
   onSelect: (id: string) => void;
 }) {
   const state = useAegis();
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+  const sensors = useSortSensors(5);
   const sorted = useMemo(
     () => [...state.habits].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
     [state.habits],
@@ -192,8 +186,9 @@ function HabitsList({
         <div className="flex flex-col gap-1.5">
           {sorted.map((h) => (
             <SortableItem key={h.id} id={h.id}>
-              {({ listeners, attributes }) => (
+              {({ listeners, attributes, setActivatorNodeRef }) => (
                 <div
+                  ref={setActivatorNodeRef}
                   {...attributes}
                   {...listeners}
                   className="touch-none cursor-grab active:cursor-grabbing select-none"
@@ -238,10 +233,10 @@ function HabitRow({
   const state = useAegis();
   const reward = habitReward(h);
   const best = useMemo(() => longestStreak(h.id, state.habitLogs), [h.id, state.habitLogs]);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   return (
     <div
-      onClick={onSelect}
-      className={`bg-dota-panel/60 border rounded px-3 py-2 flex items-center gap-3 transition-colors cursor-pointer hover:bg-dota-panel/80 ${
+      className={`bg-dota-panel/60 border rounded px-3 py-2 flex items-center gap-3 transition-colors hover:bg-dota-panel/80 ${
         selected
           ? "border-dota-gold ring-1 ring-dota-gold/60"
           : checked
@@ -265,18 +260,23 @@ function HabitRow({
         {checked ? "✓" : ""}
       </button>
 
-      <div className="flex-1 min-w-0">
-        <div className="flex items-baseline gap-2 min-w-0">
-          <p
+      <button
+        type="button"
+        onClick={onSelect}
+        aria-pressed={selected}
+        className="flex-1 min-w-0 text-left"
+      >
+        <span className="flex items-baseline gap-2 min-w-0">
+          <span
             className={`text-sm truncate ${checked ? "text-stone-400 line-through" : "text-white"}`}
           >
             {h.name}
-          </p>
+          </span>
           <span className="text-[10px] shrink-0" style={{ color: meta.color }}>
             {meta.label}
           </span>
-        </div>
-        <div className="text-[11px] text-stone-500 flex items-center gap-2 flex-wrap leading-tight mt-0.5">
+        </span>
+        <span className="text-[11px] text-stone-500 flex items-center gap-2 flex-wrap leading-tight mt-0.5">
           <span>+{h.xpPerCheck} XP</span>
           <Coin tier={reward.tier} size={12} amount={reward.amount} />
           <CreatedBadge createdAt={h.createdAt} />
@@ -290,8 +290,8 @@ function HabitRow({
               {t}
             </span>
           ))}
-        </div>
-      </div>
+        </span>
+      </button>
 
       {/* Weekly strip */}
       <div className="hidden sm:flex items-center gap-[3px] shrink-0">
@@ -341,7 +341,7 @@ function HabitRow({
         <button
           onClick={(e) => {
             e.stopPropagation();
-            aegis.deleteHabit(h.id);
+            setConfirmingDelete(true);
           }}
           className="aegis-icon-btn aegis-icon-btn-hover aegis-icon-btn-danger !size-7 text-xs"
           aria-label="Delete habit"
@@ -350,6 +350,13 @@ function HabitRow({
           ✕
         </button>
       </div>
+      <ConfirmDelete
+        open={confirmingDelete}
+        title="Delete this habit?"
+        description={`"${h.name}" and its award history will be removed.`}
+        onConfirm={() => aegis.deleteHabit(h.id)}
+        onClose={() => setConfirmingDelete(false)}
+      />
     </div>
   );
 }

@@ -39,7 +39,7 @@ const SECTIONS: { title: string; items: Entry[] }[] = [
       },
       {
         q: "How do I add one quickly?",
-        a: "Use the top-right + button, or the shortcuts: Ctrl/⌘ + Shift + Q (Quest), H (Habit), T (Tome).",
+        a: "Use the top-right + button, or the shortcuts: Ctrl/⌘ + Shift + Q (Quest), H (Habit), B (Tome).",
       },
     ],
   },

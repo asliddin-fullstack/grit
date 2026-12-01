@@ -4,23 +4,19 @@ import { aegis, useAegis } from "@/lib/aegis/store";
 import { ATTR_META, type Book } from "@/lib/aegis/types";
 import defaultBook from "@/assets/default-book.png";
 import { ViewToggle, useViewMode } from "@/components/aegis/ViewToggle";
+import { ConfirmDelete } from "@/components/aegis/ConfirmDelete";
+import { clampInt } from "@/lib/num";
+import { isSafeUrl } from "@/lib/url";
 import { BookEditDialog } from "@/components/aegis/BookEditDialog";
 import { AddBookDialog } from "@/components/aegis/AddBookDialog";
-import {
-  DndContext,
-  PointerSensor,
-  closestCenter,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from "@dnd-kit/core";
+import { DndContext, closestCenter, type DragEndEvent } from "@dnd-kit/core";
 import {
   SortableContext,
   rectSortingStrategy,
   verticalListSortingStrategy,
   arrayMove,
 } from "@dnd-kit/sortable";
-import { SortableItem } from "@/components/aegis/Sortable";
+import { SortableItem, useSortSensors } from "@/components/aegis/Sortable";
 
 export const Route = createFileRoute("/_authenticated/library")({
   head: () => ({
@@ -57,31 +53,12 @@ async function fileToCompressedDataUrl(file: File, maxSize = 320, quality = 0.75
   }
 }
 
-function isSafeUrl(url: string): boolean {
-  try {
-    const parsed = new URL(url);
-    return parsed.protocol === "https:" || parsed.protocol === "http:";
-  } catch {
-    return false;
-  }
-}
-
-// Re-export kept for compatibility with other modules
-export function StubPage({ title, tagline }: { title: string; tagline: string }) {
-  return (
-    <div className="p-10 max-w-3xl">
-      <h1 className="font-display text-3xl text-white tracking-wider">{title}</h1>
-      <p className="text-sm text-stone-500 mt-2 italic">{tagline}</p>
-    </div>
-  );
-}
-
 function LibraryPage() {
   const state = useAegis();
   const [editingBook, setEditingBook] = useState<Book | null>(null);
   const [adding, setAdding] = useState(false);
   const [view, setView] = useViewMode("aegis.library.view", "grid");
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+  const sensors = useSortSensors(5);
   const library = [...state.library].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
   function handleDragEnd(e: DragEndEvent) {
@@ -140,8 +117,9 @@ function LibraryPage() {
               <div className={listCls}>
                 {library.map((b) => (
                   <SortableItem key={b.id} id={b.id}>
-                    {({ listeners, attributes }) => (
+                    {({ listeners, attributes, setActivatorNodeRef }) => (
                       <div
+                        ref={setActivatorNodeRef}
                         {...attributes}
                         {...listeners}
                         className={`touch-none cursor-grab active:cursor-grabbing select-none ${view === "grid" ? "h-full" : ""}`}
@@ -177,6 +155,7 @@ function BookCard({
   onEdit: () => void;
 }) {
   const [pages, setPages] = useState(10);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const coverInputRef = useRef<HTMLInputElement>(null);
   const pct = book.totalPages > 0 ? (book.pagesRead / book.totalPages) * 100 : 0;
   const done = book.pagesRead >= book.totalPages && book.totalPages > 0;
@@ -257,7 +236,7 @@ function BookCard({
               ✎
             </button>
             <button
-              onClick={() => aegis.deleteBook(book.id)}
+              onClick={() => setConfirmingDelete(true)}
               className="aegis-icon-btn aegis-icon-btn-hover aegis-icon-btn-danger"
               aria-label="Delete book"
               title="Delete"
@@ -293,7 +272,7 @@ function BookCard({
               type="number"
               min={1}
               value={pages}
-              onChange={(e) => setPages(Math.max(1, Number(e.target.value)))}
+              onChange={(e) => setPages(clampInt(e.target.value, 1, 100000, 1))}
               className="bg-dota-bg border border-dota-border rounded px-2 py-1.5 text-sm w-20 focus:outline-none focus:border-dota-gold"
             />
             <button
@@ -305,6 +284,13 @@ function BookCard({
           </div>
         )}
       </div>
+      <ConfirmDelete
+        open={confirmingDelete}
+        title="Delete this tome?"
+        description={`"${book.title}" and its progress will be removed.`}
+        onConfirm={() => aegis.deleteBook(book.id)}
+        onClose={() => setConfirmingDelete(false)}
+      />
     </div>
   );
 }

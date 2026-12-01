@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { clampInt } from "@/lib/num";
 import { aegis } from "@/lib/aegis/store";
 import type { CoinTier } from "@/lib/aegis/types";
 import { BRONZE_PER_GOLD, BRONZE_PER_SILVER, SILVER_PER_GOLD } from "@/lib/aegis/exchange";
@@ -97,7 +98,7 @@ export function ShopManageDialog({ trigger, onToast }: Props) {
                 type="number"
                 min={1}
                 value={amount}
-                onChange={(e) => setAmount(Math.max(1, Number(e.target.value)))}
+                onChange={(e) => setAmount(clampInt(e.target.value, 1, 1000000, 1))}
                 className="md:col-span-2 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
                 placeholder="Cost"
               />

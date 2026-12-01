@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { aegis, formatElapsed, onTrophyUnlocked, useAegis } from "@/lib/aegis/store";
 import { ATTR_META } from "@/lib/aegis/types";
-import { SettingsDialog } from "./SettingsDialog";
+import { Modal } from "./Modal";
 import { CommandPalette } from "./CommandPalette";
 import { useShortcuts } from "@/hooks/use-shortcuts";
 import { openDialog } from "@/lib/aegis/ui-events";
@@ -21,8 +21,7 @@ export function SideRail() {
   const state = useAegis();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [now, setNow] = useState(() => Date.now());
-  const [trophyToast, setTrophyToast] = useState<string | null>(null);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [trophyQueue, setTrophyQueue] = useState<string[]>([]);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const navigate = useNavigate();
@@ -35,10 +34,17 @@ export function SideRail() {
 
   useEffect(() => {
     return onTrophyUnlocked((title) => {
-      setTrophyToast(title);
-      window.setTimeout(() => setTrophyToast(null), 4000);
+      setTrophyQueue((q) => [...q, title]);
     });
   }, []);
+
+  // Show queued trophy toasts one at a time.
+  const trophyToast = trophyQueue[0] ?? null;
+  useEffect(() => {
+    if (!trophyToast) return;
+    const id = window.setTimeout(() => setTrophyQueue((q) => q.slice(1)), 4000);
+    return () => window.clearTimeout(id);
+  }, [trophyToast, trophyQueue]);
 
   // Close the mobile drawer whenever the route changes.
   useEffect(() => {
@@ -222,12 +228,14 @@ export function SideRail() {
 
       {/* Mobile drawer */}
       {drawerOpen ? (
-        <div className="lg:hidden fixed inset-0 z-50 flex">
-          <div
-            className="absolute inset-0 bg-black/70 animate-in fade-in"
-            onClick={() => setDrawerOpen(false)}
-          />
-          <nav className="relative flex w-[82vw] max-w-xs flex-col gap-4 overflow-y-auto border-r border-dota-border bg-dota-bg p-5 animate-in slide-in-from-left">
+        <Modal
+          open
+          onClose={() => setDrawerOpen(false)}
+          label="Navigation"
+          overlayClassName="lg:hidden fixed inset-0 z-50 flex bg-black/70 animate-in fade-in"
+          className="relative flex w-[82vw] max-w-xs flex-col gap-4 overflow-y-auto border-r border-dota-border bg-dota-bg p-5 outline-none animate-in slide-in-from-left"
+        >
+          <div className="flex flex-1 flex-col gap-4">
             <button
               onClick={() => setDrawerOpen(false)}
               aria-label="Close navigation"
@@ -236,11 +244,10 @@ export function SideRail() {
               ✕
             </button>
             {railContent}
-          </nav>
-        </div>
+          </div>
+        </Modal>
       ) : null}
 
-      <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
 
       {trophyToast ? (

@@ -4,15 +4,21 @@ import { onLevelUp } from "@/lib/aegis/store";
 import { rankForLevel } from "@/lib/aegis/leveling";
 
 export function LevelUpOverlay() {
-  const [info, setInfo] = useState<{ newLevel: number } | null>(null);
+  // Chained level-ups queue up and show one after another.
+  const [queue, setQueue] = useState<Array<{ newLevel: number }>>([]);
+  const info = queue[0] ?? null;
 
   useEffect(() => {
     return onLevelUp(({ newLevel }) => {
-      setInfo({ newLevel });
-      const timeoutId = window.setTimeout(() => setInfo(null), 4200);
-      return () => window.clearTimeout(timeoutId);
+      setQueue((q) => [...q, { newLevel }]);
     });
   }, []);
+
+  useEffect(() => {
+    if (!info) return;
+    const timeoutId = window.setTimeout(() => setQueue((q) => q.slice(1)), 4200);
+    return () => window.clearTimeout(timeoutId);
+  }, [info]);
 
   if (!info || typeof document === "undefined") return null;
   const rank = rankForLevel(info.newLevel);
@@ -20,7 +26,7 @@ export function LevelUpOverlay() {
   return createPortal(
     <div
       className="fixed inset-0 z-[300] flex items-center justify-center bg-black/75 backdrop-blur-md cursor-pointer animate-fade-in"
-      onClick={() => setInfo(null)}
+      onClick={() => setQueue((q) => q.slice(1))}
     >
       <div className="relative flex flex-col items-center gap-6">
         <div className="relative size-72 flex items-center justify-center animate-scale-in">

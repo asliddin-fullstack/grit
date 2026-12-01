@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { clampInt } from "@/lib/num";
 import { aegis } from "@/lib/aegis/store";
 import type { Goal } from "@/lib/aegis/types";
 import { DeadlinePicker } from "./DeadlinePicker";
@@ -74,7 +75,7 @@ export function GoalEditDialog({
               <input
                 type="number"
                 value={current}
-                onChange={(e) => setCurrent(Number(e.target.value))}
+                onChange={(e) => setCurrent(clampInt(e.target.value, 0, 1000000000, 0))}
                 className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
               />
             </label>
@@ -84,7 +85,7 @@ export function GoalEditDialog({
                 type="number"
                 min={1}
                 value={target}
-                onChange={(e) => setTarget(Number(e.target.value))}
+                onChange={(e) => setTarget(clampInt(e.target.value, 1, 1000000000, 1))}
                 className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
               />
             </label>

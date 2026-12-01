@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "@tanstack/react-router";
+import { Modal } from "./Modal";
 
 const ROUTES: Array<{ to: string; label: string; hint: string }> = [
   { to: "/", label: "Dashboard", hint: "Hero overview" },
@@ -42,10 +43,7 @@ export function CommandPalette({
   useEffect(() => {
     if (!open) return;
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onOpenChange(false);
-      } else if (e.key === "ArrowDown") {
+      if (e.key === "ArrowDown") {
         e.preventDefault();
         setIdx((i) => Math.min(filtered.length - 1, i + 1));
       } else if (e.key === "ArrowUp") {
@@ -67,14 +65,14 @@ export function CommandPalette({
   if (!open || typeof document === "undefined") return null;
 
   return createPortal(
-    <div
-      className="fixed inset-0 z-[200] bg-black/75 backdrop-blur-md flex items-start justify-center pt-[15vh] px-4 animate-fade-in"
-      onClick={() => onOpenChange(false)}
+    <Modal
+      open
+      onClose={() => onOpenChange(false)}
+      label="Command palette"
+      overlayClassName="fixed inset-0 z-[200] bg-black/75 backdrop-blur-md flex items-start justify-center pt-[15vh] px-4 animate-fade-in"
+      className="w-full max-w-md bg-dota-panel border-2 border-dota-gold/50 rounded-lg shadow-[0_0_60px_-10px_var(--dota-gold)] animate-scale-in outline-none"
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md bg-dota-panel border-2 border-dota-gold/50 rounded-lg shadow-[0_0_60px_-10px_var(--dota-gold)] animate-scale-in"
-      >
+      <div>
         <input
           autoFocus
           value={q}
@@ -113,7 +111,7 @@ export function CommandPalette({
           <span>Enter to select · Esc to close</span>
         </div>
       </div>
-    </div>,
+    </Modal>,
     document.body,
   );
 }

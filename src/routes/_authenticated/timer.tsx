@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { aegis, formatElapsed, useAegis } from "@/lib/aegis/store";
 import { ATTRIBUTES, ATTR_META, type Attribute, type CoinTier } from "@/lib/aegis/types";
+import { clampInt } from "@/lib/num";
 import { autoCoinReward } from "@/lib/aegis/exchange";
 import { Coin } from "@/components/aegis/Coin";
 import {
@@ -43,6 +44,8 @@ function TimerPage() {
 
   useEffect(() => {
     if (!state.timer) return;
+    // Refresh immediately so a just-started timer never renders against a stale `now`.
+    setNow(Date.now());
     const id = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(id);
   }, [state.timer]);
@@ -68,10 +71,10 @@ function TimerPage() {
       setOverrideTier(o.tier);
       setOverrideAmount(o.amount);
     }
-  }, [state.timer?.startedAt]);
+  }, [state.timer?.startedAt, state.timer?.coinOverride]);
 
   const active = state.timer;
-  const elapsedMs = active ? now - active.startedAt : 0;
+  const elapsedMs = active ? Math.max(0, now - active.startedAt) : 0;
   const elapsedMin = Math.floor(elapsedMs / 60000);
   const activeAttr = active ? ATTR_META[active.attribute] : null;
   const autoLive = autoCoinReward(elapsedMin);
@@ -144,7 +147,7 @@ function TimerPage() {
                     type="number"
                     min={0}
                     value={overrideAmount}
-                    onChange={(e) => setOverrideAmount(Math.max(0, Number(e.target.value)))}
+                    onChange={(e) => setOverrideAmount(clampInt(e.target.value, 0, 9999, 0))}
                     className="w-24 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
                   />
                   <button
@@ -215,7 +218,10 @@ function TimerPage() {
               })}
             </div>
             <button
-              onClick={() => aegis.startTimer(picked)}
+              onClick={() => {
+                setNow(Date.now());
+                aegis.startTimer(picked);
+              }}
               className="px-8 py-3 font-display uppercase tracking-widest text-sm bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded transition-colors"
             >
               ▶ Start Match
@@ -233,7 +239,7 @@ function TimerPage() {
             e.preventDefault();
             if (manualMinutes <= 0) return;
             const override = manualCoinTouched
-              ? { tier: manualCoinTier, amount: Math.max(0, manualCoinAmount) }
+              ? { tier: manualCoinTier, amount: clampInt(manualCoinAmount, 0, 9999, 0) }
               : undefined;
             aegis.logManual(manualAttr, manualMinutes, override);
             const earned = override ? override.amount : Math.floor(manualMinutes / 10);
@@ -269,7 +275,7 @@ function TimerPage() {
               type="number"
               min={1}
               value={manualMinutes}
-              onChange={(e) => setManualMinutes(Math.max(0, Number(e.target.value)))}
+              onChange={(e) => setManualMinutes(clampInt(e.target.value, 0, 100000, 0))}
               className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm w-32 focus:outline-none focus:border-dota-gold"
             />
           </div>
@@ -301,7 +307,7 @@ function TimerPage() {
                 min={0}
                 value={manualCoinAmount}
                 onChange={(e) => {
-                  setManualCoinAmount(Math.max(0, Number(e.target.value)));
+                  setManualCoinAmount(clampInt(e.target.value, 0, 9999, 0));
                   setManualCoinTouched(true);
                 }}
                 className="w-20 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"

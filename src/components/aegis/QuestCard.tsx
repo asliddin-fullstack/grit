@@ -4,6 +4,7 @@ import { ATTR_META, type CoinTier, type Quest } from "@/lib/aegis/types";
 import { aegis, useAegis } from "@/lib/aegis/store";
 import { tagStyle } from "@/lib/aegis/tags";
 import { Coin } from "./Coin";
+import { ConfirmDelete } from "./ConfirmDelete";
 import { QuestEditDialog } from "./QuestEditDialog";
 import { DueBadge, CreatedBadge } from "./DueBadge";
 
@@ -30,6 +31,7 @@ export function QuestCard({
 }) {
   const state = useAegis();
   const [editing, setEditing] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const attr = ATTR_META[quest.attribute];
   const done = !!quest.completedAt;
   const linkedGoal = quest.goalId ? state.goals.find((g) => g.id === quest.goalId) : undefined;
@@ -108,7 +110,7 @@ export function QuestCard({
               ✎
             </button>
             <button
-              onClick={() => aegis.deleteQuest(quest.id)}
+              onClick={() => setConfirmingDelete(true)}
               className="aegis-icon-btn aegis-icon-btn-hover aegis-icon-btn-danger"
               aria-label="Delete quest"
               title="Delete"
@@ -119,6 +121,13 @@ export function QuestCard({
         ) : null}
       </div>
       <QuestEditDialog quest={quest} open={editing} onOpenChange={setEditing} />
+      <ConfirmDelete
+        open={confirmingDelete}
+        title="Delete this quest?"
+        description={`"${quest.title}" will be removed.`}
+        onConfirm={() => aegis.deleteQuest(quest.id)}
+        onClose={() => setConfirmingDelete(false)}
+      />
     </>
   );
 }

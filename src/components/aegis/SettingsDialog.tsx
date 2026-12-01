@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { disconnectCloud } from "@/lib/aegis/store";
 import { aegis, useAegis } from "@/lib/aegis/store";
 import { DataVault } from "./DataVault";
+import { Modal } from "./Modal";
 import { FaqSection } from "./FaqSection";
 import { LanguageSection } from "./LanguageSection";
 import {
@@ -77,6 +78,16 @@ export function SettingsDialog({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
+  // Re-read the hero every time the dialog opens so an imported vault is never overwritten
+  // by values captured at first mount.
+  useEffect(() => {
+    if (!open) return;
+    const hero = aegis.getState().hero;
+    setName(hero.name);
+    setAvatar(hero.avatar);
+    setTab(initialTab);
+  }, [open, initialTab]);
+
   useEffect(() => {
     if (!open) return;
     supabase.auth.getUser().then(({ data }) => setAccountEmail(data.user?.email ?? null));
@@ -109,14 +120,14 @@ export function SettingsDialog({
   }
 
   return (
-    <div
-      className="fixed inset-0 z-[55] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
-      onClick={onClose}
+    <Modal
+      open
+      onClose={onClose}
+      label="Settings"
+      overlayClassName="fixed inset-0 z-[55] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+      className="bg-dota-panel border-2 border-dota-gold/60 rounded-lg shadow-[0_0_40px_-10px_#C2A676] w-full max-w-2xl my-8 overflow-hidden outline-none"
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="bg-dota-panel border-2 border-dota-gold/60 rounded-lg shadow-[0_0_40px_-10px_#C2A676] w-full max-w-2xl my-8 overflow-hidden"
-      >
+      <div>
         <header className="flex items-center justify-between border-b border-dota-border px-5 py-3">
           <h3 className="font-display text-lg text-dota-gold uppercase tracking-widest">
             Settings
@@ -309,7 +320,7 @@ export function SettingsDialog({
           {tab === "faq" ? <FaqSection /> : null}
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }
 

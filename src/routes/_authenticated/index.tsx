@@ -28,10 +28,10 @@ function Dashboard() {
   const total = totalXp(state.hero);
   const lvl = levelProgress(total);
   const rank = rankForLevel(lvl.level);
-  const activeQuests = [...state.quests]
-    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+  const openQuests = [...state.quests]
     .filter((q) => !q.completedAt)
-    .slice(0, 3);
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const activeQuests = openQuests.slice(0, 3);
 
   return (
     <div className="p-4 sm:p-6 lg:p-10 flex flex-col gap-8 max-w-7xl relative">
@@ -98,7 +98,7 @@ function Dashboard() {
               to="/quests"
               className="text-xs text-stone-500 hover:text-dota-gold italic transition-colors"
             >
-              {activeQuests.length} Active — Manage →
+              {openQuests.length} Active — Manage →
             </Link>
           </div>
           <div className="flex flex-col gap-3">

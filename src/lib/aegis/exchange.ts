@@ -22,13 +22,6 @@ export const COIN_BRONZE: Record<CoinTier, number> = {
   gold: BRONZE_PER_GOLD,
 };
 
-/** Auto-suggest a coin tier based on duration of effort (minutes). */
-export function suggestTier(minutes: number): CoinTier {
-  if (minutes >= 60) return "gold";
-  if (minutes >= 30) return "silver";
-  return "bronze";
-}
-
 export interface ExchangeResult {
   ok: boolean;
   reason?: string;

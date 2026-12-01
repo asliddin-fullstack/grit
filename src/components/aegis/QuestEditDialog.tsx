@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { clampInt } from "@/lib/num";
 import { aegis, useAegis } from "@/lib/aegis/store";
 import {
   ATTRIBUTES,
@@ -8,6 +9,7 @@ import {
   type Quest,
 } from "@/lib/aegis/types";
 import { autoCoinReward } from "@/lib/aegis/exchange";
+import { questReward } from "@/lib/aegis/rewards";
 import { parseTags } from "@/lib/aegis/tags";
 import { DeadlinePicker } from "./DeadlinePicker";
 import {
@@ -55,7 +57,7 @@ export function QuestEditDialog({
     setAttribute(quest.attribute);
     setMinutes(quest.minutes);
     setTagsInput((quest.tags ?? []).join(" "));
-    const reward = quest.coinReward ?? autoCoinReward(quest.minutes);
+    const reward = questReward(quest);
     setCoinTier(reward.tier);
     setCoinAmount(reward.amount);
     setCoinTouched(true);
@@ -140,7 +142,7 @@ export function QuestEditDialog({
                 min={1}
                 value={minutes}
                 disabled={isCompleted}
-                onChange={(e) => setMinutes(Math.max(1, Number(e.target.value)))}
+                onChange={(e) => setMinutes(clampInt(e.target.value, 1, 1000000, 1))}
                 className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold disabled:opacity-50"
               />
             </label>
@@ -183,7 +185,7 @@ export function QuestEditDialog({
                 value={coinAmount}
                 disabled={isCompleted}
                 onChange={(e) => {
-                  setCoinAmount(Math.max(0, Number(e.target.value)));
+                  setCoinAmount(clampInt(e.target.value, 0, 1000000, 0));
                   setCoinTouched(true);
                 }}
                 className="w-24 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold disabled:opacity-50"

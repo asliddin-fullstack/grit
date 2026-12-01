@@ -6,7 +6,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { clampInt } from "@/lib/num";
 import { dueDateFromRelative, relativeFromDueDate, type DeadlineUnit } from "@/lib/aegis/deadline";
+
+// An empty value means no deadline, so the relative input starts at 0 (not a phantom 7 days).
+function seedFrom(value: string): { n: number; unit: DeadlineUnit } {
+  return value ? relativeFromDueDate(value) : { n: 0, unit: "days" };
+}
 
 export function DeadlinePicker({
   value,
@@ -18,14 +24,14 @@ export function DeadlinePicker({
   label?: string;
 }) {
   const [mode, setMode] = useState<"relative" | "exact">("relative");
-  const init = relativeFromDueDate(value || undefined);
+  const init = seedFrom(value);
   const [n, setN] = useState<number>(init.n);
   const [unit, setUnit] = useState<DeadlineUnit>(init.unit);
 
   // When parent value clears (e.g. dialog re-opens), reseed the relative pieces
   // but stay in whichever mode the user last picked.
   useEffect(() => {
-    const r = relativeFromDueDate(value || undefined);
+    const r = seedFrom(value);
     setN(r.n);
     setUnit(r.unit);
   }, [value]);
@@ -82,9 +88,11 @@ export function DeadlinePicker({
             <input
               type="number"
               min={0}
+              max={3650}
+              step={1}
               value={n}
               onChange={(e) => {
-                const v = Math.max(0, Number(e.target.value));
+                const v = clampInt(e.target.value, 0, 3650, 0);
                 setN(v);
                 commitRelative(v, unit);
               }}

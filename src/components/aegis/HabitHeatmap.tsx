@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { todayKey, useAegis } from "@/lib/aegis/store";
+import { useTodayKey } from "@/hooks/use-today";
 import type { Habit } from "@/lib/aegis/types";
 
 const HISTORY_MONTHS = 12;
@@ -33,6 +34,7 @@ export function HabitHeatmap({
   onSelectDate: (date: string) => void;
 }) {
   const state = useAegis();
+  const today = useTodayKey();
   const width = useWidth();
   const [mode, setMode] = useState<"grouped" | "months">("months");
   const [monthPage, setMonthPage] = useState(0);
@@ -56,10 +58,9 @@ export function HabitHeatmap({
   const weeksPerPage = width < 640 ? 13 : 26;
 
   const cells = useMemo<Cell[]>(() => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const start = new Date(today.getFullYear(), today.getMonth() - (HISTORY_MONTHS - 1), 1);
-    const end = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+    const now = new Date(today + "T00:00:00");
+    const start = new Date(now.getFullYear(), now.getMonth() - (HISTORY_MONTHS - 1), 1);
+    const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
     const out: Cell[] = [];
     for (const d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
       const key = todayKey(d);
@@ -67,13 +68,13 @@ export function HabitHeatmap({
       out.push({
         date: key,
         count: habit ? (log[habit.id] ? 1 : 0) : Object.keys(log).length,
-        future: d.getTime() > today.getTime(),
+        future: d.getTime() > now.getTime(),
         dayIdx: mondayIndex(d),
         month: d.getMonth(),
       });
     }
     return out;
-  }, [state.habitLogs, habit]);
+  }, [state.habitLogs, habit, today]);
 
   const max = Math.max(1, ...cells.map((c) => c.count));
   const color = (count: number, future: boolean) => {
@@ -148,6 +149,14 @@ export function HabitHeatmap({
       type="button"
       key={c.date}
       title={`${c.date} · ${c.count}`}
+      aria-label={`${c.date}: ${
+        habit
+          ? c.count
+            ? "completed"
+            : "not completed"
+          : `${c.count} habit${c.count === 1 ? "" : "s"} completed`
+      }`}
+      aria-pressed={selectedDate === c.date}
       disabled={c.future}
       onClick={() => onSelectDate(c.date)}
       className={`${CELL} rounded-[2px] transition-transform ${

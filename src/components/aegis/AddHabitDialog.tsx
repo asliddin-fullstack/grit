@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { clampInt } from "@/lib/num";
 import { aegis } from "@/lib/aegis/store";
 import { ATTRIBUTES, ATTR_META, type Attribute, type CoinTier } from "@/lib/aegis/types";
 import { onOpenDialog } from "@/lib/aegis/ui-events";
@@ -107,7 +108,7 @@ export function AddHabitDialog({
               type="number"
               min={1}
               value={xpPerCheck}
-              onChange={(e) => setXpPerCheck(Math.max(1, Number(e.target.value)))}
+              onChange={(e) => setXpPerCheck(clampInt(e.target.value, 1, 1000000, 1))}
               placeholder="XP / check"
               className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm"
             />
@@ -136,7 +137,7 @@ export function AddHabitDialog({
               min={0}
               value={coinAmount}
               onChange={(e) => {
-                setCoinAmount(Math.max(0, Number(e.target.value)));
+                setCoinAmount(clampInt(e.target.value, 0, 1000000, 0));
                 setCoinTouched(true);
               }}
               className="w-20 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm"

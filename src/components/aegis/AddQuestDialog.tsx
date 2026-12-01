@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { clampInt } from "@/lib/num";
 import { aegis, useAegis } from "@/lib/aegis/store";
 import { ATTRIBUTES, ATTR_META, type Attribute, type CoinTier } from "@/lib/aegis/types";
 import { autoCoinReward } from "@/lib/aegis/exchange";
@@ -116,7 +117,7 @@ export function AddQuestDialog({
               type="number"
               min={1}
               value={minutes}
-              onChange={(e) => setMinutes(Math.max(1, Number(e.target.value)))}
+              onChange={(e) => setMinutes(clampInt(e.target.value, 1, 1000000, 1))}
               placeholder="Minutes"
               className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm"
             />
@@ -145,7 +146,7 @@ export function AddQuestDialog({
               min={0}
               value={coinAmount}
               onChange={(e) => {
-                setCoinAmount(Math.max(0, Number(e.target.value)));
+                setCoinAmount(clampInt(e.target.value, 0, 1000000, 0));
                 setCoinTouched(true);
               }}
               className="w-20 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm"

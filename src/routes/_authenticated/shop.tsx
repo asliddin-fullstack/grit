@@ -4,6 +4,7 @@ import { aegis, useAegis } from "@/lib/aegis/store";
 import type { CoinTier } from "@/lib/aegis/types";
 import { COIN_BRONZE } from "@/lib/aegis/exchange";
 import { Coin } from "@/components/aegis/Coin";
+import { ConfirmDelete } from "@/components/aegis/ConfirmDelete";
 import { ShopManageDialog } from "@/components/aegis/ShopManageDialog";
 import {
   Select,
@@ -34,6 +35,7 @@ type SortDir = "asc" | "desc";
 function ShopPage() {
   const state = useAegis();
   const [toast, setToast] = useState<string | null>(null);
+  const [deletingItem, setDeletingItem] = useState<{ id: string; name: string } | null>(null);
   const [sortDir, setSortDir] = useState<SortDir>("desc");
 
   useEffect(() => {
@@ -115,7 +117,7 @@ function ShopPage() {
               <div className="flex justify-between items-start gap-2">
                 <h3 className="font-display text-lg text-white">{item.name}</h3>
                 <button
-                  onClick={() => aegis.deleteShopItem(item.id)}
+                  onClick={() => setDeletingItem({ id: item.id, name: item.name })}
                   className="text-stone-600 hover:text-red-400 text-sm shrink-0"
                   aria-label="Remove"
                 >
@@ -167,6 +169,17 @@ function ShopPage() {
           </ul>
         </section>
       ) : null}
+
+      <ConfirmDelete
+        open={!!deletingItem}
+        title="Remove this reward?"
+        description={
+          deletingItem ? `"${deletingItem.name}" will be removed from the shop.` : undefined
+        }
+        confirmLabel="Remove"
+        onConfirm={() => deletingItem && aegis.deleteShopItem(deletingItem.id)}
+        onClose={() => setDeletingItem(null)}
+      />
 
       {toast ? (
         <div className="fixed bottom-6 right-6 bg-dota-panel border border-dota-gold/50 text-dota-gold px-4 py-3 rounded shadow-2xl text-sm font-display uppercase tracking-wider">

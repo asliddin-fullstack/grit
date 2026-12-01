@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { clampInt } from "@/lib/num";
 import { aegis } from "@/lib/aegis/store";
 import {
   ATTRIBUTES,
@@ -8,6 +9,7 @@ import {
   type Habit,
 } from "@/lib/aegis/types";
 import { autoCoinReward } from "@/lib/aegis/exchange";
+import { habitReward } from "@/lib/aegis/rewards";
 import { parseTags } from "@/lib/aegis/tags";
 import { DeadlinePicker } from "./DeadlinePicker";
 import {
@@ -51,7 +53,7 @@ export function HabitEditDialog({
     setAttribute(habit.attribute);
     setXpPerCheck(habit.xpPerCheck);
     setTagsInput((habit.tags ?? []).join(" "));
-    const reward = habit.coinReward ?? autoCoinReward(habit.xpPerCheck);
+    const reward = habitReward(habit);
     setCoinTier(reward.tier);
     setCoinAmount(reward.amount);
     setCoinTouched(true);
@@ -126,7 +128,7 @@ export function HabitEditDialog({
                 type="number"
                 min={1}
                 value={xpPerCheck}
-                onChange={(e) => setXpPerCheck(Math.max(1, Number(e.target.value)))}
+                onChange={(e) => setXpPerCheck(clampInt(e.target.value, 1, 1000000, 1))}
                 className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
               />
             </label>
@@ -167,7 +169,7 @@ export function HabitEditDialog({
                 min={0}
                 value={coinAmount}
                 onChange={(e) => {
-                  setCoinAmount(Math.max(0, Number(e.target.value)));
+                  setCoinAmount(clampInt(e.target.value, 0, 1000000, 0));
                   setCoinTouched(true);
                 }}
                 className="w-24 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"

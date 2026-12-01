@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 export type ShortcutHandler = (e: KeyboardEvent) => void;
 
@@ -18,8 +18,12 @@ function isTyping(el: EventTarget | null) {
 }
 
 export function useShortcuts(map: ShortcutMap) {
+  // Keep the latest handlers in a ref so the listener registers once, not on every render.
+  const mapRef = useRef(map);
+  mapRef.current = map;
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
+      const map = mapRef.current;
       const mod = e.ctrlKey || e.metaKey;
       if (!mod || !e.shiftKey) return;
       const k = e.key.toLowerCase();
@@ -44,5 +48,5 @@ export function useShortcuts(map: ShortcutMap) {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [map]);
+  }, []);
 }

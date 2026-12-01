@@ -17,14 +17,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-function isSafeUrl(url: string): boolean {
-  try {
-    const p = new URL(url);
-    return p.protocol === "https:" || p.protocol === "http:";
-  } catch {
-    return false;
-  }
-}
+import { clampInt } from "@/lib/num";
+import { isSafeUrl } from "@/lib/url";
 
 export function AddBookDialog({
   open,
@@ -102,7 +96,7 @@ export function AddBookDialog({
               type="number"
               min={1}
               value={pages}
-              onChange={(e) => setPages(Math.max(1, Number(e.target.value)))}
+              onChange={(e) => setPages(clampInt(e.target.value, 1, 100000, 1))}
               placeholder="Pages"
               className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm"
             />

@@ -6,16 +6,9 @@ import { AddQuestDialog } from "@/components/aegis/AddQuestDialog";
 import { ViewToggle, useViewMode } from "@/components/aegis/ViewToggle";
 import { tagStyle } from "@/lib/aegis/tags";
 
-import {
-  DndContext,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  closestCenter,
-  type DragEndEvent,
-} from "@dnd-kit/core";
+import { DndContext, closestCenter, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { SortableItem } from "@/components/aegis/Sortable";
+import { SortableItem, useSortSensors } from "@/components/aegis/Sortable";
 
 export const Route = createFileRoute("/_authenticated/quests")({
   head: () => ({
@@ -52,12 +45,20 @@ function QuestsPage() {
     if (typeof window !== "undefined") localStorage.setItem(FILTER_KEY, JSON.stringify(activeTags));
   }, [activeTags]);
 
+  // A persisted tag that no quest carries any more must not hide everything.
+  const effectiveTags = useMemo(
+    () => activeTags.filter((t) => allTags.includes(t)),
+    [activeTags, allTags],
+  );
+
   function toggleTag(t: string) {
-    setActiveTags((cur) => (cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t]));
+    setActiveTags(() =>
+      effectiveTags.includes(t) ? effectiveTags.filter((x) => x !== t) : [...effectiveTags, t],
+    );
   }
 
   const matchTags = (qTags?: string[]) =>
-    activeTags.length === 0 || (qTags && activeTags.every((t) => qTags.includes(t)));
+    effectiveTags.length === 0 || (qTags && effectiveTags.every((t) => qTags.includes(t)));
 
   const sortedQuests = useMemo(
     () => [...state.quests].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
@@ -66,7 +67,7 @@ function QuestsPage() {
   const active = sortedQuests.filter((q) => !q.completedAt && matchTags(q.tags));
   const completed = sortedQuests.filter((q) => q.completedAt && matchTags(q.tags));
 
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+  const sensors = useSortSensors(5);
   function handleDragEnd(e: DragEndEvent) {
     const { active: a, over } = e;
     if (!over || a.id === over.id) return;
@@ -106,7 +107,7 @@ function QuestsPage() {
           <section className="flex flex-wrap gap-2 items-center">
             <span className="text-[10px] uppercase tracking-widest text-stone-500">Filter:</span>
             {allTags.map((t) => {
-              const on = activeTags.includes(t);
+              const on = effectiveTags.includes(t);
               return (
                 <button
                   key={t}
@@ -119,7 +120,7 @@ function QuestsPage() {
                 </button>
               );
             })}
-            {activeTags.length > 0 ? (
+            {effectiveTags.length > 0 ? (
               <button
                 onClick={() => setActiveTags([])}
                 className="text-[10px] text-stone-500 underline"
@@ -152,8 +153,9 @@ function QuestsPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 auto-rows-fr">
                   {active.map((q) => (
                     <SortableItem key={q.id} id={q.id}>
-                      {({ listeners, attributes }) => (
+                      {({ listeners, attributes, setActivatorNodeRef }) => (
                         <div
+                          ref={setActivatorNodeRef}
                           {...attributes}
                           {...listeners}
                           className="touch-none cursor-grab active:cursor-grabbing select-none h-full"
@@ -178,8 +180,9 @@ function QuestsPage() {
               >
                 {active.map((q) => (
                   <SortableItem key={q.id} id={q.id}>
-                    {({ listeners, attributes }) => (
+                    {({ listeners, attributes, setActivatorNodeRef }) => (
                       <div
+                        ref={setActivatorNodeRef}
                         {...attributes}
                         {...listeners}
                         className="touch-none cursor-grab active:cursor-grabbing select-none"

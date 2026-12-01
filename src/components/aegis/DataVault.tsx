@@ -3,6 +3,7 @@ import { useAegis, aegis } from "@/lib/aegis/store";
 import { applyVault, exportVault, readVaultFile, type VaultPreview } from "@/lib/aegis/backup";
 import type { BackupSchedule } from "@/lib/aegis/types";
 import { Coin } from "./Coin";
+import { Modal } from "./Modal";
 import {
   Select,
   SelectContent,
@@ -13,10 +14,9 @@ import {
 
 type View = null | { kind: "error"; msg: string } | { kind: "ok"; msg: string };
 
-export function DataVault({ compact = false }: { compact?: boolean }) {
+export function DataVault() {
   const state = useAegis();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [askPassword, setAskPassword] = useState<{ file: File } | null>(null);
   const [pwForDecrypt, setPwForDecrypt] = useState("");
   const [preview, setPreview] = useState<VaultPreview | null>(null);
@@ -35,7 +35,6 @@ export function DataVault({ compact = false }: { compact?: boolean }) {
     try {
       const p = await readVaultFile(file, state, password ? { password } : undefined);
       setPreview(p);
-      setPendingFile(file);
       setAskPassword(null);
       setPwForDecrypt("");
     } catch (err) {
@@ -59,7 +58,6 @@ export function DataVault({ compact = false }: { compact?: boolean }) {
     applyVault(preview, mode);
     setView({ kind: "ok", msg: `Vault restored (${mode}).` });
     setPreview(null);
-    setPendingFile(null);
     window.setTimeout(() => setView(null), 2500);
   }
 
@@ -75,64 +73,6 @@ export function DataVault({ compact = false }: { compact?: boolean }) {
     }
   }
 
-  if (compact) {
-    return (
-      <>
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <button
-            onClick={() => exportVault(state)}
-            className="text-[10px] uppercase tracking-widest py-1.5 bg-dota-panel hover:bg-dota-panel-light border border-dota-border rounded transition-colors"
-          >
-            ⬆ Export
-          </button>
-          <button
-            onClick={pickFile}
-            className="text-[10px] uppercase tracking-widest py-1.5 bg-dota-panel hover:bg-dota-panel-light border border-dota-border rounded transition-colors"
-          >
-            ⬇ Import
-          </button>
-        </div>
-        <input
-          ref={inputRef}
-          type="file"
-          accept="application/json"
-          className="hidden"
-          onChange={onFileChange}
-        />
-        {askPassword ? (
-          <PasswordDialog
-            title="Decrypt vault"
-            value={pwForDecrypt}
-            setValue={setPwForDecrypt}
-            onCancel={() => {
-              setAskPassword(null);
-              setPwForDecrypt("");
-            }}
-            onConfirm={() => askPassword && tryRead(askPassword.file, pwForDecrypt)}
-          />
-        ) : null}
-        {preview ? (
-          <ImportPreview
-            preview={preview}
-            mode={mode}
-            setMode={setMode}
-            onCancel={() => {
-              setPreview(null);
-              setPendingFile(null);
-            }}
-            onConfirm={confirmImport}
-          />
-        ) : null}
-        {view?.kind === "error" ? (
-          <FloatingToast color="red" onClose={() => setView(null)}>
-            {view.msg}
-          </FloatingToast>
-        ) : null}
-        {view?.kind === "ok" ? <FloatingToast color="gold">{view.msg}</FloatingToast> : null}
-      </>
-    );
-  }
-
   const cfg = state.settings.backup;
   const lastRun = cfg.lastRun ? new Date(cfg.lastRun).toLocaleString() : "never";
 
@@ -143,7 +83,8 @@ export function DataVault({ compact = false }: { compact?: boolean }) {
           Data Vault
         </h2>
         <p className="text-[11px] text-stone-500 italic">
-          Back up or restore your hero. All progress lives in this browser — export regularly.
+          Back up or restore your hero. Your progress is saved to your account. Export a backup file
+          regularly for safekeeping.
         </p>
       </div>
 
@@ -242,37 +183,11 @@ export function DataVault({ compact = false }: { compact?: boolean }) {
           setMode={setMode}
           onCancel={() => {
             setPreview(null);
-            setPendingFile(null);
           }}
           onConfirm={confirmImport}
         />
       ) : null}
     </section>
-  );
-}
-
-function FloatingToast({
-  children,
-  color,
-  onClose,
-}: {
-  children: React.ReactNode;
-  color: "red" | "gold";
-  onClose?: () => void;
-}) {
-  const cls =
-    color === "red" ? "border-red-500/60 text-red-300" : "border-dota-gold/50 text-dota-gold";
-  return (
-    <div
-      className={`fixed bottom-6 left-6 z-50 bg-dota-panel border ${cls} px-4 py-3 rounded text-xs font-display uppercase tracking-wider max-w-sm`}
-    >
-      {children}
-      {onClose ? (
-        <button onClick={onClose} className="ml-3 text-stone-500">
-          ✕
-        </button>
-      ) : null}
-    </div>
   );
 }
 
@@ -290,14 +205,14 @@ function PasswordDialog({
   onConfirm: () => void;
 }) {
   return (
-    <div
-      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
-      onClick={onCancel}
+    <Modal
+      open
+      onClose={onCancel}
+      label={title}
+      overlayClassName="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+      className="bg-dota-panel border-2 border-dota-gold/60 rounded-lg p-6 max-w-sm w-full outline-none"
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="bg-dota-panel border-2 border-dota-gold/60 rounded-lg p-6 max-w-sm w-full"
-      >
+      <div>
         <h3 className="font-display text-lg text-dota-gold uppercase tracking-widest mb-3">
           {title}
         </h3>
@@ -330,7 +245,7 @@ function PasswordDialog({
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }
 
@@ -353,14 +268,14 @@ function ImportPreview({
       : "unknown";
   const d = preview.diff;
   return (
-    <div
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
-      onClick={onCancel}
+    <Modal
+      open
+      onClose={onCancel}
+      label="Import Preview"
+      overlayClassName="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+      className="bg-dota-panel border-2 border-dota-gold/60 rounded-lg p-6 max-w-xl w-full shadow-[0_0_40px_-10px_#C2A676] my-8 outline-none"
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="bg-dota-panel border-2 border-dota-gold/60 rounded-lg p-6 max-w-xl w-full shadow-[0_0_40px_-10px_#C2A676] my-8"
-      >
+      <div>
         <h3 className="font-display text-lg text-dota-gold uppercase tracking-widest mb-1">
           Import Preview
         </h3>
@@ -461,7 +376,7 @@ function ImportPreview({
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }
 

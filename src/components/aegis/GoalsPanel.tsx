@@ -1,19 +1,14 @@
 import { useMemo, useState } from "react";
+import { clampInt } from "@/lib/num";
 import { aegis, useAegis } from "@/lib/aegis/store";
 import type { Goal } from "@/lib/aegis/types";
+import { ConfirmDelete } from "./ConfirmDelete";
 import { GoalEditDialog } from "./GoalEditDialog";
 import { DaysLeftBadge } from "./DueBadge";
 import { DeadlinePicker } from "./DeadlinePicker";
-import {
-  DndContext,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  closestCenter,
-  type DragEndEvent,
-} from "@dnd-kit/core";
+import { DndContext, closestCenter, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { SortableItem } from "./Sortable";
+import { SortableItem, useSortSensors } from "./Sortable";
 
 export function GoalsPanel() {
   const state = useAegis();
@@ -23,13 +18,14 @@ export function GoalsPanel() {
   const [unit, setUnit] = useState("%");
   const [dueDate, setDueDate] = useState("");
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
+  const [deletingGoal, setDeletingGoal] = useState<Goal | null>(null);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
   const sorted = useMemo(
     () => [...state.goals].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
     [state.goals],
   );
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
+  const sensors = useSortSensors(6);
   function handleDragEnd(e: DragEndEvent) {
     const { active, over } = e;
     if (!over || active.id === over.id) return;
@@ -69,7 +65,7 @@ export function GoalsPanel() {
             aegis.addGoal({
               title: title.trim(),
               current: 0,
-              target,
+              target: clampInt(target, 1, 1000000000, 1),
               unit,
               dueDate: dueDate || undefined,
             });
@@ -92,7 +88,7 @@ export function GoalsPanel() {
             <input
               type="number"
               value={target}
-              onChange={(e) => setTarget(Number(e.target.value))}
+              onChange={(e) => setTarget(clampInt(e.target.value, 1, 1000000000, 1))}
               className="flex-1 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
               placeholder="Target"
             />
@@ -133,8 +129,9 @@ export function GoalsPanel() {
 
               return (
                 <SortableItem key={g.id} id={g.id}>
-                  {({ listeners, attributes }) => (
+                  {({ listeners, attributes, setActivatorNodeRef }) => (
                     <li
+                      ref={setActivatorNodeRef}
                       {...attributes}
                       {...listeners}
                       className="touch-none cursor-grab active:cursor-grabbing select-none"
@@ -208,7 +205,7 @@ export function GoalsPanel() {
                           ✎
                         </button>
                         <button
-                          onClick={() => aegis.deleteGoal(g.id)}
+                          onClick={() => setDeletingGoal(g)}
                           className="aegis-icon-btn aegis-icon-btn-hover aegis-icon-btn-danger size-7 text-xs"
                           style={{ width: "1.75rem", height: "1.75rem" }}
                           aria-label="Delete goal"
@@ -248,6 +245,13 @@ export function GoalsPanel() {
           </ul>
         </SortableContext>
       </DndContext>
+      <ConfirmDelete
+        open={!!deletingGoal}
+        title="Delete this goal?"
+        description={deletingGoal ? `"${deletingGoal.title}" will be removed.` : undefined}
+        onConfirm={() => deletingGoal && aegis.deleteGoal(deletingGoal.id)}
+        onClose={() => setDeletingGoal(null)}
+      />
       <GoalEditDialog
         goal={editingGoal}
         open={!!editingGoal}
