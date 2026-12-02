@@ -1,0 +1,159 @@
+import {
+  baseState,
+  daysAgo,
+  dayKey,
+  expect,
+  expectRemote,
+  habit,
+  navTo,
+  openApp,
+  shopItem,
+  test,
+  type Json,
+} from "./fixtures";
+
+const READ = habit("Read 20 pages", { attribute: "vit", xpPerCheck: 5, order: 0 });
+const WALK = habit("Morning walk", { attribute: "str", xpPerCheck: 10, order: 1 });
+const SNACK = shopItem("Snack", "bronze", 1);
+
+type S = Json & {
+  hero: { xp: Record<string, number> };
+  coins: Record<string, number>;
+  habits: Array<{ id: string; name: string; order: number }>;
+  habitLogs: Record<string, Record<string, true>>;
+};
+const st = (s: Json) => s as S;
+
+test.use({ remoteState: baseState({ habits: [READ, WALK], shop: [SNACK] }) });
+
+test.beforeEach(async ({ signedIn: page }) => {
+  await navTo(page, "HABITS");
+  await expect(page.getByRole("heading", { name: "Habits", level: 1 })).toBeVisible();
+});
+
+test("add a habit", async ({ page, backend }) => {
+  await page.getByRole("button", { name: "+ Add Habit" }).click();
+  const dialog = page.getByRole("dialog", { name: "Add Habit" });
+  await dialog.getByPlaceholder("e.g. Meditate 10 minutes").fill("Meditate");
+  await dialog.getByRole("button", { name: "+ Add" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("group", { name: "Meditate" })).toBeVisible();
+  await expectRemote(backend, (s) => st(s).habits.some((h) => h.name === "Meditate"));
+});
+
+test("check then uncheck pays and fully refunds (XP and coins unchanged)", async ({
+  page,
+  backend,
+}) => {
+  const row = page.getByRole("group", { name: READ.name as string });
+  await row.getByRole("button", { name: "Check" }).click();
+  await expect(row.getByRole("button", { name: "Uncheck" })).toBeVisible();
+  await expectRemote(backend, (s) => st(s).hero.xp.vit === 5 && st(s).coins.bronze === 1);
+  expect(st(backend.remoteState()!).habitLogs[dayKey()]).toEqual({ [READ.id as string]: true });
+
+  await row.getByRole("button", { name: "Uncheck" }).click();
+  await expect(row.getByRole("button", { name: "Check" })).toBeVisible();
+  await expectRemote(backend, (s) => st(s).hero.xp.vit === 0 && st(s).coins.bronze === 0);
+  expect(st(backend.remoteState()!).habitLogs[dayKey()]).toBeUndefined();
+
+  await navTo(page, "DASHBOARD");
+  await expect(page.getByText("0 total •")).toBeVisible();
+});
+
+test("edit a habit", async ({ page, backend }) => {
+  await page
+    .getByRole("group", { name: WALK.name as string })
+    .getByRole("button", { name: "Edit habit" })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "Edit Habit" });
+  await dialog.getByLabel("Name").fill("Evening walk");
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("group", { name: "Evening walk" })).toBeVisible();
+  await expect(page.getByRole("group", { name: WALK.name as string })).toHaveCount(0);
+  await expectRemote(backend, (s) => st(s).habits.some((h) => h.name === "Evening walk"));
+});
+
+test("delete asks for confirmation", async ({ page, backend }) => {
+  const row = page.getByRole("group", { name: WALK.name as string });
+  await row.getByRole("button", { name: "Delete habit" }).click();
+  const confirm = page.getByRole("dialog", { name: "Delete this habit?" });
+  await confirm.getByRole("button", { name: "Cancel" }).click();
+  await expect(confirm).toBeHidden();
+  await expect(row).toBeVisible();
+
+  await row.getByRole("button", { name: "Delete habit" }).click();
+  await confirm.getByRole("button", { name: "Delete" }).click();
+  await expect(row).toHaveCount(0);
+  await expectRemote(backend, (s) => st(s).habits.length === 1);
+});
+
+test("reorder with the keyboard", async ({ page, backend }) => {
+  const groups = page.getByRole("group");
+  await expect(groups.nth(0)).toHaveAccessibleName(READ.name as string);
+  const handle = page.getByRole("button", { name: `Reorder ${READ.name}` });
+  await handle.focus();
+  await page.keyboard.press("Space");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Space");
+  await expect(groups.nth(0)).toHaveAccessibleName(WALK.name as string);
+  await expect(groups.nth(1)).toHaveAccessibleName(READ.name as string);
+  await expectRemote(backend, (s) => {
+    const order = Object.fromEntries(st(s).habits.map((h) => [h.name, h.order]));
+    return order[WALK.name as string] < order[READ.name as string];
+  });
+});
+
+test("heatmap selects a day without toggling anything; the row then toggles that day", async ({
+  page,
+  backend,
+}) => {
+  const yesterday = daysAgo(1);
+  const before = backend.saves().length;
+  await page.getByRole("button", { name: `${yesterday}: 0 habits completed` }).click();
+  await expect(
+    page.getByRole("button", { name: `${yesterday}: 0 habits completed` }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Today", exact: true })).toBeVisible();
+  // Selecting a date is display-only.
+  await page.waitForTimeout(1_500);
+  expect(backend.saves().length).toBe(before);
+
+  await page
+    .getByRole("group", { name: READ.name as string })
+    .getByRole("button", { name: "Check" })
+    .click();
+  await expectRemote(backend, (s) => st(s).habitLogs[yesterday]?.[READ.id as string] === true);
+  expect(st(backend.remoteState()!).habitLogs[dayKey()]).toBeUndefined();
+  await expect(page.getByRole("button", { name: `${yesterday}: 1 habit completed` })).toBeVisible();
+});
+
+test("unchecking is refused once the reward coins were spent", async ({ page, backend }) => {
+  const row = page.getByRole("group", { name: READ.name as string });
+  await row.getByRole("button", { name: "Check" }).click();
+  await navTo(page, "SECRET SHOP");
+  await page.getByRole("button", { name: "Purchase" }).click();
+  await expect(page.getByText("Acquired: Snack")).toBeVisible();
+  await navTo(page, "HABITS");
+  await row.getByRole("button", { name: "Uncheck" }).click();
+  await expect(page.getByText("Can't undo: not enough bronze coins to refund")).toBeVisible();
+  await expect(row.getByRole("button", { name: "Uncheck" })).toBeVisible();
+  await expectRemote(
+    backend,
+    (s) =>
+      st(s).hero.xp.vit === 5 &&
+      st(s).coins.bronze === 0 &&
+      (s.purchases as unknown[]).length === 1,
+  );
+});
+
+test("a reload keeps today's check", async ({ page, backend }) => {
+  await page
+    .getByRole("group", { name: READ.name as string })
+    .getByRole("button", { name: "Check" })
+    .click();
+  await expectRemote(backend, (s) => st(s).hero.xp.vit === 5);
+  await openApp(page, "/habits");
+  await expect(
+    page.getByRole("group", { name: READ.name as string }).getByRole("button", { name: "Uncheck" }),
+  ).toBeVisible();
+});

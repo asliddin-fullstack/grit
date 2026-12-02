@@ -197,6 +197,7 @@ export function SettingsDialog({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     className="aegis-input"
+                    aria-label="Hero name"
                     placeholder=" "
                     maxLength={60}
                   />

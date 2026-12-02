@@ -15,11 +15,14 @@ type Fixtures = {
   signedIn: Page;
 };
 
-/** Store a session in localStorage under the supabase-js key (only if none is there). */
+/** Store a session in localStorage under the supabase-js key (once per tab, if none is there). */
 export async function seedSession(context: BrowserContext, backend: MockBackend) {
   await context.addInitScript(
     ({ key, value }) => {
-      if (location.port !== "" && !localStorage.getItem(key)) localStorage.setItem(key, value);
+      // Once per tab: a later sign-out in this tab must stick across reloads.
+      if (location.port === "54321" || sessionStorage.getItem("e2e-seeded")) return;
+      sessionStorage.setItem("e2e-seeded", "1");
+      if (!localStorage.getItem(key)) localStorage.setItem(key, value);
     },
     { key: AUTH_STORAGE_KEY, value: JSON.stringify(backend.session()) },
   );

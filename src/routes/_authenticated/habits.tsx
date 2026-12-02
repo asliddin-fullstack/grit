@@ -191,6 +191,7 @@ function HabitsList({
                   ref={setActivatorNodeRef}
                   {...attributes}
                   {...listeners}
+                  aria-label={`Reorder ${h.name}`}
                   className="touch-none cursor-grab active:cursor-grabbing select-none"
                 >
                   <HabitRow
@@ -236,6 +237,8 @@ function HabitRow({
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   return (
     <div
+      role="group"
+      aria-label={h.name}
       className={`bg-dota-panel/60 border rounded px-3 py-2 flex items-center gap-3 transition-colors hover:bg-dota-panel/80 ${
         selected
           ? "border-dota-gold ring-1 ring-dota-gold/60"
