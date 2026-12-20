@@ -209,7 +209,7 @@ function PasswordDialog({
       open
       onClose={onCancel}
       label={title}
-      overlayClassName="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+      overlayClassName="fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
       className="bg-dota-panel border-2 border-dota-gold/60 rounded-lg p-6 max-w-sm w-full outline-none"
     >
       <div>
@@ -272,7 +272,7 @@ function ImportPreview({
       open
       onClose={onCancel}
       label="Import Preview"
-      overlayClassName="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+      overlayClassName="fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
       className="bg-dota-panel border-2 border-dota-gold/60 rounded-lg p-6 max-w-xl w-full shadow-[0_0_40px_-10px_#C2A676] my-8 outline-none"
     >
       <div>
