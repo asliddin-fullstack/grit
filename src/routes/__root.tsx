@@ -157,7 +157,7 @@ function RootComponent() {
       <div className="min-h-screen flex bg-dota-bg text-foreground">
         {bare ? null : <SideRail />}
         <main
-          className={`flex-1 min-w-0 [&>*]:mx-auto [&>*]:w-full ${bare ? "" : "pt-14 pb-20 lg:pt-0 lg:pb-0"}`}
+          className={`flex-1 min-w-0 [&>*]:mx-auto [&>*]:w-full ${bare ? "" : "pt-14 pb-36 lg:pt-0 lg:pb-0"}`}
         >
           <Outlet />
         </main>

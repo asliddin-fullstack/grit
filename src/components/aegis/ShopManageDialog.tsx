@@ -10,7 +10,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Select,
   SelectContent,
@@ -26,9 +25,11 @@ const TIERS: CoinTier[] = ["gold", "silver", "bronze"];
 interface Props {
   trigger: ReactNode;
   onToast: (msg: string) => void;
+  /** "add" creates a reward; "exchange" swaps coins between tiers. */
+  mode: "add" | "exchange";
 }
 
-export function ShopManageDialog({ trigger, onToast }: Props) {
+export function ShopManageDialog({ trigger, onToast, mode }: Props) {
   const { t } = useT();
   const coin = (c: CoinTier) => t(`coin.${c}` as MessageKey);
   const [open, setOpen] = useState(false);
@@ -42,92 +43,81 @@ export function ShopManageDialog({ trigger, onToast }: Props) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="max-w-2xl bg-dota-panel border-dota-border">
+      <DialogContent className="max-w-lg bg-dota-panel border-dota-border">
         <DialogHeader>
           <DialogTitle className="font-display uppercase tracking-widest text-dota-gold text-sm">
-            {t("shop.manage")}
+            {mode === "add" ? t("shopm.addReward") : t("shopm.exchange")}
           </DialogTitle>
         </DialogHeader>
 
-        <Tabs defaultValue="add" className="mt-2">
-          <TabsList className="grid grid-cols-2 w-full">
-            <TabsTrigger value="add" className="uppercase tracking-widest text-xs font-display">
-              {t("shopm.addReward")}
-            </TabsTrigger>
-            <TabsTrigger
-              value="exchange"
-              className="uppercase tracking-widest text-xs font-display"
+        {mode === "add" ? (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!name.trim()) return;
+              aegis.addShopItem({
+                name: name.trim(),
+                costTier: tier,
+                costAmount: Math.max(1, amount),
+                description: desc.trim() || undefined,
+              });
+              onToast(t("shopm.added", { name: name.trim() }));
+              setOpen(false);
+              setName("");
+              setDesc("");
+              setAmount(1);
+            }}
+            className="grid grid-cols-6 gap-3 pt-2"
+          >
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder={t("shopm.namePh")}
+              className="col-span-6 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+            />
+            <Select value={tier} onValueChange={(v) => setTier(v as CoinTier)}>
+              <SelectTrigger className="col-span-2 uppercase">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {TIERS.map((c) => (
+                  <SelectItem key={c} value={c} className="uppercase">
+                    {coin(c)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <input
+              type="number"
+              min={1}
+              value={amount}
+              onChange={(e) => setAmount(clampInt(e.target.value, 1, 1000000, 1))}
+              className="col-span-2 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+              placeholder={t("shopm.costPh")}
+            />
+            <button
+              type="submit"
+              className="col-span-2 text-xs uppercase tracking-widest py-2 font-display bg-dota-gold/10 hover:bg-dota-gold/20 border border-dota-gold/40 text-dota-gold rounded transition-colors"
             >
-              {t("shopm.exchange")}
-            </TabsTrigger>
-          </TabsList>
+              {t("dlg.add")}
+            </button>
+            <input
+              value={desc}
+              onChange={(e) => setDesc(e.target.value)}
+              placeholder={t("shopm.descPh")}
+              className="col-span-6 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+            />
+          </form>
+        ) : null}
 
-          <TabsContent value="add" className="pt-4">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (!name.trim()) return;
-                aegis.addShopItem({
-                  name: name.trim(),
-                  costTier: tier,
-                  costAmount: Math.max(1, amount),
-                  description: desc.trim() || undefined,
-                });
-                onToast(t("shopm.added", { name: name.trim() }));
-                setName("");
-                setDesc("");
-                setAmount(1);
-              }}
-              className="grid grid-cols-1 md:grid-cols-6 gap-3"
-            >
-              <input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={t("shopm.namePh")}
-                className="md:col-span-6 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
-              />
-              <Select value={tier} onValueChange={(v) => setTier(v as CoinTier)}>
-                <SelectTrigger className="md:col-span-2 uppercase">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {TIERS.map((c) => (
-                    <SelectItem key={c} value={c} className="uppercase">
-                      {coin(c)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <input
-                type="number"
-                min={1}
-                value={amount}
-                onChange={(e) => setAmount(clampInt(e.target.value, 1, 1000000, 1))}
-                className="md:col-span-2 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
-                placeholder={t("shopm.costPh")}
-              />
-              <button
-                type="submit"
-                className="md:col-span-2 text-xs uppercase tracking-widest py-2 font-display bg-dota-gold/10 hover:bg-dota-gold/20 border border-dota-gold/40 text-dota-gold rounded transition-colors"
-              >
-                {t("dlg.add")}
-              </button>
-              <input
-                value={desc}
-                onChange={(e) => setDesc(e.target.value)}
-                placeholder={t("shopm.descPh")}
-                className="md:col-span-6 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
-              />
-            </form>
-          </TabsContent>
-
-          <TabsContent value="exchange" className="pt-4">
+        {mode === "exchange" ? (
+          <div>
             <p className="text-[11px] text-stone-400 italic mb-4">
               {t("shopm.rate", { a: BRONZE_PER_SILVER, from: coin("bronze"), to: coin("silver") })}{" "}
               · {t("shopm.rate", { a: SILVER_PER_GOLD, from: coin("silver"), to: coin("gold") })} ·{" "}
               {t("shopm.rate", { a: BRONZE_PER_GOLD, from: coin("bronze"), to: coin("gold") })}
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 gap-2">
               {(
                 [
                   {
@@ -190,8 +180,8 @@ export function ShopManageDialog({ trigger, onToast }: Props) {
                 </button>
               ))}
             </div>
-          </TabsContent>
-        </Tabs>
+          </div>
+        ) : null}
       </DialogContent>
     </Dialog>
   );

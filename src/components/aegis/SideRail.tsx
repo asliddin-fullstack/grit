@@ -6,6 +6,7 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
+  Plus,
   ScrollText,
   Settings,
   Store,
@@ -25,6 +26,7 @@ import { TimerDialog } from "./TimerDialog";
 import type { MessageKey } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/react";
 import { LanguageSwitch } from "./LanguageSwitch";
+import { RowMenu } from "./RowMenu";
 
 const nav: Array<{ to: string; label: MessageKey; Icon: typeof House }> = [
   { to: "/", label: "nav.dashboard", Icon: House },
@@ -123,6 +125,11 @@ export function SideRail() {
     },
     palette: () => setPaletteOpen(true),
   });
+
+  function quickAdd(to: "/habits" | "/quests" | "/library", kind: "habit" | "quest" | "tome") {
+    navigate({ to });
+    openDialog(kind);
+  }
 
   const elapsed = state.timer ? now - state.timer.startedAt : 0;
   const attrColor = state.timer ? ATTR_META[state.timer.attribute].color : "var(--dota-gold)";
@@ -320,6 +327,20 @@ export function SideRail() {
           <span>{t("navShort.more")}</span>
         </button>
       </nav>
+
+      {/* Phone quick add: one tap to a new habit, quest or book from any page. */}
+      <div className="lg:hidden fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40">
+        <RowMenu
+          label={t("quick.add")}
+          trigger={<Plus className="size-6" aria-hidden />}
+          triggerClassName="grid size-14 place-items-center rounded-full border border-dota-gold/60 bg-dota-panel text-dota-gold shadow-[0_6px_24px_-6px_rgba(0,0,0,0.8)] hover:bg-dota-gold/15"
+          items={[
+            { label: t("quick.habit"), onSelect: () => quickAdd("/habits", "habit") },
+            { label: t("quick.quest"), onSelect: () => quickAdd("/quests", "quest") },
+            { label: t("quick.book"), onSelect: () => quickAdd("/library", "tome") },
+          ]}
+        />
+      </div>
 
       {/* Mobile drawer */}
       {drawerOpen ? (

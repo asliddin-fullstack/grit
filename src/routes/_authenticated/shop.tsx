@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
+import { CoinPurse } from "@/components/aegis/CoinPurse";
 import { aegis, useAegis } from "@/lib/aegis/store";
 import type { CoinTier } from "@/lib/aegis/types";
 import { COIN_BRONZE } from "@/lib/aegis/exchange";
@@ -38,15 +40,8 @@ type SortDir = "asc" | "desc";
 function ShopPage() {
   const { t, lang } = useT();
   const state = useAegis();
-  const [toast, setToast] = useState<string | null>(null);
   const [deletingItem, setDeletingItem] = useState<{ id: string; name: string } | null>(null);
   const [sortDir, setSortDir] = useState<SortDir>("desc");
-
-  useEffect(() => {
-    if (!toast) return;
-    const id = window.setTimeout(() => setToast(null), 2500);
-    return () => window.clearTimeout(id);
-  }, [toast]);
 
   const sortedShop = useMemo(() => {
     const priced = state.shop.map((item) => ({
@@ -57,28 +52,43 @@ function ShopPage() {
     return priced.map((p) => p.item);
   }, [state.shop, sortDir]);
 
+  const btn =
+    "inline-flex items-center min-h-10 px-4 text-xs uppercase tracking-widest font-display rounded border transition-colors";
   return (
-    <div className="p-4 sm:p-6 lg:p-10 flex flex-col gap-8 max-w-5xl">
-      <header className="flex items-end justify-between flex-wrap gap-4">
+    <div className="p-4 sm:p-6 lg:p-10 flex flex-col gap-6 max-w-5xl">
+      <header className="flex flex-col gap-4">
         <div>
           <h1 className="font-display text-3xl text-white tracking-wider">{t("nav.shop")}</h1>
           <p className="text-sm text-stone-400 mt-1 italic">{t("shop.subtitle")}</p>
         </div>
-        <div className="flex gap-4 text-base items-center">
-          <Coin tier="gold" size={24} amount={state.coins.gold} />
-          <Coin tier="silver" size={24} amount={state.coins.silver} />
-          <Coin tier="bronze" size={24} amount={state.coins.bronze} />
-          <ShopManageDialog
-            onToast={setToast}
-            trigger={
-              <button
-                type="button"
-                className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/10 hover:bg-dota-gold/20 border border-dota-gold/40 text-dota-gold rounded transition-colors"
-              >
-                {t("shop.manage")}
-              </button>
-            }
-          />
+        <div className="flex flex-wrap items-center gap-3">
+          <CoinPurse coins={state.coins} size={24} />
+          <div className="flex flex-wrap gap-2 sm:ml-auto">
+            <ShopManageDialog
+              mode="add"
+              onToast={(m) => toast.success(m)}
+              trigger={
+                <button
+                  type="button"
+                  className={`${btn} bg-dota-gold/15 hover:bg-dota-gold/25 border-dota-gold/50 text-dota-gold`}
+                >
+                  {t("shop.newReward")}
+                </button>
+              }
+            />
+            <ShopManageDialog
+              mode="exchange"
+              onToast={(m) => toast(m)}
+              trigger={
+                <button
+                  type="button"
+                  className={`${btn} border-dota-border text-stone-300 hover:text-dota-gold hover:border-dota-gold/50`}
+                >
+                  {t("shop.exchangeBtn")}
+                </button>
+              }
+            />
+          </div>
         </div>
       </header>
 
@@ -104,9 +114,6 @@ function ShopPage() {
       ) : null}
 
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {state.shop.length === 0 ? (
-          <p className="text-sm text-stone-400 italic col-span-full">{t("shop.empty")}</p>
-        ) : null}
         {sortedShop.map((item) => {
           const affordable = state.coins[item.costTier] >= item.costAmount;
           return (
@@ -115,7 +122,7 @@ function ShopPage() {
               className="bg-dota-panel metallic-bevel p-5 rounded flex flex-col gap-3"
             >
               <div className="flex justify-between items-start gap-2">
-                <h3 className="font-display text-lg text-white">{item.name}</h3>
+                <h3 className="font-display text-lg text-white break-words min-w-0">{item.name}</h3>
                 <button
                   onClick={() => setDeletingItem({ id: item.id, name: item.name })}
                   className="aegis-icon-btn aegis-icon-btn-hover aegis-icon-btn-danger !size-7 text-xs shrink-0"
@@ -129,21 +136,19 @@ function ShopPage() {
               ) : null}
               <div className="mt-auto flex items-center justify-between pt-3 border-t border-dota-border/50">
                 <span
-                  className={`text-xs px-2 py-1 rounded border uppercase tracking-widest font-bold ${TIER_COLOR[item.costTier]}`}
+                  className={`inline-flex items-center gap-1.5 text-xs px-2 py-1 rounded border font-bold ${TIER_COLOR[item.costTier]}`}
                 >
+                  <Coin tier={item.costTier} size={14} />
                   {item.costAmount} {t(`coin.${item.costTier}` as MessageKey)}
                 </span>
                 <button
                   disabled={!affordable}
                   onClick={() => {
                     const r = aegis.buyShopItem(item.id);
-                    setToast(
-                      r.ok
-                        ? t("shop.acquired", { name: item.name })
-                        : (r.reason ?? t("shop.failed")),
-                    );
+                    if (r.ok) toast.success(t("shop.acquired", { name: item.name }));
+                    else toast.error(r.reason ?? t("shop.failed"));
                   }}
-                  className="text-xs uppercase tracking-widest py-1.5 px-3 font-display bg-dota-gold/10 hover:bg-dota-gold/20 border border-dota-gold/40 text-dota-gold rounded transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                  className="text-xs uppercase tracking-widest min-h-9 px-3 font-display bg-dota-gold/10 hover:bg-dota-gold/20 border border-dota-gold/40 text-dota-gold rounded transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                 >
                   {t("shop.purchase")}
                 </button>
@@ -151,28 +156,22 @@ function ShopPage() {
             </div>
           );
         })}
+        <ShopManageDialog
+          mode="add"
+          onToast={(m) => toast.success(m)}
+          trigger={
+            <button
+              type="button"
+              className="min-h-32 rounded border-2 border-dashed border-dota-border text-sm text-stone-400 hover:text-dota-gold hover:border-dota-gold/50 transition-colors flex flex-col items-center justify-center gap-1 p-5"
+            >
+              <span className="text-2xl leading-none">+</span>
+              <span>{state.shop.length === 0 ? t("shop.empty") : t("shop.newRewardTile")}</span>
+            </button>
+          }
+        />
       </section>
 
-      {state.purchases.length > 0 ? (
-        <section className="bg-dota-panel/30 border border-dota-border rounded-lg p-6">
-          <h2 className="font-display text-sm uppercase tracking-widest text-stone-400 mb-3">
-            {t("shop.ledger")}
-          </h2>
-          <ul className="flex flex-col gap-2">
-            {state.purchases.slice(0, 10).map((p) => (
-              <li
-                key={p.id}
-                className="flex justify-between text-xs text-stone-400 border-b border-dota-border/30 pb-2 last:border-0"
-              >
-                <span>{p.name}</span>
-                <span className="text-stone-400">
-                  {p.amount} {t(`coin.${p.tier}` as MessageKey)} · {shortDate(new Date(p.at), lang)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+      {state.purchases.length > 0 ? <PurchaseHistory /> : null}
 
       <ConfirmDelete
         open={!!deletingItem}
@@ -182,12 +181,63 @@ function ShopPage() {
         onConfirm={() => deletingItem && aegis.deleteShopItem(deletingItem.id)}
         onClose={() => setDeletingItem(null)}
       />
-
-      {toast ? (
-        <div className="fixed bottom-6 right-6 bg-dota-panel border border-dota-gold/50 text-dota-gold px-4 py-3 rounded shadow-2xl text-sm font-display uppercase tracking-wider">
-          {toast}
-        </div>
-      ) : null}
     </div>
+  );
+}
+
+const HISTORY_SHOWN = 10;
+
+/** Newest purchases first: what, when, and what it cost. */
+function PurchaseHistory() {
+  const { t, lang } = useT();
+  const { purchases } = useAegis();
+  const today = new Date();
+  const dayLabel = (at: number) => {
+    const d = new Date(at);
+    const days = Math.round(
+      (new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime() -
+        new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) /
+        86_400_000,
+    );
+    return days === 0 ? t("shop.today") : days === 1 ? t("shop.yesterday") : shortDate(d, lang);
+  };
+  const shown = purchases.slice(0, HISTORY_SHOWN);
+  const more = purchases.length - shown.length;
+  return (
+    <section
+      aria-labelledby="purchase-history"
+      className="rounded-lg border border-dota-border bg-dota-panel/40 overflow-hidden"
+    >
+      <div className="flex items-baseline justify-between gap-3 px-5 py-3 border-b border-dota-border">
+        <h2 id="purchase-history" className="font-display text-base text-white tracking-wide">
+          {t("shop.history")}
+        </h2>
+        <span className="text-xs text-stone-400">
+          {t("shop.historyCount", { n: purchases.length })}
+        </span>
+      </div>
+      <ul>
+        {shown.map((p) => (
+          <li
+            key={p.id}
+            className="flex items-center gap-3 px-5 py-2.5 border-b border-dota-border/40 last:border-0"
+          >
+            <Coin tier={p.tier} size={20} />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm text-stone-100 truncate">{p.name}</p>
+              <p className="text-[11px] text-stone-400">{dayLabel(p.at)}</p>
+            </div>
+            <span className="text-sm tabular-nums text-stone-300 shrink-0">
+              −{p.amount} {t(`coin.${p.tier}` as MessageKey)}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {more > 0 ? (
+        <p className="px-5 py-2 text-[11px] text-stone-500 border-t border-dota-border/40">
+          {t("shop.historyMore", { n: more })}
+        </p>
+      ) : null}
+    </section>
   );
 }

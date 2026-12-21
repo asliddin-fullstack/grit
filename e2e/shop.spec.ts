@@ -38,21 +38,25 @@ test("buy an affordable reward; unaffordable ones are disabled", async ({ page, 
     .click();
   await expect(page.getByText("Acquired: Nap")).toBeVisible();
   await expect(page.getByText("🏆 Trophy: First Spend")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Purchase Ledger" })).toBeVisible();
+  const history = page.getByRole("region", { name: "Purchase history" });
+  await expect(history.getByText("Nap")).toBeVisible();
+  await expect(history.getByText("Today")).toBeVisible();
   await expectRemote(
     backend,
     (s) => st(s).coins.silver === 0 && st(s).purchases.some((p) => p.name === "Nap"),
   );
 });
 
-test("add a reward and exchange coins in Manage Shop", async ({ page, backend }) => {
-  await page.getByRole("button", { name: "Manage Shop" }).click();
-  const dialog = page.getByRole("dialog", { name: "Manage Shop" });
-  await dialog.getByPlaceholder("Reward name").fill("Game hour");
-  await dialog.getByRole("button", { name: "+ Add" }).click();
+test("add a reward and exchange coins from the shop header", async ({ page, backend }) => {
+  await page.getByRole("button", { name: "+ New reward" }).first().click();
+  const add = page.getByRole("dialog", { name: "Add Reward" });
+  await add.getByPlaceholder("Reward name").fill("Game hour");
+  await add.getByRole("button", { name: "+ Add" }).click();
   await expect(page.getByText("Added: Game hour")).toBeVisible();
+  await expect(add).toHaveCount(0);
 
-  await dialog.getByRole("tab", { name: "Coin Exchange" }).click();
+  await page.getByRole("button", { name: "⇄ Exchange coins" }).click();
+  const dialog = page.getByRole("dialog", { name: "Coin Exchange" });
   await dialog.getByRole("button", { name: /12 bronze → 1 silver/i }).click();
   await expect(page.getByText("Exchanged 12 bronze → 1 silver")).toBeVisible();
   // Not enough silver for gold: refused with a reason, balances untouched.

@@ -55,6 +55,13 @@ test.describe("on a phone", () => {
     await menu.getByRole("link", { name: "Trophy Wall" }).click();
     await expect(page).toHaveURL(/\/trophies$/);
   });
+
+  test("quick add opens a new habit from any page", async ({ signedIn: page }) => {
+    await page.getByRole("button", { name: "Quick add" }).click();
+    await page.getByRole("menuitem", { name: "New habit" }).click();
+    await expect(page).toHaveURL(/\/habits$/);
+    await expect(page.getByRole("dialog", { name: "Add Habit" })).toBeVisible();
+  });
 });
 
 test("the rail collapses to icons and remembers it", async ({ signedIn: page }) => {

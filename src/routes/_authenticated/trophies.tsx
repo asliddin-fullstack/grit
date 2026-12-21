@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
 import { useAegis } from "@/lib/aegis/store";
-import type { MessageKey } from "@/lib/i18n";
+import { dateLocale, type MessageKey } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/react";
 import { ATTR_META } from "@/lib/aegis/types";
 import { TROPHIES, type TrophyCategory } from "@/lib/aegis/trophies";
@@ -32,8 +31,7 @@ function TrophyWall() {
   const state = useAegis();
   const unlockedMap = new Map(state.trophies.map((t) => [t.id, t.at]));
   const unlockedCount = state.trophies.length;
-  const { t: tr } = useT();
-  const [expanded, setExpanded] = useState<Partial<Record<TrophyCategory, boolean>>>({});
+  const { t: tr, lang } = useT();
 
   const groups: Record<TrophyCategory, typeof TROPHIES> = {
     attr: [],
@@ -79,10 +77,7 @@ function TrophyWall() {
           seenTracks.add(track(t.id));
           nextLocked.add(t.id);
         }
-        const open = expanded[cat] === true;
-        // Folded: every unlocked trophy plus the next one to earn.
-        const shown = open ? all : all.filter((t) => unlockedMap.has(t.id) || nextLocked.has(t.id));
-        const hidden = all.length - shown.length;
+        const shown = all;
         return (
           <section key={cat} className="flex flex-col gap-3" aria-labelledby={`trophy-${cat}`}>
             <div className="flex items-center gap-3">
@@ -148,23 +143,13 @@ function TrophyWall() {
                     <p className="text-[11px] text-stone-400">{t.criterion}</p>
                     {unlocked && at ? (
                       <p className="text-[10px] text-stone-500 uppercase tracking-widest">
-                        {new Date(at).toLocaleDateString()}
+                        {new Date(at).toLocaleDateString(dateLocale(lang))}
                       </p>
                     ) : null}
                   </div>
                 );
               })}
             </div>
-            {hidden > 0 || open ? (
-              <button
-                type="button"
-                aria-expanded={open}
-                onClick={() => setExpanded((e) => ({ ...e, [cat]: !open }))}
-                className="self-start min-h-10 px-3 text-xs uppercase tracking-widest text-stone-300 border border-dota-border rounded hover:text-dota-gold hover:border-dota-gold/40"
-              >
-                {open ? tr("trophies.hideLocked") : tr("trophies.showLocked", { n: hidden })}
-              </button>
-            ) : null}
           </section>
         );
       })}
