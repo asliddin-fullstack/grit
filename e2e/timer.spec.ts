@@ -11,8 +11,8 @@ test.describe("idle timer", () => {
   test.use({ remoteState: baseState() });
 
   test.beforeEach(async ({ signedIn: page }) => {
-    await navTo(page, "MATCH TIMER");
-    await expect(page.getByRole("heading", { name: "Match Timer", level: 1 })).toBeVisible();
+    await navTo(page, "FOCUS TIMER");
+    await expect(page.getByRole("heading", { name: "Focus Timer", level: 1 })).toBeVisible();
   });
 
   test("start persists the running timer; abandon clears it without paying", async ({
@@ -49,7 +49,7 @@ test.describe("running timer", () => {
     signedIn: page,
     backend,
   }) => {
-    await navTo(page, "MATCH TIMER");
+    await navTo(page, "FOCUS TIMER");
     await expect(page.getByRole("main").getByText("Tracking Intellect")).toBeVisible();
     await page.getByRole("button", { name: "Stop & Bank XP" }).click();
     await expect(page.getByText(/^Banked 2[56] XP into Intellect \+ 2 bronze$/)).toBeVisible();

@@ -17,7 +17,7 @@ import {
 export const Route = createFileRoute("/_authenticated/shop")({
   head: () => ({
     meta: [
-      { title: "Secret Shop — AEGIS.OS" },
+      { title: "Shop — Grit" },
       { name: "description", content: "Spend earned coins on guilt-free rewards." },
     ],
   }),
@@ -57,7 +57,7 @@ function ShopPage() {
     <div className="p-4 sm:p-6 lg:p-10 flex flex-col gap-8 max-w-5xl">
       <header className="flex items-end justify-between flex-wrap gap-4">
         <div>
-          <h1 className="font-display text-3xl text-white tracking-wider">Secret Shop</h1>
+          <h1 className="font-display text-3xl text-white tracking-wider">Shop</h1>
           <p className="text-sm text-stone-500 mt-1 italic">
             The legal right to rest. Earn it. Spend it.
           </p>

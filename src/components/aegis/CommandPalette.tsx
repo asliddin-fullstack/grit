@@ -8,8 +8,8 @@ const ROUTES: Array<{ to: string; label: string; hint: string }> = [
   { to: "/quests", label: "Quest Log", hint: "Manage quests" },
   { to: "/habits", label: "Habits", hint: "Daily checklist" },
   { to: "/library", label: "Library", hint: "Books" },
-  { to: "/shop", label: "Secret Shop", hint: "Spend coins" },
-  { to: "/timer", label: "Match Timer", hint: "Start session" },
+  { to: "/shop", label: "Shop", hint: "Spend coins" },
+  { to: "/timer", label: "Focus Timer", hint: "Start session" },
   { to: "/trophies", label: "Trophy Wall", hint: "Achievements" },
 ];
 

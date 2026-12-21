@@ -20,7 +20,7 @@ import { SortableItem, useSortSensors } from "@/components/aegis/Sortable";
 export const Route = createFileRoute("/_authenticated/habits")({
   head: () => ({
     meta: [
-      { title: "Habits — AEGIS.OS" },
+      { title: "Habits — Grit" },
       { name: "description", content: "Daily checklist with streak counter." },
     ],
   }),

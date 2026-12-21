@@ -13,7 +13,7 @@ import { SortableItem, useSortSensors } from "@/components/aegis/Sortable";
 export const Route = createFileRoute("/_authenticated/quests")({
   head: () => ({
     meta: [
-      { title: "Quest Log — AEGIS.OS" },
+      { title: "Quest Log — Grit" },
       { name: "description", content: "Forge, complete, and manage your quests." },
     ],
   }),

@@ -8,12 +8,12 @@ const SECTIONS: { title: string; items: Entry[] }[] = [
     title: "Getting Started",
     items: [
       {
-        q: "What is AEGIS.OS?",
+        q: "What is Grit?",
         a: "A personal life-tracker themed like an RPG. You log real-life activity — habits, quests, reading, workouts — and the app turns that effort into XP, levels and coins so long-term progress feels tangible.",
       },
       {
         q: "How do I earn XP and coins?",
-        a: "Completing habits, quests, tomes and workouts grants XP to related attributes. Every ~10 XP awards 1 bronze coin. Finishing a book awards a silver coin. You can trade coins in the Secret Shop.",
+        a: "Completing habits, quests, tomes and workouts grants XP to related attributes. Every ~10 XP awards 1 bronze coin. Finishing a book awards a silver coin. You can trade coins in the Shop.",
       },
     ],
   },
@@ -53,7 +53,7 @@ const SECTIONS: { title: string; items: Entry[] }[] = [
     ],
   },
   {
-    title: "Secret Shop",
+    title: "Shop",
     items: [
       {
         q: "How do coin exchanges work?",

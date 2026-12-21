@@ -1,6 +1,6 @@
-# Deploying AEGIS.OS
+# Deploying Grit
 
-AEGIS.OS runs as a single Cloudflare Worker (SSR + static assets) talking to your own Supabase
+Grit runs as a single Cloudflare Worker (SSR + static assets) talking to your own Supabase
 project (Auth, Postgres, Storage). There are no server-side secrets: the only configuration is
 the Supabase URL and publishable key, inlined at build time.
 
@@ -54,7 +54,7 @@ Verify in the dashboard: Table Editor shows `hero_state`, Storage shows the `ima
 ## 3. Google sign-in (OAuth)
 
 1. Open <https://console.cloud.google.com/> and create (or pick) a project.
-2. **Google Auth Platform → Branding** (OAuth consent screen): app name `AEGIS.OS`, support
+2. **Google Auth Platform → Branding** (OAuth consent screen): app name `Grit`, support
    email, and add `<domain>` and `supabase.co` under **Authorized domains**.
    **Audience**: set to _External_ and **Publish app** (otherwise only test users can sign in).
    **Data access**: scopes `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile`.

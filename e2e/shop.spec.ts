@@ -24,8 +24,8 @@ test.use({
 });
 
 test.beforeEach(async ({ signedIn: page }) => {
-  await navTo(page, "SECRET SHOP");
-  await expect(page.getByRole("heading", { name: "Secret Shop", level: 1 })).toBeVisible();
+  await navTo(page, "SHOP");
+  await expect(page.getByRole("heading", { name: "Shop", level: 1 })).toBeVisible();
 });
 
 test("buy an affordable reward; unaffordable ones are disabled", async ({ page, backend }) => {

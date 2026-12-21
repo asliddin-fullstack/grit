@@ -13,8 +13,8 @@ const nav: Array<{ to: string; label: string }> = [
   { to: "/quests", label: "Quest Log" },
   { to: "/habits", label: "Habits" },
   { to: "/library", label: "Library" },
-  { to: "/shop", label: "Secret Shop" },
-  { to: "/timer", label: "Match Timer" },
+  { to: "/shop", label: "Shop" },
+  { to: "/timer", label: "Focus Timer" },
   { to: "/trophies", label: "Trophy Wall" },
 ];
 
@@ -85,11 +85,9 @@ export function SideRail() {
     <>
       <div className="mb-2">
         <Link to="/" className="block">
-          <h1 className="font-display text-2xl font-bold tracking-widest text-dota-gold">
-            AEGIS.OS
-          </h1>
+          <h1 className="font-display text-2xl font-bold tracking-widest text-dota-gold">Grit</h1>
           <p className="text-[10px] uppercase tracking-[0.3em] text-stone-500 mt-1">
-            Hero Management System
+            Build habits that stick
           </p>
         </Link>
         <div className="mt-2">
@@ -134,7 +132,7 @@ export function SideRail() {
         >
           <div className="flex justify-between items-center mb-2 gap-2">
             <span className="text-[10px] font-bold text-stone-500 tracking-tighter uppercase">
-              Match Timer
+              Focus Timer
             </span>
             <span
               className="text-xs font-mono tabular-nums"
@@ -209,7 +207,7 @@ export function SideRail() {
         </button>
         <Link to="/" className="min-w-0">
           <span className="block truncate font-display text-lg font-bold tracking-widest text-dota-gold">
-            AEGIS.OS
+            Grit
           </span>
         </Link>
         <div className="shrink-0 flex items-center gap-2">

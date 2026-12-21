@@ -22,7 +22,7 @@ import { SortableItem, useSortSensors } from "@/components/aegis/Sortable";
 export const Route = createFileRoute("/_authenticated/library")({
   head: () => ({
     meta: [
-      { title: "Library — AEGIS.OS" },
+      { title: "Library — Grit" },
       { name: "description", content: "Page-tracked INT XP from books and tomes." },
     ],
   }),

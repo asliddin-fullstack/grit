@@ -130,7 +130,7 @@ test("heatmap selects a day without toggling anything; the row then toggles that
 test("unchecking is refused once the reward coins were spent", async ({ page, backend }) => {
   const row = page.getByRole("group", { name: READ.name as string });
   await row.getByRole("button", { name: "Check" }).click();
-  await navTo(page, "SECRET SHOP");
+  await navTo(page, "SHOP");
   await page.getByRole("button", { name: "Purchase" }).click();
   await expect(page.getByText("Acquired: Snack")).toBeVisible();
   await navTo(page, "HABITS");

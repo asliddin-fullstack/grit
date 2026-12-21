@@ -4,6 +4,7 @@ test("signed-in hero lands on the dashboard with the remote state", async ({
   signedIn: page,
   backend,
 }) => {
+  await expect(page).toHaveTitle(/— Grit$/);
   await expect(page.getByRole("heading", { name: "Tester" })).toBeVisible();
   await expect(page.getByText("Level 1 • Herald")).toBeVisible();
   // A quiet seeded state causes no save on load.

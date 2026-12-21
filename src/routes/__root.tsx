@@ -44,7 +44,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   const err = error instanceof Error ? error : new Error(String(error));
   useEffect(() => {
-    console.error("[AEGIS.OS] Unhandled route error", err);
+    console.error("[Grit] Unhandled route error", err);
   }, [err]);
   return (
     <div className="flex min-h-screen items-center justify-center bg-dota-bg px-4">
@@ -70,14 +70,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "AEGIS.OS — Hero Management System" },
+      { title: "Grit — Build habits that stick" },
       {
         name: "description",
         content: "A gamified life-management RPG. Level up your real-world hero.",
       },
       { name: "theme-color", content: "#c2a676" },
-      { property: "og:title", content: "AEGIS.OS — Hero Management System" },
-      { name: "twitter:title", content: "AEGIS.OS — Hero Management System" },
+      { property: "og:title", content: "Grit — Build habits that stick" },
+      { name: "twitter:title", content: "Grit — Build habits that stick" },
       {
         property: "og:description",
         content: "A gamified life-management RPG. Level up your real-world hero.",

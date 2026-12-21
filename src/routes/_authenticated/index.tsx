@@ -13,7 +13,7 @@ import { SettingsDialog, SettingsButton } from "@/components/aegis/SettingsDialo
 export const Route = createFileRoute("/_authenticated/")({
   head: () => ({
     meta: [
-      { title: "Hero Dashboard — AEGIS.OS" },
+      { title: "Dashboard — Grit" },
       {
         name: "description",
         content: "View your hero, attributes, goals, and active quests.",

@@ -1,4 +1,4 @@
-# AEGIS.OS
+# Grit
 
 A gamified life-management RPG. Track habits, quests and focus sessions, earn XP and gold,
 climb the ranks and level up your real-world hero.

@@ -16,7 +16,7 @@ import {
 export const Route = createFileRoute("/_authenticated/timer")({
   head: () => ({
     meta: [
-      { title: "Match Timer — AEGIS.OS" },
+      { title: "Focus Timer — Grit" },
       {
         name: "description",
         content: "Live-track productive time. 1 minute = 1 XP. Persists across restarts.",
@@ -83,7 +83,7 @@ function TimerPage() {
   return (
     <div className="p-4 sm:p-6 lg:p-10 flex flex-col gap-8 max-w-4xl">
       <header>
-        <h1 className="font-display text-3xl text-white tracking-wider">Match Timer</h1>
+        <h1 className="font-display text-3xl text-white tracking-wider">Focus Timer</h1>
         <p className="text-sm text-stone-500 mt-1 italic">
           One productive minute equals one experience point. The timer persists.
         </p>

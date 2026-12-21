@@ -39,12 +39,12 @@ export const Route = createFileRoute("/auth")({
     typeof search.error === "string" && search.error ? { error: search.error } : {},
   head: () => ({
     meta: [
-      { title: "Sign in — AEGIS.OS" },
-      { name: "description", content: "Sign in to AEGIS.OS to sync your hero across devices." },
-      { property: "og:title", content: "Sign in — AEGIS.OS" },
+      { title: "Sign in — Grit" },
+      { name: "description", content: "Sign in to Grit to sync your hero across devices." },
+      { property: "og:title", content: "Sign in — Grit" },
       {
         property: "og:description",
-        content: "Sign in to AEGIS.OS to sync your hero across devices.",
+        content: "Sign in to Grit to sync your hero across devices.",
       },
     ],
   }),
@@ -105,7 +105,7 @@ function AuthPage() {
     <div className="min-h-screen flex items-center justify-center bg-dota-bg px-4">
       <div className="w-full max-w-sm bg-dota-panel/60 border border-dota-border rounded-lg p-8 flex flex-col items-center gap-6 text-center">
         <div>
-          <h1 className="font-display text-3xl text-dota-gold tracking-widest">AEGIS.OS</h1>
+          <h1 className="font-display text-3xl text-dota-gold tracking-widest">Grit</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Sign in to forge your hero. Your progress is saved to your account.
           </p>

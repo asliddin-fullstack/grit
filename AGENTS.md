@@ -6,6 +6,6 @@
   - `npm run lint` (eslint, 0 errors)
   - `npm test` (vitest)
   - `npm run build` (Vite + Nitro → Cloudflare Workers bundle in `.output/`)
-- Backend is a self-hosted Supabase project; schema changes go in a new file under
+- Backend is a hosted Supabase project; schema changes go in a new file under
   `supabase/migrations/` and `src/integrations/supabase/types.ts` must be updated to match.
 - Deployment steps live in `docs/DEPLOY.md`.

@@ -6,7 +6,7 @@ import { TROPHIES, type TrophyCategory } from "@/lib/aegis/trophies";
 export const Route = createFileRoute("/_authenticated/trophies")({
   head: () => ({
     meta: [
-      { title: "Trophy Wall — AEGIS.OS" },
+      { title: "Trophy Wall — Grit" },
       { name: "description", content: "Achievements auto-unlock as you level up." },
     ],
   }),
