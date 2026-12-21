@@ -82,7 +82,7 @@ export function BookEditDialog({
           className="flex flex-col gap-3"
         >
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-500">Title</span>
+            <span className="text-[10px] uppercase tracking-widest text-stone-400">Title</span>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -90,7 +90,7 @@ export function BookEditDialog({
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-500">Author</span>
+            <span className="text-[10px] uppercase tracking-widest text-stone-400">Author</span>
             <input
               value={author}
               onChange={(e) => setAuthor(e.target.value)}
@@ -99,7 +99,7 @@ export function BookEditDialog({
           </label>
           <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-widest text-stone-500">
+              <span className="text-[10px] uppercase tracking-widest text-stone-400">
                 Total pages
               </span>
               <input
@@ -111,7 +111,7 @@ export function BookEditDialog({
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-widest text-stone-500">
+              <span className="text-[10px] uppercase tracking-widest text-stone-400">
                 Pages read
               </span>
               <input
@@ -124,7 +124,7 @@ export function BookEditDialog({
             </label>
           </div>
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-500">
+            <span className="text-[10px] uppercase tracking-widest text-stone-400">
               XP per page
             </span>
             <input
@@ -137,7 +137,7 @@ export function BookEditDialog({
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-500">Attribute</span>
+            <span className="text-[10px] uppercase tracking-widest text-stone-400">Attribute</span>
             <Select value={attribute} onValueChange={(v) => setAttribute(v as Attribute)}>
               <SelectTrigger>
                 <SelectValue />
@@ -152,7 +152,7 @@ export function BookEditDialog({
             </Select>
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-500">Cover URL</span>
+            <span className="text-[10px] uppercase tracking-widest text-stone-400">Cover URL</span>
             <input
               value={coverUrl}
               onChange={(e) => setCoverUrl(e.target.value)}
@@ -161,7 +161,7 @@ export function BookEditDialog({
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-500">Book link</span>
+            <span className="text-[10px] uppercase tracking-widest text-stone-400">Book link</span>
             <input
               value={url}
               onChange={(e) => setUrl(e.target.value)}

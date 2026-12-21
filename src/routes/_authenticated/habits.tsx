@@ -16,6 +16,9 @@ import { DndContext, closestCenter, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { ConfirmDelete } from "@/components/aegis/ConfirmDelete";
 import { SortableItem, useSortSensors } from "@/components/aegis/Sortable";
+import { RowMenu } from "@/components/aegis/RowMenu";
+import { useHabitToggle } from "@/components/aegis/useHabitToggle";
+import { useT } from "@/lib/i18n/react";
 
 export const Route = createFileRoute("/_authenticated/habits")({
   head: () => ({
@@ -70,7 +73,7 @@ function HabitsPage() {
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
         <div className="min-w-0">
           <h1 className="font-display text-3xl text-white tracking-wider">Habits</h1>
-          <p className="text-sm text-stone-500 mt-1 italic">
+          <p className="text-sm text-stone-400 mt-1 italic">
             Show up daily. Check it off. Keep the flame alive.
           </p>
         </div>
@@ -103,7 +106,7 @@ function HabitsPage() {
             {week.map((d) => (
               <span
                 key={d}
-                className="w-5 text-center text-[10px] uppercase tracking-widest text-stone-600"
+                className="w-5 text-center text-[10px] uppercase tracking-widest text-stone-500"
               >
                 {DAY_INITIALS[new Date(d + "T00:00:00").getDay()]}
               </span>
@@ -178,7 +181,7 @@ function HabitsList({
     aegis.reorderHabits(arrayMove(ids, oldIndex, newIndex));
   }
   if (sorted.length === 0) {
-    return <p className="text-sm text-stone-500 italic">No habits yet. Build the rhythm.</p>;
+    return <p className="text-sm text-stone-400 italic">No habits yet. Build the rhythm.</p>;
   }
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
@@ -235,6 +238,14 @@ function HabitRow({
   const reward = habitReward(h);
   const best = useMemo(() => longestStreak(h.id, state.habitLogs), [h.id, state.habitLogs]);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [popped, setPopped] = useState(0);
+  const { t } = useT();
+
+  const toggleHabit = useHabitToggle();
+  function toggle() {
+    if (toggleHabit(h, selectedDate, checked)) setPopped((n) => n + 1);
+  }
+
   return (
     <div
       role="group"
@@ -250,15 +261,14 @@ function HabitRow({
       <button
         onClick={(e) => {
           e.stopPropagation();
-          const r = aegis.toggleHabit(h.id, selectedDate);
-          if (!r.ok && r.reason) toast.error(r.reason);
+          toggle();
         }}
-        className={`size-7 aegis-touch shrink-0 rounded border-2 flex items-center justify-center text-sm transition-all ${
+        className={`${popped && checked ? "aegis-pop " : ""}size-7 aegis-touch shrink-0 rounded border-2 flex items-center justify-center text-sm transition-all ${
           checked
             ? "bg-dota-gold/20 border-dota-gold text-dota-gold"
             : "border-stone-600 hover:border-dota-gold/60"
         }`}
-        aria-label={checked ? "Uncheck" : "Check"}
+        aria-label={checked ? t("habits.uncheck") : t("habits.check")}
       >
         {checked ? "✓" : ""}
       </button>
@@ -279,7 +289,7 @@ function HabitRow({
             {meta.label}
           </span>
         </span>
-        <span className="text-[11px] text-stone-500 flex items-center gap-2 flex-wrap leading-tight mt-0.5">
+        <span className="text-[11px] text-stone-400 flex items-center gap-2 flex-wrap leading-tight mt-0.5">
           <span>+{h.xpPerCheck} XP</span>
           <Coin tier={reward.tier} size={12} amount={reward.amount} />
           <CreatedBadge createdAt={h.createdAt} />
@@ -326,33 +336,16 @@ function HabitRow({
         <div className="font-display text-base text-orange-400 leading-none tabular-nums">
           🔥 {h.streak}
         </div>
-        <p className="text-[10px] uppercase tracking-widest text-stone-500 mt-0.5">best {best}</p>
+        <p className="text-[10px] uppercase tracking-widest text-stone-400 mt-0.5">best {best}</p>
       </div>
 
-      <div className="flex items-center gap-1 shrink-0">
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onEdit();
-          }}
-          className="aegis-icon-btn aegis-icon-btn-hover !size-7 text-xs"
-          aria-label="Edit habit"
-          title="Edit"
-        >
-          ✎
-        </button>
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            setConfirmingDelete(true);
-          }}
-          className="aegis-icon-btn aegis-icon-btn-hover aegis-icon-btn-danger !size-7 text-xs"
-          aria-label="Delete habit"
-          title="Delete"
-        >
-          ✕
-        </button>
-      </div>
+      <RowMenu
+        label={t("common.moreActions")}
+        items={[
+          { label: t("common.edit"), onSelect: onEdit },
+          { label: t("common.delete"), danger: true, onSelect: () => setConfirmingDelete(true) },
+        ]}
+      />
       <ConfirmDelete
         open={confirmingDelete}
         title="Delete this habit?"

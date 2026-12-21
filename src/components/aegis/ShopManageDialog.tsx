@@ -118,7 +118,7 @@ export function ShopManageDialog({ trigger, onToast }: Props) {
           </TabsContent>
 
           <TabsContent value="exchange" className="pt-4">
-            <p className="text-[11px] text-stone-500 italic mb-4">
+            <p className="text-[11px] text-stone-400 italic mb-4">
               {BRONZE_PER_SILVER} bronze = 1 silver · {SILVER_PER_GOLD} silver = 1 gold ·{" "}
               {BRONZE_PER_GOLD} bronze = 1 gold
             </p>
@@ -163,10 +163,10 @@ export function ShopManageDialog({ trigger, onToast }: Props) {
                 >
                   <span className="flex items-center gap-2 text-sm font-display uppercase tracking-widest">
                     <span className={swap.fromColor}>{swap.from}</span>
-                    <span className="text-stone-500">→</span>
+                    <span className="text-stone-400">→</span>
                     <span className={swap.toColor}>{swap.to}</span>
                   </span>
-                  <span className="text-[11px] text-stone-500 group-hover:text-stone-300 transition-colors">
+                  <span className="text-[11px] text-stone-400 group-hover:text-stone-300 transition-colors">
                     {swap.label}
                   </span>
                 </button>

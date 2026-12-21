@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { House, ListChecks, Menu, ScrollText, Timer } from "lucide-react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { aegis, formatElapsed, onTrophyUnlocked, useAegis } from "@/lib/aegis/store";
 import { ATTR_META } from "@/lib/aegis/types";
@@ -18,6 +19,17 @@ const nav: Array<{ to: string; label: MessageKey }> = [
   { to: "/shop", label: "nav.shop" },
   { to: "/timer", label: "nav.timer" },
   { to: "/trophies", label: "nav.trophies" },
+];
+
+const bottomNav: Array<{
+  to: "/" | "/habits" | "/quests" | "/timer";
+  label: MessageKey;
+  Icon: typeof House;
+}> = [
+  { to: "/", label: "navShort.home", Icon: House },
+  { to: "/habits", label: "navShort.habits", Icon: ListChecks },
+  { to: "/quests", label: "navShort.quests", Icon: ScrollText },
+  { to: "/timer", label: "navShort.timer", Icon: Timer },
 ];
 
 export function SideRail() {
@@ -89,7 +101,7 @@ export function SideRail() {
       <div className="mb-2">
         <Link to="/" className="block">
           <h1 className="font-display text-2xl font-bold tracking-widest text-dota-gold">Grit</h1>
-          <p className="text-[10px] uppercase tracking-[0.3em] text-stone-500 mt-1">
+          <p className="text-[10px] uppercase tracking-[0.3em] text-stone-400 mt-1">
             {t("app.tagline")}
           </p>
         </Link>
@@ -134,7 +146,7 @@ export function SideRail() {
           style={{ boxShadow: state.timer ? `0 0 24px -10px ${attrColor}` : undefined }}
         >
           <div className="flex justify-between items-center mb-2 gap-2">
-            <span className="text-[10px] font-bold text-stone-500 tracking-tighter uppercase">
+            <span className="text-[10px] font-bold text-stone-400 tracking-tighter uppercase">
               Focus Timer
             </span>
             <span
@@ -154,7 +166,7 @@ export function SideRail() {
               }}
             />
           </div>
-          <p className="text-[10px] text-stone-500 mt-2 uppercase tracking-wider truncate">
+          <p className="text-[10px] text-stone-400 mt-2 uppercase tracking-wider truncate">
             {state.timer
               ? `Tracking ${ATTR_META[state.timer.attribute].full}`
               : "No active session"}
@@ -196,18 +208,7 @@ export function SideRail() {
       </nav>
 
       {/* Mobile / tablet top bar */}
-      <header className="lg:hidden fixed inset-x-0 top-0 z-40 h-14 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-3 border-b border-dota-border bg-dota-bg/95 backdrop-blur">
-        <button
-          onClick={() => setDrawerOpen(true)}
-          aria-label="Open navigation"
-          className="h-10 w-10 grid place-items-center rounded border border-dota-border bg-dota-panel/60 text-dota-gold"
-        >
-          <span className="flex flex-col gap-[3px]">
-            <span className="block h-[2px] w-4 bg-current" />
-            <span className="block h-[2px] w-4 bg-current" />
-            <span className="block h-[2px] w-4 bg-current" />
-          </span>
-        </button>
+      <header className="lg:hidden fixed inset-x-0 top-0 z-40 h-14 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 border-b border-dota-border bg-dota-bg/95 backdrop-blur">
         <Link to="/" className="min-w-0">
           <span className="block truncate font-display text-lg font-bold tracking-widest text-dota-gold">
             Grit
@@ -234,19 +235,51 @@ export function SideRail() {
         </div>
       </header>
 
+      {/* Phone / tablet bottom bar: the main pages one tap away; More opens the full menu. */}
+      <nav
+        aria-label={t("nav.main")}
+        className="lg:hidden fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-dota-border bg-dota-bg/95 backdrop-blur pb-[env(safe-area-inset-bottom)]"
+      >
+        {bottomNav.map(({ to, label, Icon }) => {
+          const active = pathname === to;
+          return (
+            <Link
+              key={to}
+              to={to}
+              aria-current={active ? "page" : undefined}
+              className={`flex flex-col items-center justify-center gap-1 min-h-14 text-[10px] tracking-wide transition-colors ${
+                active ? "text-dota-gold" : "text-stone-400 hover:text-stone-200"
+              }`}
+            >
+              <Icon className="size-5" aria-hidden />
+              <span className="max-w-full truncate px-1">{t(label)}</span>
+            </Link>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setDrawerOpen(true)}
+          aria-haspopup="dialog"
+          className="flex flex-col items-center justify-center gap-1 min-h-14 text-[10px] tracking-wide text-stone-400 hover:text-stone-200"
+        >
+          <Menu className="size-5" aria-hidden />
+          <span>{t("navShort.more")}</span>
+        </button>
+      </nav>
+
       {/* Mobile drawer */}
       {drawerOpen ? (
         <Modal
           open
           onClose={() => setDrawerOpen(false)}
-          label="Navigation"
+          label={t("nav.menu")}
           overlayClassName="lg:hidden fixed inset-0 z-50 flex bg-black/70 animate-in fade-in"
           className="relative flex w-[82vw] max-w-xs flex-col gap-4 overflow-y-auto border-r border-dota-border bg-dota-bg p-5 outline-none animate-in slide-in-from-left"
         >
           <div className="flex flex-1 flex-col gap-4">
             <button
               onClick={() => setDrawerOpen(false)}
-              aria-label="Close navigation"
+              aria-label={t("nav.close")}
               className="absolute right-3 top-3 h-9 w-9 grid place-items-center rounded border border-dota-border text-stone-400"
             >
               ✕
@@ -259,7 +292,7 @@ export function SideRail() {
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
 
       {trophyToast ? (
-        <div className="fixed bottom-6 left-4 right-4 sm:right-auto sm:left-6 z-50 bg-dota-panel border-2 border-dota-gold/70 text-dota-gold px-4 py-3 rounded shadow-[0_0_30px_-5px_#C2A676] text-sm font-display uppercase tracking-wider animate-in fade-in slide-in-from-bottom-3">
+        <div className="fixed bottom-20 lg:bottom-6 left-4 right-4 sm:right-auto sm:left-6 z-50 bg-dota-panel border-2 border-dota-gold/70 text-dota-gold px-4 py-3 rounded shadow-[0_0_30px_-5px_#C2A676] text-sm font-display uppercase tracking-wider animate-in fade-in slide-in-from-bottom-3">
           🏆 Trophy: {trophyToast}
         </div>
       ) : null}

@@ -115,7 +115,7 @@ export function AddBookDialog({
           </div>
           <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-widest text-stone-500">
+              <span className="text-[10px] uppercase tracking-widest text-stone-400">
                 XP per page
               </span>
               <input

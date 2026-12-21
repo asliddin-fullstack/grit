@@ -157,12 +157,12 @@ function RootComponent() {
       <div className="min-h-screen flex bg-dota-bg text-foreground">
         {bare ? null : <SideRail />}
         <main
-          className={`flex-1 min-w-0 [&>*]:mx-auto [&>*]:w-full ${bare ? "" : "pt-14 lg:pt-0"}`}
+          className={`flex-1 min-w-0 [&>*]:mx-auto [&>*]:w-full ${bare ? "" : "pt-14 pb-20 lg:pt-0 lg:pb-0"}`}
         >
           <Outlet />
         </main>
       </div>
-      <Toaster theme="dark" position="bottom-right" richColors />
+      <Toaster theme="dark" position="bottom-right" richColors mobileOffset={{ bottom: 80 }} />
       <LevelUpOverlay />
     </QueryClientProvider>
   );

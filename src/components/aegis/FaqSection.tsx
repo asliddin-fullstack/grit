@@ -92,7 +92,7 @@ export function FaqSection() {
               >
                 <summary className="cursor-pointer list-none px-3 py-2 text-sm text-stone-200 flex items-center justify-between gap-3">
                   <span>{it.q}</span>
-                  <span className="text-stone-500 text-xs transition-transform group-open:rotate-90">
+                  <span className="text-stone-400 text-xs transition-transform group-open:rotate-90">
                     ▸
                   </span>
                 </summary>

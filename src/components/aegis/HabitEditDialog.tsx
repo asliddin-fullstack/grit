@@ -95,7 +95,7 @@ export function HabitEditDialog({
           className="flex flex-col gap-3"
         >
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-500">Name</span>
+            <span className="text-[10px] uppercase tracking-widest text-stone-400">Name</span>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -104,7 +104,7 @@ export function HabitEditDialog({
           </label>
           <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-widest text-stone-500">
+              <span className="text-[10px] uppercase tracking-widest text-stone-400">
                 Attribute
               </span>
               <Select value={attribute} onValueChange={(v) => setAttribute(v as Attribute)}>
@@ -121,7 +121,7 @@ export function HabitEditDialog({
               </Select>
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-widest text-stone-500">
+              <span className="text-[10px] uppercase tracking-widest text-stone-400">
                 XP per check
               </span>
               <input
@@ -134,7 +134,7 @@ export function HabitEditDialog({
             </label>
           </div>
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-500">Tags</span>
+            <span className="text-[10px] uppercase tracking-widest text-stone-400">Tags</span>
             <input
               value={tagsInput}
               onChange={(e) => setTagsInput(e.target.value)}
@@ -142,7 +142,7 @@ export function HabitEditDialog({
             />
           </label>
           <div className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-500">
+            <span className="text-[10px] uppercase tracking-widest text-stone-400">
               Coin reward {coinTouched ? "" : "(auto)"}
             </span>
             <div className="flex gap-2">

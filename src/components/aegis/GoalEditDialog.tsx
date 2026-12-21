@@ -62,7 +62,7 @@ export function GoalEditDialog({
           className="flex flex-col gap-3"
         >
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-500">Title</span>
+            <span className="text-[10px] uppercase tracking-widest text-stone-400">Title</span>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -71,7 +71,7 @@ export function GoalEditDialog({
           </label>
           <div className="grid grid-cols-3 gap-3">
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-widest text-stone-500">Current</span>
+              <span className="text-[10px] uppercase tracking-widest text-stone-400">Current</span>
               <input
                 type="number"
                 value={current}
@@ -80,7 +80,7 @@ export function GoalEditDialog({
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-widest text-stone-500">Target</span>
+              <span className="text-[10px] uppercase tracking-widest text-stone-400">Target</span>
               <input
                 type="number"
                 min={1}
@@ -90,7 +90,7 @@ export function GoalEditDialog({
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-widest text-stone-500">Unit</span>
+              <span className="text-[10px] uppercase tracking-widest text-stone-400">Unit</span>
               <input
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}

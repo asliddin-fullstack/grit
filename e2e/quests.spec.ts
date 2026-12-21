@@ -76,13 +76,15 @@ test.describe("quest log", () => {
 
   test("delete asks for confirmation", async ({ page, backend }) => {
     const target = card(page, DISHES.title as string);
-    await target.getByRole("button", { name: "Delete quest" }).click();
+    await target.getByRole("button", { name: "More actions" }).click();
+    await page.getByRole("menuitem", { name: "Delete" }).click();
     const confirm = page.getByRole("dialog", { name: "Delete this quest?" });
     await confirm.getByRole("button", { name: "Cancel" }).click();
     await expect(confirm).toBeHidden();
     await expect(target).toBeVisible();
 
-    await target.getByRole("button", { name: "Delete quest" }).click();
+    await target.getByRole("button", { name: "More actions" }).click();
+    await page.getByRole("menuitem", { name: "Delete" }).click();
     await confirm.getByRole("button", { name: "Delete" }).click();
     await expect(target).toHaveCount(0);
     await expectRemote(backend, (s) => st(s).quests.every((q) => q.id !== DISHES.id));

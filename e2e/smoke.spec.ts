@@ -39,3 +39,20 @@ test.describe("a high-level hero", () => {
     expect(seen).toEqual([]);
   });
 });
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("the bottom bar reaches the main pages, and More opens the full menu", async ({
+    signedIn: page,
+  }) => {
+    const bar = page.getByRole("navigation", { name: "Main navigation" });
+    await bar.getByRole("link", { name: "Habits" }).click();
+    await expect(page).toHaveURL(/\/habits$/);
+    await expect(bar.getByRole("link", { name: "Habits" })).toHaveAttribute("aria-current", "page");
+    await bar.getByRole("button", { name: "More" }).click();
+    const menu = page.getByRole("dialog", { name: "Navigation" });
+    await menu.getByRole("link", { name: "TROPHY WALL" }).click();
+    await expect(page).toHaveURL(/\/trophies$/);
+  });
+});

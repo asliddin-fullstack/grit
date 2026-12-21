@@ -88,7 +88,7 @@ function QuestsPage() {
       <header className="flex items-end justify-between flex-wrap gap-3">
         <div>
           <h1 className="font-display text-3xl text-white tracking-wider">Quest Log</h1>
-          <p className="text-sm text-stone-500 mt-1 italic">
+          <p className="text-sm text-stone-400 mt-1 italic">
             Define the work. Bank the XP. The grind is the reward.
           </p>
         </div>
@@ -105,7 +105,7 @@ function QuestsPage() {
       <div className="flex flex-col gap-8 min-w-0">
         {allTags.length > 0 ? (
           <section className="flex flex-wrap gap-2 items-center">
-            <span className="text-[10px] uppercase tracking-widest text-stone-500">Filter:</span>
+            <span className="text-[10px] uppercase tracking-widest text-stone-400">Filter:</span>
             {allTags.map((t) => {
               const on = effectiveTags.includes(t);
               return (
@@ -123,7 +123,7 @@ function QuestsPage() {
             {effectiveTags.length > 0 ? (
               <button
                 onClick={() => setActiveTags([])}
-                className="text-[10px] text-stone-500 underline"
+                className="text-[10px] text-stone-400 underline"
               >
                 clear
               </button>
@@ -139,7 +139,7 @@ function QuestsPage() {
             <ViewToggle mode={view} onChange={setView} />
           </div>
           {active.length === 0 ? (
-            <p className="text-sm text-stone-500 italic">All quests cleared. Define the next.</p>
+            <p className="text-sm text-stone-400 italic">All quests cleared. Define the next.</p>
           ) : view === "grid" ? (
             <DndContext
               sensors={sensors}
@@ -199,7 +199,7 @@ function QuestsPage() {
 
         {completed.length > 0 ? (
           <section className="flex flex-col gap-3">
-            <h2 className="font-display text-sm uppercase tracking-widest text-stone-500">
+            <h2 className="font-display text-sm uppercase tracking-widest text-stone-400">
               Completed — {completed.length}
             </h2>
             {view === "grid" ? (

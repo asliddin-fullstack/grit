@@ -84,7 +84,7 @@ function TimerPage() {
     <div className="p-4 sm:p-6 lg:p-10 flex flex-col gap-8 max-w-4xl">
       <header>
         <h1 className="font-display text-3xl text-white tracking-wider">Focus Timer</h1>
-        <p className="text-sm text-stone-500 mt-1 italic">
+        <p className="text-sm text-stone-400 mt-1 italic">
           One productive minute equals one experience point. The timer persists.
         </p>
       </header>
@@ -97,7 +97,7 @@ function TimerPage() {
       >
         {active ? (
           <>
-            <p className="text-xs uppercase tracking-[0.4em] text-stone-500 mb-4">
+            <p className="text-xs uppercase tracking-[0.4em] text-stone-400 mb-4">
               Tracking{" "}
               <span style={{ color: activeAttr!.color }} className="font-bold">
                 {activeAttr!.full}
@@ -113,7 +113,7 @@ function TimerPage() {
               <span>+{elapsedMin} XP banked when you stop</span>
               <span>·</span>
               <Coin tier={liveReward.tier} size={14} amount={liveReward.amount} />
-              <span className="text-stone-500">
+              <span className="text-stone-400">
                 {active.coinOverride ? "(override)" : "(auto)"}
               </span>
             </p>
@@ -122,7 +122,7 @@ function TimerPage() {
               <button
                 type="button"
                 onClick={() => setOverrideOpen((o) => !o)}
-                className="text-[10px] uppercase tracking-widest text-stone-500 hover:text-dota-gold"
+                className="text-[10px] uppercase tracking-widest text-stone-400 hover:text-dota-gold"
               >
                 {overrideOpen ? "▾" : "▸"} Override reward
               </button>
@@ -163,7 +163,7 @@ function TimerPage() {
                     <button
                       type="button"
                       onClick={() => aegis.setTimerCoinOverride(null)}
-                      className="text-[10px] uppercase tracking-widest py-2 px-3 text-stone-500 hover:text-red-400 border border-dota-border rounded"
+                      className="text-[10px] uppercase tracking-widest py-2 px-3 text-stone-400 hover:text-red-400 border border-dota-border rounded"
                     >
                       Clear
                     </button>
@@ -195,7 +195,7 @@ function TimerPage() {
           </>
         ) : (
           <>
-            <p className="text-xs uppercase tracking-[0.4em] text-stone-500 mb-6">Ready</p>
+            <p className="text-xs uppercase tracking-[0.4em] text-stone-400 mb-6">Ready</p>
             <div className="flex flex-wrap gap-2 justify-center mb-6">
               {ATTRIBUTES.map((a) => {
                 const meta = ATTR_META[a];
@@ -253,7 +253,7 @@ function TimerPage() {
           className="flex flex-wrap gap-3 items-end"
         >
           <div className="flex flex-col gap-1">
-            <label className="text-[10px] uppercase tracking-widest text-stone-500">
+            <label className="text-[10px] uppercase tracking-widest text-stone-400">
               Attribute
             </label>
             <Select value={manualAttr} onValueChange={(v) => setManualAttr(v as Attribute)}>
@@ -270,7 +270,7 @@ function TimerPage() {
             </Select>
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-[10px] uppercase tracking-widest text-stone-500">Minutes</label>
+            <label className="text-[10px] uppercase tracking-widest text-stone-400">Minutes</label>
             <input
               type="number"
               min={1}
@@ -280,7 +280,7 @@ function TimerPage() {
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-[10px] uppercase tracking-widest text-stone-500">
+            <label className="text-[10px] uppercase tracking-widest text-stone-400">
               Coin {manualCoinTouched ? "" : "· auto"}
             </label>
             <div className="flex gap-2">

@@ -122,7 +122,7 @@ export function SettingsDialog({
           </h3>
           <button
             onClick={onClose}
-            className="aegis-touch grid place-items-center text-stone-500 hover:text-stone-200 text-lg leading-none"
+            className="aegis-touch grid place-items-center text-stone-400 hover:text-stone-200 text-lg leading-none"
             aria-label="Close"
           >
             ✕
@@ -137,7 +137,7 @@ export function SettingsDialog({
               className={`flex-1 shrink-0 whitespace-nowrap px-2 sm:px-3 py-3 text-[10px] sm:text-[11px] uppercase tracking-wider sm:tracking-widest font-display transition-colors ${
                 tab === t
                   ? "text-dota-gold border-b-2 border-dota-gold bg-dota-panel/50"
-                  : "text-stone-500 hover:text-stone-200"
+                  : "text-stone-400 hover:text-stone-200"
               }`}
             >
               {t === "faq" ? "FAQ" : t}
@@ -153,7 +153,7 @@ export function SettingsDialog({
                   {(accountEmail ?? "?").slice(0, 1).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[10px] uppercase tracking-widest text-stone-500">
+                  <p className="text-[10px] uppercase tracking-widest text-stone-400">
                     Signed in as
                   </p>
                   <p className="text-sm text-foreground/80 truncate">{accountEmail ?? "…"}</p>
@@ -171,7 +171,7 @@ export function SettingsDialog({
                   <p className="text-[10px] uppercase tracking-widest text-red-400/80">
                     Danger zone
                   </p>
-                  <p className="text-xs text-stone-500">
+                  <p className="text-xs text-stone-400">
                     Permanently delete your account, hero and uploaded images.
                   </p>
                 </div>
@@ -205,7 +205,7 @@ export function SettingsDialog({
               </div>
 
               <div>
-                <p className="text-[10px] uppercase tracking-widest text-stone-500 mb-2">Avatar</p>
+                <p className="text-[10px] uppercase tracking-widest text-stone-400 mb-2">Avatar</p>
                 <div className="grid grid-cols-6 sm:grid-cols-8 gap-1.5">
                   {EMOJIS.map((e) => (
                     <button
@@ -232,7 +232,7 @@ export function SettingsDialog({
                   {avatar ? (
                     <button
                       onClick={() => setAvatar(undefined)}
-                      className="text-[10px] uppercase tracking-widest py-2 px-3 text-stone-500 hover:text-red-400 border border-dota-border rounded"
+                      className="text-[10px] uppercase tracking-widest py-2 px-3 text-stone-400 hover:text-red-400 border border-dota-border rounded"
                     >
                       Clear
                     </button>
@@ -487,7 +487,7 @@ function ToggleRow({
     <label className="flex items-center justify-between gap-4 p-3 bg-dota-bg/40 border border-dota-border rounded cursor-pointer">
       <span>
         <span className="block text-sm text-stone-200">{label}</span>
-        {hint ? <span className="block text-[11px] text-stone-500">{hint}</span> : null}
+        {hint ? <span className="block text-[11px] text-stone-400">{hint}</span> : null}
       </span>
       <input
         type="checkbox"

@@ -7,6 +7,8 @@ import { Coin } from "./Coin";
 import { ConfirmDelete } from "./ConfirmDelete";
 import { QuestEditDialog } from "./QuestEditDialog";
 import { DueBadge, CreatedBadge } from "./DueBadge";
+import { RowMenu } from "./RowMenu";
+import { useT } from "@/lib/i18n/react";
 
 const TIER_RING: Record<CoinTier, string> = {
   gold: "border-yellow-500",
@@ -32,6 +34,7 @@ export function QuestCard({
   const state = useAegis();
   const [editing, setEditing] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const { t } = useT();
   const attr = ATTR_META[quest.attribute];
   const done = !!quest.completedAt;
   const linkedGoal = quest.goalId ? state.goals.find((g) => g.id === quest.goalId) : undefined;
@@ -101,22 +104,17 @@ export function QuestCard({
                 <span className="text-[10px] uppercase tracking-widest font-display">Claim</span>
               </button>
             ) : null}
-            <button
-              onClick={() => setEditing(true)}
-              className="aegis-icon-btn aegis-icon-btn-hover"
-              aria-label="Edit quest"
-              title="Edit"
-            >
-              ✎
-            </button>
-            <button
-              onClick={() => setConfirmingDelete(true)}
-              className="aegis-icon-btn aegis-icon-btn-hover aegis-icon-btn-danger"
-              aria-label="Delete quest"
-              title="Delete"
-            >
-              ✕
-            </button>
+            <RowMenu
+              label={t("common.moreActions")}
+              items={[
+                { label: t("common.edit"), onSelect: () => setEditing(true) },
+                {
+                  label: t("common.delete"),
+                  danger: true,
+                  onSelect: () => setConfirmingDelete(true),
+                },
+              ]}
+            />
           </div>
         ) : null}
       </div>

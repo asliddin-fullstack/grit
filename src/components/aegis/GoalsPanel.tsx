@@ -148,7 +148,7 @@ export function GoalsPanel() {
                                 toggleExpanded(g.id);
                               }}
                               onPointerDown={(e) => e.stopPropagation()}
-                              className="size-4 grid place-items-center text-stone-500 hover:text-dota-gold transition-colors leading-none"
+                              className="size-4 grid place-items-center text-stone-400 hover:text-dota-gold transition-colors leading-none"
                               aria-label={isOpen ? "Collapse sub-quests" : "Expand sub-quests"}
                               title={isOpen ? "Collapse" : "Expand"}
                             >

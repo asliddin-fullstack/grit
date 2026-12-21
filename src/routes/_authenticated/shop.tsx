@@ -58,7 +58,7 @@ function ShopPage() {
       <header className="flex items-end justify-between flex-wrap gap-4">
         <div>
           <h1 className="font-display text-3xl text-white tracking-wider">Shop</h1>
-          <p className="text-sm text-stone-500 mt-1 italic">
+          <p className="text-sm text-stone-400 mt-1 italic">
             The legal right to rest. Earn it. Spend it.
           </p>
         </div>
@@ -82,7 +82,7 @@ function ShopPage() {
 
       {state.shop.length > 0 ? (
         <div className="flex items-center justify-end gap-3">
-          <label className="text-[10px] uppercase tracking-widest text-stone-500">
+          <label className="text-[10px] uppercase tracking-widest text-stone-400">
             Sort by price
           </label>
           <Select value={sortDir} onValueChange={(v) => setSortDir(v as SortDir)}>
@@ -103,7 +103,7 @@ function ShopPage() {
 
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {state.shop.length === 0 ? (
-          <p className="text-sm text-stone-500 italic col-span-full">
+          <p className="text-sm text-stone-400 italic col-span-full">
             The shop is bare. Add a reward to begin.
           </p>
         ) : null}
@@ -161,7 +161,7 @@ function ShopPage() {
                 className="flex justify-between text-xs text-stone-400 border-b border-dota-border/30 pb-2 last:border-0"
               >
                 <span>{p.name}</span>
-                <span className="text-stone-500">
+                <span className="text-stone-400">
                   {p.amount} {p.tier} · {new Date(p.at).toLocaleDateString()}
                 </span>
               </li>

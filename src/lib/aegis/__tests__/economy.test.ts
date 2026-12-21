@@ -230,3 +230,19 @@ describe("books", () => {
     expect(aegis.getState().hero.xp.int).toBe(before.xp.int + 10);
   });
 });
+
+describe("undo after checking a habit", () => {
+  it("checking then un-checking restores XP, coins, streak and the log exactly", () => {
+    const h = addHabit({ xpPerCheck: 10, coinReward: { tier: "silver", amount: 3 } });
+    // An existing streak: checked yesterday.
+    aegis.toggleHabit(h.id, dayKey(-1));
+    const before = snapshot();
+    const habitBefore = aegis.getState().habits.find((x) => x.id === h.id)!;
+    expect(aegis.toggleHabit(h.id).ok).toBe(true); // check (what the Undo toast reverses)
+    expect(aegis.toggleHabit(h.id).ok).toBe(true); // undo
+    expect(snapshot()).toEqual(before);
+    const habitAfter = aegis.getState().habits.find((x) => x.id === h.id)!;
+    expect(habitAfter.streak).toBe(habitBefore.streak);
+    expect(aegis.getState().habitLogs[todayKey()]?.[h.id]).toBeUndefined();
+  });
+});

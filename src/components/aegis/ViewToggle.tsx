@@ -29,7 +29,7 @@ export function ViewToggle({
   const base =
     "size-7 aegis-touch flex items-center justify-center rounded border text-xs transition-colors";
   const on = "bg-dota-gold/15 border-dota-gold/50 text-dota-gold";
-  const off = "border-dota-border text-stone-500 hover:text-stone-300";
+  const off = "border-dota-border text-stone-400 hover:text-stone-300";
   return (
     <div className="flex gap-1" role="group" aria-label="View mode">
       <button

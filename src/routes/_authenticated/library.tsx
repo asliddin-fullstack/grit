@@ -59,7 +59,7 @@ function LibraryPage() {
       <header className="flex items-end justify-between flex-wrap gap-3">
         <div>
           <h1 className="font-display text-3xl text-white tracking-wider">Library</h1>
-          <p className="text-sm text-stone-500 mt-1 italic">
+          <p className="text-sm text-stone-400 mt-1 italic">
             1 page = 1 XP · finish a tome to earn a trophy.
           </p>
         </div>
@@ -79,7 +79,7 @@ function LibraryPage() {
           <ViewToggle mode={view} onChange={setView} />
         </div>
         {library.length === 0 ? (
-          <p className="text-sm text-stone-500 italic">
+          <p className="text-sm text-stone-400 italic">
             The shelves are empty. Add a tome to begin.
           </p>
         ) : (
@@ -181,7 +181,7 @@ function BookCard({
           className="hidden"
           onChange={onChangeCover}
         />
-        <span className="text-[10px] uppercase tracking-widest text-stone-600">cover</span>
+        <span className="text-[10px] uppercase tracking-widest text-stone-500">cover</span>
       </div>
 
       <div className="flex-1 min-w-0 flex flex-col gap-3">
@@ -192,7 +192,7 @@ function BookCard({
             >
               {book.title}
             </h3>
-            {book.author ? <p className="text-xs text-stone-500 truncate">{book.author}</p> : null}
+            {book.author ? <p className="text-xs text-stone-400 truncate">{book.author}</p> : null}
             {book.url && isSafeUrl(book.url) ? (
               <a
                 href={book.url}
@@ -234,7 +234,7 @@ function BookCard({
           <span>
             {book.pagesRead} / {book.totalPages} pages
             {(book.xpPerPage ?? 1) !== 1 ? (
-              <span className="text-stone-500"> · {book.xpPerPage} XP/page</span>
+              <span className="text-stone-400"> · {book.xpPerPage} XP/page</span>
             ) : null}
           </span>
           <span style={{ color: meta.color }}>{meta.label}</span>

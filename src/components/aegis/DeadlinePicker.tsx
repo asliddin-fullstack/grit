@@ -47,7 +47,7 @@ export function DeadlinePicker({
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-center justify-between">
-        <span className="text-[10px] uppercase tracking-widest text-stone-500">{label}</span>
+        <span className="text-[10px] uppercase tracking-widest text-stone-400">{label}</span>
         <div className="flex gap-1 text-[10px] uppercase tracking-widest">
           <button
             type="button"
@@ -55,7 +55,7 @@ export function DeadlinePicker({
             className={`px-2 py-0.5 rounded border ${
               mode === "relative"
                 ? "border-dota-gold text-dota-gold"
-                : "border-dota-border text-stone-500 hover:text-stone-300"
+                : "border-dota-border text-stone-400 hover:text-stone-300"
             }`}
           >
             Relative
@@ -66,7 +66,7 @@ export function DeadlinePicker({
             className={`px-2 py-0.5 rounded border ${
               mode === "exact"
                 ? "border-dota-gold text-dota-gold"
-                : "border-dota-border text-stone-500 hover:text-stone-300"
+                : "border-dota-border text-stone-400 hover:text-stone-300"
             }`}
           >
             Exact date
@@ -75,7 +75,7 @@ export function DeadlinePicker({
             <button
               type="button"
               onClick={() => onChange("")}
-              className="px-2 py-0.5 rounded border border-dota-border text-stone-500 hover:text-dota-gold"
+              className="px-2 py-0.5 rounded border border-dota-border text-stone-400 hover:text-dota-gold"
             >
               Clear
             </button>
@@ -120,11 +120,11 @@ export function DeadlinePicker({
             </Select>
           </div>
           {n > 0 ? (
-            <span className="text-[10px] text-stone-500 tabular-nums">
+            <span className="text-[10px] text-stone-400 tabular-nums">
               → {dueDateFromRelative(n, unit)}
             </span>
           ) : (
-            <span className="text-[10px] text-stone-600 italic">No deadline</span>
+            <span className="text-[10px] text-stone-500 italic">No deadline</span>
           )}
         </div>
       ) : (

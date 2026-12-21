@@ -63,8 +63,9 @@ test("check then uncheck pays and fully refunds (XP and coins unchanged)", async
 test("edit a habit", async ({ page, backend }) => {
   await page
     .getByRole("group", { name: WALK.name as string })
-    .getByRole("button", { name: "Edit habit" })
+    .getByRole("button", { name: "More actions" })
     .click();
+  await page.getByRole("menuitem", { name: "Edit" }).click();
   const dialog = page.getByRole("dialog", { name: "Edit Habit" });
   await dialog.getByLabel("Name").fill("Evening walk");
   await dialog.getByRole("button", { name: "Save" }).click();
@@ -75,13 +76,15 @@ test("edit a habit", async ({ page, backend }) => {
 
 test("delete asks for confirmation", async ({ page, backend }) => {
   const row = page.getByRole("group", { name: WALK.name as string });
-  await row.getByRole("button", { name: "Delete habit" }).click();
+  await row.getByRole("button", { name: "More actions" }).click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
   const confirm = page.getByRole("dialog", { name: "Delete this habit?" });
   await confirm.getByRole("button", { name: "Cancel" }).click();
   await expect(confirm).toBeHidden();
   await expect(row).toBeVisible();
 
-  await row.getByRole("button", { name: "Delete habit" }).click();
+  await row.getByRole("button", { name: "More actions" }).click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
   await confirm.getByRole("button", { name: "Delete" }).click();
   await expect(row).toHaveCount(0);
   await expectRemote(backend, (s) => st(s).habits.length === 1);
@@ -156,4 +159,16 @@ test("a reload keeps today's check", async ({ page, backend }) => {
   await expect(
     page.getByRole("group", { name: READ.name as string }).getByRole("button", { name: "Uncheck" }),
   ).toBeVisible();
+});
+
+test("checking a habit can be undone from the toast", async ({ page, backend }) => {
+  const row = page.getByRole("group", { name: WALK.name as string });
+  await row.getByRole("button", { name: "Check", exact: true }).click();
+  await expect(row.getByRole("button", { name: "Uncheck" })).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(row.getByRole("button", { name: "Check", exact: true })).toBeVisible();
+  await expectRemote(backend, (s) => {
+    const logs = (s as { habitLogs?: Record<string, Record<string, boolean>> }).habitLogs ?? {};
+    return !Object.values(logs).some((day) => day[WALK.id as string]);
+  });
 });
