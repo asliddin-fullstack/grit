@@ -1,4 +1,13 @@
-import { baseState, expect, expectRemote, navTo, test, type Json } from "./fixtures";
+import type { Page } from "@playwright/test";
+import { baseState, expect, expectRemote, test, type Json } from "./fixtures";
+
+/** The timer is a dialog opened from the rail. */
+async function openTimer(page: Page) {
+  await page.getByRole("navigation").getByRole("button", { name: "Open focus timer" }).click();
+  const dialog = page.getByRole("dialog", { name: "Focus Timer" });
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
 
 type S = Json & {
   hero: { xp: Record<string, number> };
@@ -11,8 +20,7 @@ test.describe("idle timer", () => {
   test.use({ remoteState: baseState() });
 
   test.beforeEach(async ({ signedIn: page }) => {
-    await navTo(page, "FOCUS TIMER");
-    await expect(page.getByRole("heading", { name: "Focus Timer", level: 1 })).toBeVisible();
+    await openTimer(page);
   });
 
   test("start persists the running timer; abandon clears it without paying", async ({
@@ -21,7 +29,7 @@ test.describe("idle timer", () => {
   }) => {
     await page.getByRole("button", { name: "AGI · Agility" }).click();
     await page.getByRole("button", { name: "▶ Start Session" }).click();
-    await expect(page.getByRole("main").getByText("Tracking Agility")).toBeVisible();
+    await expect(page.getByRole("dialog").getByText("Tracking Agility")).toBeVisible();
     await expectRemote(backend, (s) => st(s).timer?.attribute === "agi");
 
     await page.getByRole("button", { name: "Abandon" }).click();
@@ -49,8 +57,8 @@ test.describe("running timer", () => {
     signedIn: page,
     backend,
   }) => {
-    await navTo(page, "FOCUS TIMER");
-    await expect(page.getByRole("main").getByText("Tracking Intellect")).toBeVisible();
+    const dialog = await openTimer(page);
+    await expect(dialog.getByText("Tracking Intellect")).toBeVisible();
     await page.getByRole("button", { name: "Stop & Bank XP" }).click();
     await expect(page.getByText(/^Banked 2[56] XP into Intellect \+ 2 bronze$/)).toBeVisible();
     await expectRemote(

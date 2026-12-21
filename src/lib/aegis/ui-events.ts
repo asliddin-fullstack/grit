@@ -1,7 +1,7 @@
 // Tiny event bus for opening UI dialogs from anywhere (keyboard shortcuts, the tour, the
 // dashboard). A request made before the page that owns the dialog has mounted (e.g. right
 // after navigating to it) is kept and delivered when that page subscribes.
-export type DialogKind = "habit" | "quest" | "tome";
+export type DialogKind = "habit" | "quest" | "tome" | "timer" | "settings";
 
 const handlers = new Map<DialogKind, Set<() => void>>();
 const pending = new Set<DialogKind>();

@@ -413,4 +413,8 @@ export const en = {
   "app.loading": "Loading your hero…",
   "trophy.toast": "🏆 Trophy: {name}",
   "dash.questsLink": "{n} Active — Manage →",
+  "rail.collapse": "Collapse panel",
+  "rail.expand": "Expand panel",
+  "rail.timerIdle": "Focus timer",
+  "rail.timerOpen": "Open focus timer",
 } satisfies Record<string, Message>;

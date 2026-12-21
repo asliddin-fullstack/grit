@@ -52,7 +52,32 @@ test.describe("on a phone", () => {
     await expect(bar.getByRole("link", { name: "Habits" })).toHaveAttribute("aria-current", "page");
     await bar.getByRole("button", { name: "More" }).click();
     const menu = page.getByRole("dialog", { name: "Navigation" });
-    await menu.getByRole("link", { name: "TROPHY WALL" }).click();
+    await menu.getByRole("link", { name: "Trophy Wall" }).click();
     await expect(page).toHaveURL(/\/trophies$/);
   });
+});
+
+test("the rail collapses to icons and remembers it", async ({ signedIn: page }) => {
+  const rail = page.getByRole("navigation", { name: "Navigation" });
+  await rail.getByRole("button", { name: "Collapse panel" }).click();
+  await expect(rail.getByText("Build habits that stick")).toHaveCount(0);
+  await expect(rail.getByRole("link", { name: "Habits" })).toBeVisible();
+  await page.reload();
+  await expect(rail.getByRole("button", { name: "Expand panel" })).toBeVisible();
+  await rail.getByRole("button", { name: "Expand panel" }).click();
+  await expect(rail.getByText("Build habits that stick")).toBeVisible();
+});
+
+test("settings open from the rail", async ({ signedIn: page }) => {
+  await page
+    .getByRole("navigation", { name: "Navigation" })
+    .getByRole("button", { name: "Settings" })
+    .click();
+  await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
+});
+
+test("the old timer address opens the timer dialog", async ({ signedIn: page }) => {
+  await page.goto("/timer");
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("dialog", { name: "Focus Timer" })).toBeVisible();
 });

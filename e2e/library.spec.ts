@@ -19,7 +19,7 @@ const card = (page: Page, title: string) =>
 test.use({ remoteState: baseState({ library: [NOVEL] }) });
 
 test.beforeEach(async ({ signedIn: page }) => {
-  await navTo(page, "LIBRARY");
+  await navTo(page, "Library");
   await expect(page.getByRole("heading", { name: "Library", level: 1 })).toBeVisible();
 });
 

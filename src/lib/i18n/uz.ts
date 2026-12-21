@@ -413,4 +413,8 @@ export const uz: Messages = {
   "app.loading": "Qahramoningiz yuklanmoqda…",
   "trophy.toast": "🏆 Kubok: {name}",
   "dash.questsLink": "Faol: {n} — boshqarish →",
+  "rail.collapse": "Panelni yigʻish",
+  "rail.expand": "Panelni yoyish",
+  "rail.timerIdle": "Diqqat taymeri",
+  "rail.timerOpen": "Taymerni ochish",
 };

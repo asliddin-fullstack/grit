@@ -51,7 +51,7 @@ test("switching to Russian changes the app at once and syncs", async ({
 }) => {
   const dialog = await openSettings(page, "Language");
   await dialog.getByRole("radio", { name: /Русский/ }).click();
-  await expect(page.getByRole("link", { name: "ПРИВЫЧКИ" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Привычки" }).first()).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
   await expectRemote(backend, (s) => (st(s).settings as { language?: string }).language === "ru");
   // This browser remembers it too, so the sign-in page shows Russian after signing out.
@@ -84,7 +84,7 @@ test.describe("an account saved with a language Grit no longer offers", () => {
     remoteState: baseState({ quests: [quest("Kept quest")], settings: { language: "es" } }),
   });
   test("shows English", async ({ signedIn: page }) => {
-    await expect(page.getByRole("link", { name: "HABITS" }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "Habits" }).first()).toBeVisible();
   });
 });
 

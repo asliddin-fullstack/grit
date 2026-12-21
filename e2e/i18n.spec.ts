@@ -45,7 +45,7 @@ test.use({
   }),
 });
 
-for (const path of ["/", "/habits", "/quests", "/library", "/shop", "/timer", "/trophies"]) {
+for (const path of ["/", "/habits", "/quests", "/library", "/shop", "/trophies"]) {
   test(`${path} shows no English UI in Russian`, async ({ signedIn: page }) => {
     await openApp(page, path);
     // The dashboard has no page title, only the hero name; the word check below still covers it.

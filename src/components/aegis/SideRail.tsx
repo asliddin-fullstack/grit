@@ -1,5 +1,17 @@
 import { useEffect, useState } from "react";
-import { House, ListChecks, Menu, ScrollText, Timer } from "lucide-react";
+import {
+  BookOpen,
+  House,
+  ListChecks,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ScrollText,
+  Settings,
+  Store,
+  Timer,
+  Trophy,
+} from "lucide-react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { aegis, formatElapsed, onTrophyUnlocked, useAegis } from "@/lib/aegis/store";
 import { ATTR_META } from "@/lib/aegis/types";
@@ -7,31 +19,45 @@ import { Modal } from "./Modal";
 import { SyncIndicator } from "./SyncIndicator";
 import { CommandPalette } from "./CommandPalette";
 import { useShortcuts } from "@/hooks/use-shortcuts";
-import { openDialog } from "@/lib/aegis/ui-events";
+import { onOpenDialog, openDialog } from "@/lib/aegis/ui-events";
+import { SettingsDialog } from "./SettingsDialog";
+import { TimerDialog } from "./TimerDialog";
 import type { MessageKey } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/react";
 import { LanguageSwitch } from "./LanguageSwitch";
 
-const nav: Array<{ to: string; label: MessageKey }> = [
-  { to: "/", label: "nav.dashboard" },
-  { to: "/quests", label: "nav.quests" },
-  { to: "/habits", label: "nav.habits" },
-  { to: "/library", label: "nav.library" },
-  { to: "/shop", label: "nav.shop" },
-  { to: "/timer", label: "nav.timer" },
-  { to: "/trophies", label: "nav.trophies" },
+const nav: Array<{ to: string; label: MessageKey; Icon: typeof House }> = [
+  { to: "/", label: "nav.dashboard", Icon: House },
+  { to: "/quests", label: "nav.quests", Icon: ScrollText },
+  { to: "/habits", label: "nav.habits", Icon: ListChecks },
+  { to: "/library", label: "nav.library", Icon: BookOpen },
+  { to: "/shop", label: "nav.shop", Icon: Store },
+  { to: "/trophies", label: "nav.trophies", Icon: Trophy },
 ];
 
-const bottomNav: Array<{
-  to: "/" | "/habits" | "/quests" | "/timer";
-  label: MessageKey;
-  Icon: typeof House;
-}> = [
-  { to: "/", label: "navShort.home", Icon: House },
-  { to: "/habits", label: "navShort.habits", Icon: ListChecks },
-  { to: "/quests", label: "navShort.quests", Icon: ScrollText },
-  { to: "/timer", label: "navShort.timer", Icon: Timer },
-];
+const bottomNav: Array<{ to: "/" | "/habits" | "/quests"; label: MessageKey; Icon: typeof House }> =
+  [
+    { to: "/", label: "navShort.home", Icon: House },
+    { to: "/habits", label: "navShort.habits", Icon: ListChecks },
+    { to: "/quests", label: "navShort.quests", Icon: ScrollText },
+  ];
+
+const RAIL_KEY = "grit.rail";
+
+/** Desktop rail width: "full" shows labels and the tagline, "compact" shows icons only. */
+function useRailCompact(): [boolean, (v: boolean) => void] {
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    setCompact(localStorage.getItem(RAIL_KEY) === "compact");
+  }, []);
+  return [
+    compact,
+    (v) => {
+      setCompact(v);
+      localStorage.setItem(RAIL_KEY, v ? "compact" : "full");
+    },
+  ];
+}
 
 export function SideRail() {
   const state = useAegis();
@@ -40,6 +66,8 @@ export function SideRail() {
   const [trophyQueue, setTrophyQueue] = useState<string[]>([]);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [compact, setCompact] = useRailCompact();
   const navigate = useNavigate();
   const { t } = useT();
 
@@ -48,6 +76,8 @@ export function SideRail() {
     const id = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(id);
   }, [state.timer]);
+
+  useEffect(() => onOpenDialog("settings", () => setSettingsOpen(true)), []);
 
   useEffect(() => {
     return onTrophyUnlocked((title) => {
@@ -96,108 +126,95 @@ export function SideRail() {
 
   const elapsed = state.timer ? now - state.timer.startedAt : 0;
   const attrColor = state.timer ? ATTR_META[state.timer.attribute].color : "var(--dota-gold)";
+  const timerText = state.timer ? formatElapsed(elapsed) : "—:—";
 
-  const railContent = (
+  const railContent = (small: boolean) => (
     <>
-      <div className="mb-2">
-        <Link to="/" className="block">
-          <h1 className="font-display text-2xl font-bold tracking-widest text-dota-gold">Grit</h1>
-          <p className="text-[10px] uppercase tracking-[0.3em] text-stone-400 mt-1">
-            {t("app.tagline")}
-          </p>
+      <div className={small ? "flex flex-col items-center gap-3" : "mb-1"}>
+        <Link to="/" className="block min-w-0" aria-label={small ? "Grit" : undefined}>
+          {small ? (
+            <span className="font-display text-2xl font-bold text-dota-gold">G</span>
+          ) : (
+            <>
+              <h1 className="font-display text-2xl font-bold tracking-widest text-dota-gold">
+                Grit
+              </h1>
+              <p className="mt-1 truncate whitespace-nowrap text-[11px] text-stone-400">
+                {t("app.tagline")}
+              </p>
+            </>
+          )}
         </Link>
-        <div className="mt-2 flex items-center justify-between gap-2">
-          <SyncIndicator />
+        <div
+          className={
+            small
+              ? "flex flex-col items-center gap-2"
+              : "mt-3 flex items-center justify-between gap-2"
+          }
+        >
+          <SyncIndicator compact={small} />
           <LanguageSwitch />
         </div>
       </div>
 
       <div className="flex flex-col gap-1">
-        {nav.map((item) => {
-          const active = pathname === item.to;
+        {nav.map(({ to, label, Icon }) => {
+          const active = pathname === to;
           return (
             <Link
-              key={item.to}
-              to={item.to}
-              className={`flex items-center gap-3 px-3 py-2.5 min-h-11 border border-transparent rounded transition-all text-sm group ${
+              key={to}
+              to={to}
+              aria-label={small ? t(label) : undefined}
+              title={small ? t(label) : undefined}
+              aria-current={active ? "page" : undefined}
+              className={`flex items-center gap-3 min-h-11 rounded border text-sm transition-colors ${
+                small ? "justify-center px-0" : "px-3"
+              } ${
                 active
                   ? "bg-dota-panel border-dota-gold/40 text-dota-gold"
-                  : "bg-dota-panel/40 hover:bg-dota-panel hover:border-dota-gold/30"
+                  : "border-transparent text-stone-300 hover:bg-dota-panel hover:text-dota-gold"
               }`}
             >
-              <div
-                className={`w-2 h-2 shrink-0 rounded-full ${
-                  active ? "bg-dota-gold shadow-[0_0_8px_#C2A676]" : "bg-stone-700"
-                }`}
-              />
-              <span
-                className={`font-display tracking-wider text-xs flex-1 min-w-0 truncate ${
-                  active ? "" : "group-hover:text-dota-gold"
-                }`}
-              >
-                {t(item.label).toUpperCase()}
-              </span>
+              <Icon className="size-4 shrink-0" aria-hidden />
+              {small ? null : <span className="min-w-0 flex-1 truncate">{t(label)}</span>}
             </Link>
           );
         })}
       </div>
 
-      <div className="mt-auto flex flex-col gap-3">
-        <div
-          className="p-4 bg-dota-panel/40 border border-dota-border rounded-lg"
-          style={{ boxShadow: state.timer ? `0 0 24px -10px ${attrColor}` : undefined }}
+      <div className="mt-auto flex flex-col gap-1">
+        <button
+          type="button"
+          onClick={() => openDialog("timer")}
+          aria-label={t("rail.timerOpen")}
+          title={t("rail.timerOpen")}
+          className={`flex items-center gap-3 min-h-11 rounded border text-sm transition-colors hover:bg-dota-panel ${
+            small ? "justify-center px-0" : "px-3"
+          } ${state.timer ? "border-current" : "border-dota-border text-stone-300 hover:text-dota-gold"}`}
+          style={state.timer ? { color: attrColor } : undefined}
         >
-          <div className="flex justify-between items-center mb-2 gap-2">
-            <span className="text-[10px] font-bold text-stone-400 tracking-tighter uppercase">
-              {t("nav.timer")}
-            </span>
-            <span
-              className="text-xs font-mono tabular-nums"
-              style={{ color: state.timer ? attrColor : "var(--muted-foreground)" }}
-            >
-              {state.timer ? formatElapsed(elapsed) : "—:—"}
-            </span>
-          </div>
-          <div className="h-1 bg-stone-800 rounded-full overflow-hidden">
-            <div
-              className="h-full transition-all"
-              style={{
-                width: state.timer ? `${((elapsed / 60000) % 60) * (100 / 60)}%` : "0%",
-                background: attrColor,
-                boxShadow: state.timer ? `0 0 8px ${attrColor}` : undefined,
-              }}
-            />
-          </div>
-          <p className="text-[10px] text-stone-400 mt-2 uppercase tracking-wider truncate">
-            {state.timer
-              ? t("rail.trackingAttr", { attr: ATTR_META[state.timer.attribute].full })
-              : t("rail.noSession")}
-          </p>
-          {state.timer ? (
-            <div className="mt-3 flex gap-2">
-              <button
-                onClick={() => aegis.stopTimer()}
-                className="flex-1 text-[10px] uppercase tracking-widest py-2 bg-dota-gold/10 hover:bg-dota-gold/20 border border-dota-gold/40 text-dota-gold rounded transition-colors"
-              >
-                {t("rail.stop")}
-              </button>
-              <button
-                onClick={() => aegis.cancelTimer()}
-                aria-label={t("rail.cancel")}
-                className="text-[10px] uppercase tracking-widest py-2 px-3 bg-stone-800 hover:bg-stone-700 text-stone-400 rounded transition-colors"
-              >
-                ✕
-              </button>
-            </div>
-          ) : (
-            <Link
-              to="/timer"
-              className="mt-3 block text-center text-[10px] uppercase tracking-widest py-2 bg-dota-panel hover:bg-dota-panel-light border border-dota-border rounded transition-colors"
-            >
-              {t("rail.start")}
-            </Link>
+          <Timer className="size-4 shrink-0" aria-hidden />
+          {small ? null : (
+            <>
+              <span className="flex-1 truncate text-left">
+                {state.timer ? ATTR_META[state.timer.attribute].full : t("rail.timerIdle")}
+              </span>
+              <span className="font-mono text-xs tabular-nums">{timerText}</span>
+            </>
           )}
-        </div>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSettingsOpen(true)}
+          aria-label={t("settings.title")}
+          title={t("settings.title")}
+          className={`flex items-center gap-3 min-h-11 rounded border border-transparent text-sm text-stone-300 transition-colors hover:bg-dota-panel hover:text-dota-gold ${
+            small ? "justify-center px-0" : "px-3"
+          }`}
+        >
+          <Settings className="size-4 shrink-0" aria-hidden />
+          {small ? null : <span className="flex-1 text-left">{t("settings.title")}</span>}
+        </button>
       </div>
     </>
   );
@@ -205,8 +222,28 @@ export function SideRail() {
   return (
     <>
       {/* Desktop rail */}
-      <nav className="hidden lg:flex w-60 shrink-0 flex-col gap-4 p-5 border-r border-dota-border bg-dota-bg/40 sticky top-0 h-screen overflow-y-auto">
-        {railContent}
+      <nav
+        aria-label={t("nav.menu")}
+        className={`hidden lg:flex shrink-0 flex-col gap-5 border-r border-dota-border bg-dota-bg/40 sticky top-0 h-screen overflow-y-auto transition-[width] ${
+          compact ? "w-[4.5rem] px-2 py-5" : "w-60 p-5"
+        }`}
+      >
+        {railContent(compact)}
+        <button
+          type="button"
+          onClick={() => setCompact(!compact)}
+          aria-label={compact ? t("rail.expand") : t("rail.collapse")}
+          title={compact ? t("rail.expand") : t("rail.collapse")}
+          className={`flex items-center min-h-9 rounded text-stone-500 hover:text-dota-gold ${
+            compact ? "justify-center" : "justify-end px-2"
+          }`}
+        >
+          {compact ? (
+            <PanelLeftOpen className="size-4" aria-hidden />
+          ) : (
+            <PanelLeftClose className="size-4" aria-hidden />
+          )}
+        </button>
       </nav>
 
       {/* Mobile / tablet top bar */}
@@ -219,22 +256,25 @@ export function SideRail() {
         <div className="shrink-0 flex items-center gap-2">
           <SyncIndicator compact />
           <LanguageSwitch />
-          <Link
-            to="/timer"
+          <button
+            type="button"
+            onClick={() => openDialog("timer")}
+            aria-label={t("rail.timerOpen")}
             className="shrink-0 flex items-center gap-2 rounded-full border border-dota-border bg-dota-panel/60 px-3 h-9"
             style={{ borderColor: state.timer ? attrColor : undefined }}
           >
-            <span
-              className="h-2 w-2 rounded-full"
-              style={{ background: state.timer ? attrColor : "var(--muted-foreground)" }}
+            <Timer
+              className="size-3.5"
+              aria-hidden
+              style={{ color: state.timer ? attrColor : "var(--muted-foreground)" }}
             />
             <span
               className="font-mono text-xs tabular-nums"
               style={{ color: state.timer ? attrColor : "var(--muted-foreground)" }}
             >
-              {state.timer ? formatElapsed(elapsed) : "—:—"}
+              {timerText}
             </span>
-          </Link>
+          </button>
         </div>
       </header>
 
@@ -250,7 +290,7 @@ export function SideRail() {
               key={to}
               to={to}
               aria-current={active ? "page" : undefined}
-              className={`flex flex-col items-center justify-center gap-1 min-h-14 text-[10px] tracking-wide transition-colors ${
+              className={`flex flex-col items-center justify-center gap-1 min-h-14 text-[11px] transition-colors ${
                 active ? "text-dota-gold" : "text-stone-400 hover:text-stone-200"
               }`}
             >
@@ -261,9 +301,20 @@ export function SideRail() {
         })}
         <button
           type="button"
+          onClick={() => openDialog("timer")}
+          className="flex flex-col items-center justify-center gap-1 min-h-14 text-[11px] text-stone-400 hover:text-stone-200"
+          style={state.timer ? { color: attrColor } : undefined}
+        >
+          <Timer className="size-5" aria-hidden />
+          <span className="max-w-full truncate px-1 tabular-nums">
+            {state.timer ? timerText : t("navShort.timer")}
+          </span>
+        </button>
+        <button
+          type="button"
           onClick={() => setDrawerOpen(true)}
           aria-haspopup="dialog"
-          className="flex flex-col items-center justify-center gap-1 min-h-14 text-[10px] tracking-wide text-stone-400 hover:text-stone-200"
+          className="flex flex-col items-center justify-center gap-1 min-h-14 text-[11px] text-stone-400 hover:text-stone-200"
         >
           <Menu className="size-5" aria-hidden />
           <span>{t("navShort.more")}</span>
@@ -279,7 +330,7 @@ export function SideRail() {
           overlayClassName="lg:hidden fixed inset-0 z-50 flex bg-black/70 animate-in fade-in"
           className="relative flex w-[82vw] max-w-xs flex-col gap-4 overflow-y-auto border-r border-dota-border bg-dota-bg p-5 outline-none animate-in slide-in-from-left"
         >
-          <div className="flex flex-1 flex-col gap-4">
+          <div className="flex flex-1 flex-col gap-5">
             <button
               onClick={() => setDrawerOpen(false)}
               aria-label={t("nav.close")}
@@ -287,11 +338,13 @@ export function SideRail() {
             >
               ✕
             </button>
-            {railContent}
+            {railContent(false)}
           </div>
         </Modal>
       ) : null}
 
+      <TimerDialog />
+      <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
 
       {trophyToast ? (

@@ -16,16 +16,7 @@ export default async function globalSetup(config: FullConfig) {
     const page = await context.newPage();
     await page.goto("/auth", { timeout: 120_000 });
     await seedSession(context, backend);
-    for (const path of [
-      "/",
-      "/habits",
-      "/quests",
-      "/library",
-      "/shop",
-      "/timer",
-      "/trophies",
-      "/",
-    ]) {
+    for (const path of ["/", "/habits", "/quests", "/library", "/shop", "/trophies", "/"]) {
       await page.goto(path, { timeout: 120_000 });
       await page.waitForLoadState("networkidle", { timeout: 60_000 }).catch(() => undefined);
       await page.waitForTimeout(500);

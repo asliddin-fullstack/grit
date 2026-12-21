@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useNavigate } from "@tanstack/react-router";
 import { Modal } from "./Modal";
 import { useT } from "@/lib/i18n/react";
+import { openDialog } from "@/lib/aegis/ui-events";
 import type { MessageKey } from "@/lib/i18n";
 
 const ROUTES = [
@@ -14,6 +15,12 @@ const ROUTES = [
   { to: "/timer", id: "timer" },
   { to: "/trophies", id: "trophies" },
 ] as const;
+
+// The timer is a dialog, not a page: open it where the user already is.
+function go(nav: ReturnType<typeof useNavigate>, to: string) {
+  if (to === "/timer") openDialog("timer");
+  else void nav({ to });
+}
 
 export function CommandPalette({
   open,
@@ -62,7 +69,7 @@ export function CommandPalette({
         if (choice) {
           e.preventDefault();
           onOpenChange(false);
-          nav({ to: choice.to });
+          go(nav, choice.to);
         }
       }
     }
@@ -101,7 +108,7 @@ export function CommandPalette({
                   onMouseEnter={() => setIdx(i)}
                   onClick={() => {
                     onOpenChange(false);
-                    nav({ to: r.to });
+                    go(nav, r.to);
                   }}
                   className={`w-full text-left px-4 py-2 flex justify-between items-center text-sm ${
                     i === idx ? "bg-dota-gold/15 text-dota-gold" : "text-foreground/80"

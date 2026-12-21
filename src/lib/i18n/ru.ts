@@ -419,4 +419,8 @@ export const ru: Messages = {
   "app.loading": "Загружаем вашего героя…",
   "trophy.toast": "🏆 Трофей: {name}",
   "dash.questsLink": "Активных: {n} — открыть →",
+  "rail.collapse": "Свернуть панель",
+  "rail.expand": "Развернуть панель",
+  "rail.timerIdle": "Таймер фокуса",
+  "rail.timerOpen": "Открыть таймер",
 };

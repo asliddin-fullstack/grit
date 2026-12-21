@@ -27,7 +27,7 @@ const st = (s: Json) => s as S;
 test.use({ remoteState: baseState({ habits: [READ, WALK], shop: [SNACK] }) });
 
 test.beforeEach(async ({ signedIn: page }) => {
-  await navTo(page, "HABITS");
+  await navTo(page, "Habits");
   await expect(page.getByRole("heading", { name: "Habits", level: 1 })).toBeVisible();
 });
 
@@ -56,7 +56,7 @@ test("check then uncheck pays and fully refunds (XP and coins unchanged)", async
   await expectRemote(backend, (s) => st(s).hero.xp.vit === 0 && st(s).coins.bronze === 0);
   expect(st(backend.remoteState()!).habitLogs[dayKey()]).toBeUndefined();
 
-  await navTo(page, "DASHBOARD");
+  await navTo(page, "Dashboard");
   await expect(page.getByText("0 total •")).toBeVisible();
 });
 
@@ -133,10 +133,10 @@ test("heatmap selects a day without toggling anything; the row then toggles that
 test("unchecking is refused once the reward coins were spent", async ({ page, backend }) => {
   const row = page.getByRole("group", { name: READ.name as string });
   await row.getByRole("button", { name: "Check" }).click();
-  await navTo(page, "SHOP");
+  await navTo(page, "Shop");
   await page.getByRole("button", { name: "Purchase" }).click();
   await expect(page.getByText("Acquired: Snack")).toBeVisible();
-  await navTo(page, "HABITS");
+  await navTo(page, "Habits");
   await row.getByRole("button", { name: "Uncheck" }).click();
   await expect(page.getByText("Can't undo: not enough bronze coins to refund")).toBeVisible();
   await expect(row.getByRole("button", { name: "Uncheck" })).toBeVisible();

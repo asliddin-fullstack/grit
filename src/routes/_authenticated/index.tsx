@@ -13,7 +13,6 @@ import { GoalsPanel } from "@/components/aegis/GoalsPanel";
 import { QuestCard } from "@/components/aegis/QuestCard";
 import { RankMedal } from "@/components/aegis/RankMedal";
 import { Coin } from "@/components/aegis/Coin";
-import { SettingsDialog, SettingsButton } from "@/components/aegis/SettingsDialog";
 import { dateLocale } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/")({
@@ -32,7 +31,6 @@ export const Route = createFileRoute("/_authenticated/")({
 function Dashboard() {
   const { t, lang } = useT();
   const state = useAegis();
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const total = totalXp(state.hero);
   const lvl = levelProgress(total);
   const rank = rankForLevel(lvl.level);
@@ -43,10 +41,6 @@ function Dashboard() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-10 flex flex-col gap-8 max-w-7xl relative">
-      <div className="absolute top-4 right-4 sm:top-6 sm:right-6 lg:top-10 lg:right-10 z-10">
-        <SettingsButton onClick={() => setSettingsOpen(true)} />
-      </div>
-
       <header className="flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-8 pr-14">
         <div className="relative shrink-0">
           <div className="size-24 sm:size-32 rounded-lg overflow-hidden border-2 border-dota-gold/50 shadow-2xl relative z-10 bg-stone-900 grid place-items-center">
@@ -132,8 +126,6 @@ function Dashboard() {
       </div>
 
       <AttributeGrid />
-
-      <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </div>
   );
 }

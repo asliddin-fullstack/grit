@@ -24,7 +24,7 @@ test.use({
 });
 
 test.beforeEach(async ({ signedIn: page }) => {
-  await navTo(page, "SHOP");
+  await navTo(page, "Shop");
   await expect(page.getByRole("heading", { name: "Shop", level: 1 })).toBeVisible();
 });
 

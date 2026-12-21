@@ -22,7 +22,7 @@ test.describe("quest log", () => {
   test.use({ remoteState: baseState({ quests: [ESSAY, DISHES] }) });
 
   test.beforeEach(async ({ signedIn: page }) => {
-    await navTo(page, "QUEST LOG");
+    await navTo(page, "Quest Log");
     await expect(page.getByRole("heading", { name: "Quest Log", level: 1 })).toBeVisible();
   });
 
@@ -102,13 +102,13 @@ test.describe("trophies", () => {
     signedIn: page,
     backend,
   }) => {
-    await navTo(page, "TROPHY WALL");
+    await navTo(page, "Trophy Wall");
     const tile = page
       .locator(".metallic-bevel")
       .filter({ has: page.getByRole("heading", { name: "10 Quests Forged" }) });
     await expect(tile).toContainText("🔒");
 
-    await navTo(page, "QUEST LOG");
+    await navTo(page, "Quest Log");
     await card(page, TENTH.title as string)
       .getByRole("button", { name: "Claim" })
       .click();
@@ -117,7 +117,7 @@ test.describe("trophies", () => {
       (s.trophies as Array<{ id: string }>).some((t) => t.id === "quests-10"),
     );
 
-    await navTo(page, "TROPHY WALL");
+    await navTo(page, "Trophy Wall");
     await expect(tile).toContainText("🏆");
   });
 });
