@@ -44,3 +44,34 @@ test("theme and font apply to the document and sync", async ({ signedIn: page, b
     (s) => st(s).settings.theme === "parchment" && st(s).settings.font === "modern",
   );
 });
+
+test("switching to Russian changes the app at once and syncs", async ({
+  signedIn: page,
+  backend,
+}) => {
+  const dialog = await openSettings(page, "language");
+  await dialog.getByRole("radio", { name: /Русский/ }).click();
+  await expect(page.getByRole("link", { name: "ПРИВЫЧКИ" }).first()).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "ru");
+  await expectRemote(backend, (s) => (st(s).settings as { language?: string }).language === "ru");
+  // This browser remembers it too, so the sign-in page shows Russian after signing out.
+  expect(await page.evaluate(() => localStorage.getItem("grit.lang"))).toBe("ru");
+});
+
+test.describe("an account saved with a language Grit no longer offers", () => {
+  test.use({
+    remoteState: baseState({ quests: [quest("Kept quest")], settings: { language: "es" } }),
+  });
+  test("shows English", async ({ signedIn: page }) => {
+    await expect(page.getByRole("link", { name: "HABITS" }).first()).toBeVisible();
+  });
+});
+
+test("the sign-in page switches language without signing in", async ({ page }) => {
+  await page.goto("/auth");
+  await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+  await page.getByRole("radio", { name: "Oʻzbekcha" }).click();
+  await expect(page.getByRole("button", { name: "Google orqali kirish" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Google orqali kirish" })).toBeVisible();
+});

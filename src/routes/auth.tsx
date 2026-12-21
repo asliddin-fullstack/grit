@@ -1,30 +1,28 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { LANGS, setLocalLang, type MessageKey } from "@/lib/i18n";
+import { fill, useT } from "@/lib/i18n/react";
 
 type AuthSearch = { error?: string };
 
-const LINK_EXPIRED =
-  "This sign-in link has expired or was opened in a different browser. Request a new one.";
-const GENERIC_AUTH_ERROR = "Sign-in failed. Please try again.";
-
 // Known Supabase / OAuth error codes → fixed copy. The raw query value is never rendered.
-const AUTH_ERROR_MESSAGES: Record<string, string> = {
-  link_invalid: LINK_EXPIRED,
-  otp_expired: LINK_EXPIRED,
-  flow_state_expired: LINK_EXPIRED,
-  flow_state_not_found: LINK_EXPIRED,
-  bad_code_verifier: LINK_EXPIRED,
-  access_denied: "Sign-in was cancelled.",
-  signup_disabled: "New sign-ups are currently disabled.",
-  email_not_confirmed: "Please confirm your email address first.",
-  user_banned: "This account has been disabled.",
+const AUTH_ERROR_MESSAGES: Record<string, MessageKey> = {
+  link_invalid: "auth.err.linkExpired",
+  otp_expired: "auth.err.linkExpired",
+  flow_state_expired: "auth.err.linkExpired",
+  flow_state_not_found: "auth.err.linkExpired",
+  bad_code_verifier: "auth.err.linkExpired",
+  access_denied: "auth.err.cancelled",
+  signup_disabled: "auth.err.signupDisabled",
+  email_not_confirmed: "auth.err.confirmEmail",
+  user_banned: "auth.err.banned",
 };
 
-function authErrorMessage(code: string): string {
+function authErrorKey(code: string): MessageKey {
   return Object.prototype.hasOwnProperty.call(AUTH_ERROR_MESSAGES, code)
     ? AUTH_ERROR_MESSAGES[code]
-    : GENERIC_AUTH_ERROR;
+    : "auth.err.generic";
 }
 
 type MagicLinkState =
@@ -62,6 +60,7 @@ function AuthPage() {
   const [googleError, setGoogleError] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [magic, setMagic] = useState<MagicLinkState>({ kind: "idle" });
+  const { t, lang } = useT();
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -78,7 +77,7 @@ function AuthPage() {
     });
     // On success the browser navigates away to Google; only errors land here.
     if (error) {
-      setGoogleError(error.message || "Google sign-in failed");
+      setGoogleError(error.message || t("auth.err.google"));
       setGoogleBusy(false);
     }
   }
@@ -93,7 +92,7 @@ function AuthPage() {
       options: { emailRedirectTo: redirectUrl(), shouldCreateUser: true },
     });
     if (error) {
-      setMagic({ kind: "error", message: error.message || "Could not send the sign-in link" });
+      setMagic({ kind: "error", message: error.message || t("auth.err.send") });
       return;
     }
     setMagic({ kind: "sent", email: target });
@@ -102,18 +101,35 @@ function AuthPage() {
   const sending = magic.kind === "sending";
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-dota-bg px-4">
+    <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-dota-bg px-4 py-8">
+      <div role="radiogroup" aria-label={t("lang.choose")} className="flex gap-1">
+        {LANGS.map((l) => (
+          <button
+            key={l.code}
+            type="button"
+            role="radio"
+            aria-checked={lang === l.code}
+            aria-label={l.label}
+            onClick={() => setLocalLang(l.code)}
+            className={`min-w-11 min-h-9 px-2 text-xs tracking-widest rounded border transition-colors ${
+              lang === l.code
+                ? "border-dota-gold/60 text-dota-gold bg-dota-gold/10"
+                : "border-dota-border text-stone-400 hover:text-dota-gold"
+            }`}
+          >
+            {l.short}
+          </button>
+        ))}
+      </div>
       <div className="w-full max-w-sm bg-dota-panel/60 border border-dota-border rounded-lg p-8 flex flex-col items-center gap-6 text-center">
         <div>
           <h1 className="font-display text-3xl text-dota-gold tracking-widest">Grit</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Sign in to forge your hero. Your progress is saved to your account.
-          </p>
+          <p className="mt-2 text-sm text-muted-foreground">{t("auth.subtitle")}</p>
         </div>
 
         {redirectError ? (
           <p role="alert" className="text-xs text-destructive">
-            {authErrorMessage(redirectError)}
+            {t(authErrorKey(redirectError))}
           </p>
         ) : null}
 
@@ -123,7 +139,7 @@ function AuthPage() {
           disabled={googleBusy}
           className="w-full px-4 py-3 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded disabled:opacity-50"
         >
-          {googleBusy ? "Opening Google…" : "Continue with Google"}
+          {googleBusy ? t("auth.googleBusy") : t("auth.google")}
         </button>
         {googleError ? (
           <p role="alert" className="text-xs text-destructive">
@@ -133,31 +149,30 @@ function AuthPage() {
 
         <div className="w-full flex items-center gap-3 text-[10px] uppercase tracking-widest text-muted-foreground">
           <span className="h-px flex-1 bg-dota-border" />
-          or
+          {t("auth.or")}
           <span className="h-px flex-1 bg-dota-border" />
         </div>
 
         {magic.kind === "sent" ? (
           <div role="status" className="w-full flex flex-col gap-3">
             <p className="text-sm text-foreground">
-              Check your inbox. We sent a sign-in link to{" "}
-              <span className="text-dota-gold">{magic.email}</span>.
+              {fill(t("auth.sent"), {
+                email: <span className="text-dota-gold">{magic.email}</span>,
+              })}
             </p>
-            <p className="text-xs text-muted-foreground">
-              Open it in this browser to finish signing in.
-            </p>
+            <p className="text-xs text-muted-foreground">{t("auth.openHere")}</p>
             <button
               type="button"
               onClick={() => setMagic({ kind: "idle" })}
               className="text-xs uppercase tracking-widest font-display text-muted-foreground hover:text-dota-gold"
             >
-              Use a different email
+              {t("auth.otherEmail")}
             </button>
           </div>
         ) : (
           <form onSubmit={sendMagicLink} className="w-full flex flex-col gap-3">
             <label htmlFor="auth-email" className="sr-only">
-              Email address
+              {t("auth.emailLabel")}
             </label>
             <input
               id="auth-email"
@@ -175,7 +190,7 @@ function AuthPage() {
               disabled={sending || !email.trim()}
               className="w-full px-4 py-3 text-xs uppercase tracking-widest font-display border border-dota-border hover:border-dota-gold/50 text-foreground rounded disabled:opacity-50"
             >
-              {sending ? "Sending link…" : "Email me a sign-in link"}
+              {sending ? t("auth.sending") : t("auth.sendLink")}
             </button>
             {magic.kind === "error" ? (
               <p role="alert" className="text-xs text-destructive">
@@ -186,15 +201,18 @@ function AuthPage() {
         )}
 
         <p className="text-[11px] text-muted-foreground">
-          By continuing, you agree to the{" "}
-          <Link to="/terms" className="underline hover:text-dota-gold">
-            Terms of Service
-          </Link>{" "}
-          and{" "}
-          <Link to="/privacy" className="underline hover:text-dota-gold">
-            Privacy Policy
-          </Link>
-          .
+          {fill(t("auth.agree"), {
+            terms: (
+              <Link to="/terms" className="underline hover:text-dota-gold">
+                {t("auth.terms")}
+              </Link>
+            ),
+            privacy: (
+              <Link to="/privacy" className="underline hover:text-dota-gold">
+                {t("auth.privacy")}
+              </Link>
+            ),
+          })}
         </p>
       </div>
     </div>

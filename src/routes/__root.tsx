@@ -15,7 +15,7 @@ import appCss from "../styles.css?url";
 import { SideRail } from "../components/aegis/SideRail";
 import { disconnectCloud, useAegis } from "../lib/aegis/store";
 import { supabase } from "../integrations/supabase/client";
-import { initLanguage } from "../components/aegis/LanguageSection";
+import { useLangSync } from "../lib/i18n/react";
 import { LevelUpOverlay } from "../components/aegis/LevelUpOverlay";
 
 function NotFoundComponent() {
@@ -96,7 +96,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;600;700&family=Karla:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&family=Bebas+Neue&family=Barlow:wght@400;500;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;600;700&family=Karla:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&family=Bebas+Neue&family=Oswald:wght@500;700&family=Barlow:wght@400;500;700&display=swap",
       },
     ],
   }),
@@ -135,10 +135,7 @@ function RootComponent() {
     document.documentElement.dataset.font = state.settings.font ?? "cinzel";
   }, [state.settings.theme, state.settings.font]);
 
-  useEffect(() => {
-    initLanguage(state.settings.language);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  useLangSync();
 
   // React to sign-in/sign-out without a page reload.
   useEffect(() => {

@@ -47,15 +47,15 @@
 }
 
 :root {
-  --font-heading: "Cinzel", serif;
+  --font-heading: "Cinzel", "Cormorant Garamond", serif;
   --font-body: "Inter", system-ui, sans-serif;
 }
 
-[data-font="cinzel"] { --font-heading: "Cinzel", serif; --font-body: "Inter", system-ui, sans-serif; }
+[data-font="cinzel"] { --font-heading: "Cinzel", "Cormorant Garamond", serif; --font-body: "Inter", system-ui, sans-serif; }
 [data-font="modern"] { --font-heading: "Inter", system-ui, sans-serif; --font-body: "Inter", system-ui, sans-serif; }
-[data-font="serif"] { --font-heading: "Cormorant Garamond", serif; --font-body: "Karla", system-ui, sans-serif; }
+[data-font="serif"] { --font-heading: "Cormorant Garamond", serif; --font-body: "Karla", "Inter", system-ui, sans-serif; }
 [data-font="mono"] { --font-heading: "JetBrains Mono", monospace; --font-body: "Inter", system-ui, sans-serif; }
-[data-font="display"] { --font-heading: "Bebas Neue", sans-serif; --font-body: "Barlow", system-ui, sans-serif; }
+[data-font="display"] { --font-heading: "Bebas Neue", "Oswald", sans-serif; --font-body: "Barlow", "Inter", system-ui, sans-serif; }
 
 :root,
 [data-theme="stone"] {

@@ -7,15 +7,17 @@ import { SyncIndicator } from "./SyncIndicator";
 import { CommandPalette } from "./CommandPalette";
 import { useShortcuts } from "@/hooks/use-shortcuts";
 import { openDialog } from "@/lib/aegis/ui-events";
+import type { MessageKey } from "@/lib/i18n";
+import { useT } from "@/lib/i18n/react";
 
-const nav: Array<{ to: string; label: string }> = [
-  { to: "/", label: "Dashboard" },
-  { to: "/quests", label: "Quest Log" },
-  { to: "/habits", label: "Habits" },
-  { to: "/library", label: "Library" },
-  { to: "/shop", label: "Shop" },
-  { to: "/timer", label: "Focus Timer" },
-  { to: "/trophies", label: "Trophy Wall" },
+const nav: Array<{ to: string; label: MessageKey }> = [
+  { to: "/", label: "nav.dashboard" },
+  { to: "/quests", label: "nav.quests" },
+  { to: "/habits", label: "nav.habits" },
+  { to: "/library", label: "nav.library" },
+  { to: "/shop", label: "nav.shop" },
+  { to: "/timer", label: "nav.timer" },
+  { to: "/trophies", label: "nav.trophies" },
 ];
 
 export function SideRail() {
@@ -26,6 +28,7 @@ export function SideRail() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const navigate = useNavigate();
+  const { t } = useT();
 
   useEffect(() => {
     if (!state.timer) return;
@@ -87,7 +90,7 @@ export function SideRail() {
         <Link to="/" className="block">
           <h1 className="font-display text-2xl font-bold tracking-widest text-dota-gold">Grit</h1>
           <p className="text-[10px] uppercase tracking-[0.3em] text-stone-500 mt-1">
-            Build habits that stick
+            {t("app.tagline")}
           </p>
         </Link>
         <div className="mt-2">
@@ -118,7 +121,7 @@ export function SideRail() {
                   active ? "" : "group-hover:text-dota-gold"
                 }`}
               >
-                {item.label.toUpperCase()}
+                {t(item.label).toUpperCase()}
               </span>
             </Link>
           );
