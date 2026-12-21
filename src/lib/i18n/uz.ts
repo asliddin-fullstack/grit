@@ -411,4 +411,6 @@ export const uz: Messages = {
   "err.title": "Nimadir notoʻgʻri ketdi",
   "err.retry": "Qayta urinish",
   "app.loading": "Qahramoningiz yuklanmoqda…",
+  "trophy.toast": "🏆 Kubok: {name}",
+  "dash.questsLink": "Faol: {n} — boshqarish →",
 };

@@ -114,7 +114,7 @@ function Dashboard() {
                 to="/quests"
                 className="text-xs text-stone-400 hover:text-dota-gold italic transition-colors py-2"
               >
-                {openQuests.length} Active — Manage →
+                {t("dash.questsLink", { n: openQuests.length })}
               </Link>
             </div>
             <div className="flex flex-col gap-3">

@@ -417,4 +417,6 @@ export const ru: Messages = {
   "err.title": "Что-то пошло не так",
   "err.retry": "Попробовать снова",
   "app.loading": "Загружаем вашего героя…",
+  "trophy.toast": "🏆 Трофей: {name}",
+  "dash.questsLink": "Активных: {n} — открыть →",
 };

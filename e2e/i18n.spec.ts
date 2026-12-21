@@ -23,6 +23,9 @@ const ENGLISH = [
   "No active",
   "Start Session",
   "Saved",
+  "Active",
+  "Manage",
+  "All habits",
 ];
 
 test.use({

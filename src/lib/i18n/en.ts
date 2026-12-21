@@ -411,4 +411,6 @@ export const en = {
   "err.title": "Critical Hit",
   "err.retry": "Try Again",
   "app.loading": "Loading your hero…",
+  "trophy.toast": "🏆 Trophy: {name}",
+  "dash.questsLink": "{n} Active — Manage →",
 } satisfies Record<string, Message>;

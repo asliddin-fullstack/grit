@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { MoreHorizontal } from "lucide-react";
 
@@ -6,6 +6,8 @@ export interface RowMenuItem {
   label: string;
   onSelect: () => void;
   danger?: boolean;
+  /** Set on every item to make a single-choice menu (role menuitemradio). */
+  checked?: boolean;
 }
 
 /**
@@ -13,7 +15,18 @@ export interface RowMenuItem {
  * positioning so cards with overflow or transforms (sortable rows) never clip it.
  * Keyboard: Enter/Space open it, arrows move, Escape closes and returns focus.
  */
-export function RowMenu({ label, items }: { label: string; items: RowMenuItem[] }) {
+export function RowMenu({
+  label,
+  items,
+  trigger,
+  triggerClassName = "aegis-icon-btn aegis-icon-btn-hover !size-8 shrink-0",
+}: {
+  label: string;
+  items: RowMenuItem[];
+  /** Button content; defaults to the "⋯" icon. */
+  trigger?: ReactNode;
+  triggerClassName?: string;
+}) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<{ top: number; right: number } | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -33,7 +46,7 @@ export function RowMenu({ label, items }: { label: string; items: RowMenuItem[] 
 
   useEffect(() => {
     if (!open) return;
-    menuRef.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus();
+    menuRef.current?.querySelector<HTMLElement>("[role^=menuitem]")?.focus();
     const close = () => setOpen(false);
     function onPointer(e: PointerEvent) {
       const t = e.target as Node;
@@ -61,7 +74,9 @@ export function RowMenu({ label, items }: { label: string; items: RowMenuItem[] 
   function onMenuKey(e: React.KeyboardEvent) {
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
     e.preventDefault();
-    const els = Array.from(menuRef.current?.querySelectorAll<HTMLElement>("[role=menuitem]") ?? []);
+    const els = Array.from(
+      menuRef.current?.querySelectorAll<HTMLElement>("[role^=menuitem]") ?? [],
+    );
     const i = els.indexOf(document.activeElement as HTMLElement);
     const next = e.key === "ArrowDown" ? (i + 1) % els.length : (i - 1 + els.length) % els.length;
     els[next]?.focus();
@@ -81,9 +96,9 @@ export function RowMenu({ label, items }: { label: string; items: RowMenuItem[] 
           e.stopPropagation();
           setOpen((o) => !o);
         }}
-        className="aegis-icon-btn aegis-icon-btn-hover !size-8 shrink-0"
+        className={triggerClassName}
       >
-        <MoreHorizontal className="size-4" aria-hidden />
+        {trigger ?? <MoreHorizontal className="size-4" aria-hidden />}
       </button>
       {open && pos
         ? createPortal(
@@ -100,7 +115,8 @@ export function RowMenu({ label, items }: { label: string; items: RowMenuItem[] 
                 <button
                   key={item.label}
                   type="button"
-                  role="menuitem"
+                  role={item.checked === undefined ? "menuitem" : "menuitemradio"}
+                  aria-checked={item.checked}
                   onClick={(e) => {
                     e.stopPropagation();
                     setOpen(false);
@@ -112,6 +128,11 @@ export function RowMenu({ label, items }: { label: string; items: RowMenuItem[] 
                       : "text-stone-200 hover:bg-dota-gold/10 hover:text-dota-gold"
                   }`}
                 >
+                  {item.checked !== undefined ? (
+                    <span aria-hidden className="inline-block w-5 text-dota-gold">
+                      {item.checked ? "✓" : ""}
+                    </span>
+                  ) : null}
                   {item.label}
                 </button>
               ))}

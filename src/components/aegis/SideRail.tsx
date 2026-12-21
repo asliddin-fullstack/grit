@@ -10,6 +10,7 @@ import { useShortcuts } from "@/hooks/use-shortcuts";
 import { openDialog } from "@/lib/aegis/ui-events";
 import type { MessageKey } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/react";
+import { LanguageSwitch } from "./LanguageSwitch";
 
 const nav: Array<{ to: string; label: MessageKey }> = [
   { to: "/", label: "nav.dashboard" },
@@ -105,8 +106,9 @@ export function SideRail() {
             {t("app.tagline")}
           </p>
         </Link>
-        <div className="mt-2">
+        <div className="mt-2 flex items-center justify-between gap-2">
           <SyncIndicator />
+          <LanguageSwitch />
         </div>
       </div>
 
@@ -216,6 +218,7 @@ export function SideRail() {
         </Link>
         <div className="shrink-0 flex items-center gap-2">
           <SyncIndicator compact />
+          <LanguageSwitch />
           <Link
             to="/timer"
             className="shrink-0 flex items-center gap-2 rounded-full border border-dota-border bg-dota-panel/60 px-3 h-9"
@@ -293,7 +296,7 @@ export function SideRail() {
 
       {trophyToast ? (
         <div className="fixed bottom-20 lg:bottom-6 left-4 right-4 sm:right-auto sm:left-6 z-50 bg-dota-panel border-2 border-dota-gold/70 text-dota-gold px-4 py-3 rounded shadow-[0_0_30px_-5px_#C2A676] text-sm font-display uppercase tracking-wider animate-in fade-in slide-in-from-bottom-3">
-          🏆 Trophy: {trophyToast}
+          {t("trophy.toast", { name: trophyToast })}
         </div>
       ) : null}
     </>

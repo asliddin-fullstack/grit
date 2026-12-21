@@ -58,6 +58,27 @@ test("switching to Russian changes the app at once and syncs", async ({
   expect(await page.evaluate(() => localStorage.getItem("grit.lang"))).toBe("ru");
 });
 
+test("the language button in the rail switches without opening Settings", async ({
+  signedIn: page,
+  backend,
+}) => {
+  await page.getByRole("button", { name: "Language" }).first().click();
+  await page.getByRole("menuitemradio", { name: /Oʻzbekcha/ }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "uz");
+  await expect(page.getByRole("button", { name: "Til" }).first()).toContainText("UZ");
+  await expectRemote(backend, (s) => (st(s).settings as { language?: string }).language === "uz");
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  test("the top bar has the language button", async ({ signedIn: page }) => {
+    await page.getByRole("button", { name: "Language" }).click();
+    await page.getByRole("menuitemradio", { name: /Русский/ }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "ru");
+    await expect(page.getByRole("menuitemradio")).toHaveCount(0);
+  });
+});
+
 test.describe("an account saved with a language Grit no longer offers", () => {
   test.use({
     remoteState: baseState({ quests: [quest("Kept quest")], settings: { language: "es" } }),
