@@ -4,7 +4,7 @@
 
 **Goal:** Rename the app from AEGIS.OS to Grit, rename the ranks and the Dota-style page names, and remove the manual backup feature.
 
-**Architecture:** Change only the strings users can see. Internal names (`src/**/aegis/`, `useAegis`, `dota-*` tokens, the `aegis-os` worker name) stay. The per-user offline cache moves to a new key, and the old key is read as a fallback.
+**Architecture:** Change only the strings users can see. Internal names (`src/**/aegis/`, `useAegis`, `dota-*` tokens) stay; the worker and package were renamed to `grit` before the first deploy. The per-user offline cache moves to a new key, and the old key is read as a fallback.
 
 **Tech Stack:** React 19, TanStack Start, Vitest, Playwright, Supabase.
 

@@ -73,7 +73,7 @@ Supabase dashboard → **Authentication → URL Configuration**:
 - **Redirect URLs** (add each):
   - `https://<domain>/**`
   - `http://localhost:8080/**`
-  - optionally `https://aegis-os.<your-subdomain>.workers.dev/**` while testing before the
+  - optionally `https://grit.<your-subdomain>.workers.dev/**` while testing before the
     domain is attached
 
 The app sends users back to `<origin>/` after Google or a magic link; anything not listed here
@@ -105,8 +105,8 @@ npm run deploy
 
 `npm run deploy` runs `npm run build` (Vite + Nitro → `.output/`, plus
 `.wrangler/deploy/config.json` pointing Wrangler at the generated config) and then
-`wrangler deploy`. The Worker is named `aegis-os` (see `wrangler.jsonc`) and is reachable at
-`https://aegis-os.<your-subdomain>.workers.dev` after the first deploy.
+`wrangler deploy`. The Worker is named `grit` (see `wrangler.jsonc`) and is reachable at
+`https://grit.<your-subdomain>.workers.dev` after the first deploy.
 
 No runtime variables or secrets need to be set in the Cloudflare dashboard. If you change
 `.env`, redeploy — the values are baked in at build time.
@@ -117,7 +117,7 @@ Sanity check without deploying: `npm run build && npx wrangler deploy --dry-run`
 
 1. Cloudflare dashboard → **Domain Registration → Register Domains** → buy `<domain>`
    (or add an existing domain to Cloudflare and switch its nameservers).
-2. **Workers & Pages → aegis-os → Settings → Domains & Routes → Add → Custom domain** → enter
+2. **Workers & Pages → grit → Settings → Domains & Routes → Add → Custom domain** → enter
    `<domain>` (or a subdomain such as `app.<domain>`). Cloudflare creates the DNS record and TLS
    certificate automatically.
 3. Make sure steps 3 and 4 use exactly this domain (Google authorized origin, Supabase Site URL

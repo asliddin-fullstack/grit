@@ -1,4 +1,4 @@
-// Cloudflare Workers config for AEGIS.OS.
+// Cloudflare Workers config for Grit.
 //
 // `npm run build` (Nitro, preset "cloudflare-module") merges this file into
 // .output/server/wrangler.json, filling in `main` (.output/server/index.mjs) and
@@ -9,7 +9,7 @@
 // No `vars`: the only runtime config is the Supabase URL + publishable key, which are
 // inlined at build time from .env (VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY).
 {
-  "name": "aegis-os",
+  "name": "grit",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
