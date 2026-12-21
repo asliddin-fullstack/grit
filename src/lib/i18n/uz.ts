@@ -417,4 +417,11 @@ export const uz: Messages = {
   "rail.expand": "Panelni yoyish",
   "rail.timerIdle": "Diqqat taymeri",
   "rail.timerOpen": "Taymerni ochish",
+  "stats.label": "Xususiyatlar",
+  "stats.point": "{attr}: {n}-daraja · keyingisigacha {into}/{need} XP",
+  "coins.explain": "Tangalar nima?",
+  "coins.earn":
+    "Bronza odatlar, vazifalar, kitoblar va diqqat vaqti uchun beriladi: 10 XP uchun 1 bronza. Har yangi daraja 1 oltin beradi.",
+  "coins.rate": "{a} bronza = 1 kumush · {b} kumush = 1 oltin",
+  "coins.spend": "Ularni doʻkondagi mukofotlarga sarflang →",
 };

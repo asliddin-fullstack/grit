@@ -417,4 +417,11 @@ export const en = {
   "rail.expand": "Expand panel",
   "rail.timerIdle": "Focus timer",
   "rail.timerOpen": "Open focus timer",
+  "stats.label": "Attributes",
+  "stats.point": "{attr}: level {n} · {into}/{need} XP to next",
+  "coins.explain": "What are coins?",
+  "coins.earn":
+    "You earn bronze for habits, quests, books and focus time: 1 bronze per 10 XP. Each new level adds 1 gold.",
+  "coins.rate": "{a} bronze = 1 silver · {b} silver = 1 gold",
+  "coins.spend": "Spend them on rewards in the Shop →",
 } satisfies Record<string, Message>;

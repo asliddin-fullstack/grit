@@ -8,7 +8,8 @@ import { useHabitToggle } from "@/components/aegis/useHabitToggle";
 import { useT } from "@/lib/i18n/react";
 import { isImageSrc } from "@/lib/aegis/images";
 import { levelProgress, rankForLevel, totalXp } from "@/lib/aegis/leveling";
-import { AttributeGrid } from "@/components/aegis/AttributeGrid";
+import { StatStar } from "@/components/aegis/StatStar";
+import { CoinPurse } from "@/components/aegis/CoinPurse";
 import { GoalsPanel } from "@/components/aegis/GoalsPanel";
 import { QuestCard } from "@/components/aegis/QuestCard";
 import { RankMedal } from "@/components/aegis/RankMedal";
@@ -41,9 +42,9 @@ function Dashboard() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-10 flex flex-col gap-8 max-w-7xl relative">
-      <header className="flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-8 pr-14">
+      <header className="flex items-center gap-5 sm:gap-8">
         <div className="relative shrink-0">
-          <div className="size-24 sm:size-32 rounded-lg overflow-hidden border-2 border-dota-gold/50 shadow-2xl relative z-10 bg-stone-900 grid place-items-center">
+          <div className="size-16 sm:size-32 rounded-lg overflow-hidden border-2 border-dota-gold/50 shadow-2xl relative z-10 bg-stone-900 grid place-items-center">
             {isImageSrc(state.hero.avatar) ? (
               <img
                 src={state.hero.avatar}
@@ -51,28 +52,28 @@ function Dashboard() {
                 className="size-full object-cover"
               />
             ) : state.hero.avatar ? (
-              <span className="text-6xl">{state.hero.avatar}</span>
+              <span className="text-4xl sm:text-6xl">{state.hero.avatar}</span>
             ) : (
-              <span className="font-display text-5xl text-dota-gold">
+              <span className="font-display text-3xl sm:text-5xl text-dota-gold">
                 {state.hero.name.slice(0, 1)}
               </span>
             )}
           </div>
-          <div className="absolute -bottom-6 -right-6 z-20">
+          <div className="absolute -bottom-4 -right-4 sm:-bottom-6 sm:-right-6 z-20 scale-[0.6] sm:scale-100 origin-bottom-right">
             <RankMedal level={lvl.level} size={72} />
           </div>
         </div>
 
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline gap-x-4 gap-y-1 flex-wrap">
-            <h2 className="text-2xl sm:text-4xl font-display font-bold text-white tracking-tight break-words">
+            <h2 className="text-xl sm:text-4xl font-display font-bold text-white tracking-tight break-words">
               {state.hero.name}
             </h2>
             <span className="text-dota-gold/70 text-xs sm:text-sm font-medium uppercase tracking-[0.2em]">
               {t("dash.levelRank", { n: lvl.level, rank: rank.name })}
             </span>
           </div>
-          <div className="mt-4 max-w-xl">
+          <div className="mt-2 sm:mt-4 max-w-xl">
             <div className="flex flex-wrap justify-between gap-x-3 text-[10px] mb-1 px-1">
               <span className="text-stone-400">{t("dash.xp")}</span>
               <span className="text-dota-gold italic tabular-nums">
@@ -90,42 +91,43 @@ function Dashboard() {
               />
             </div>
           </div>
-          <div className="mt-4 flex gap-4 text-sm items-center">
-            <Coin tier="gold" size={22} amount={state.coins.gold} />
-            <Coin tier="silver" size={22} amount={state.coins.silver} />
-            <Coin tier="bronze" size={22} amount={state.coins.bronze} />
+          <div className="mt-2 sm:mt-4">
+            <CoinPurse coins={state.coins} />
           </div>
         </div>
+        <StatStar hero={state.hero} className="hidden lg:block w-64 shrink-0 -my-4" />
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-7 flex flex-col gap-8">
           <TodayHabits />
-          <section className="flex flex-col gap-4">
-            <div className="flex justify-between items-end border-b border-dota-border pb-2">
-              <h3 className="font-display text-xl tracking-wider text-white">{t("nav.quests")}</h3>
-              <Link
-                to="/quests"
-                className="text-xs text-stone-400 hover:text-dota-gold italic transition-colors py-2"
-              >
-                {t("dash.questsLink", { n: openQuests.length })}
-              </Link>
-            </div>
-            <div className="flex flex-col gap-3">
-              {activeQuests.length === 0 ? (
-                <p className="text-sm text-stone-400 italic p-4">{t("dash.noQuests")}</p>
-              ) : (
-                activeQuests.map((q) => <QuestCard key={q.id} quest={q} />)
-              )}
-            </div>
-          </section>
+          {openQuests.length > 0 ? (
+            <section className="flex flex-col gap-4">
+              <div className="flex justify-between items-end border-b border-dota-border pb-2">
+                <h3 className="font-display text-xl tracking-wider text-white">
+                  {t("nav.quests")}
+                </h3>
+                <Link
+                  to="/quests"
+                  className="text-xs text-stone-400 hover:text-dota-gold italic transition-colors py-2"
+                >
+                  {t("dash.questsLink", { n: openQuests.length })}
+                </Link>
+              </div>
+              <div className="flex flex-col gap-3">
+                {activeQuests.map((q) => (
+                  <QuestCard key={q.id} quest={q} />
+                ))}
+              </div>
+            </section>
+          ) : null}
         </div>
         <div className="lg:col-span-5">
           <GoalsPanel />
         </div>
       </div>
 
-      <AttributeGrid />
+      <StatStar hero={state.hero} className="lg:hidden w-full max-w-xs mx-auto" />
     </div>
   );
 }
@@ -155,7 +157,7 @@ function TodayHabits() {
     return (
       <li
         key={h.id}
-        className="flex items-center gap-3 min-h-12 px-3 rounded border border-dota-border bg-dota-panel/50"
+        className="flex items-center gap-2.5 min-h-10 px-2.5 py-1 rounded border border-dota-border bg-dota-panel/50"
       >
         <button
           type="button"
@@ -163,7 +165,7 @@ function TodayHabits() {
             if (toggle(h, today, checked)) setPopped(h.id);
           }}
           aria-label={`${checked ? t("habits.uncheck") : t("habits.check")}: ${h.name}`}
-          className={`${popped === h.id && checked ? "aegis-pop " : ""}size-7 aegis-touch shrink-0 rounded border-2 grid place-items-center text-sm transition-colors ${
+          className={`${popped === h.id && checked ? "aegis-pop " : ""}size-6 aegis-touch shrink-0 rounded border-2 grid place-items-center text-xs transition-colors ${
             checked
               ? "bg-dota-gold/20 border-dota-gold text-dota-gold"
               : "border-stone-500 hover:border-dota-gold/60"
@@ -218,7 +220,7 @@ function TodayHabits() {
           {open.length === 0 ? (
             <p className="text-sm text-dota-gold">{t("today.allDone")}</p>
           ) : null}
-          <ul className="flex flex-col gap-2">
+          <ul className="grid gap-1.5 xl:grid-cols-2">
             {open.map((h) => row(h, false))}
             {done.map((h) => row(h, true))}
           </ul>
