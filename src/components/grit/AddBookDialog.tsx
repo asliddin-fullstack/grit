@@ -56,9 +56,9 @@ export function AddBookDialog({
         onOpenChange(o);
       }}
     >
-      <DialogContent className="bg-dota-panel border-dota-border">
+      <DialogContent className="bg-grit-panel border-grit-border">
         <DialogHeader>
-          <DialogTitle className="font-display uppercase tracking-widest text-dota-gold text-sm">
+          <DialogTitle className="font-display uppercase tracking-widest text-grit-gold text-sm">
             {tr("dlg.addTome")}
           </DialogTitle>
         </DialogHeader>
@@ -85,13 +85,13 @@ export function AddBookDialog({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={tr("dlg.title")}
-            className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm"
+            className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm"
           />
           <input
             value={author}
             onChange={(e) => setAuthor(e.target.value)}
             placeholder={tr("dlg.authorOpt")}
-            className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm"
+            className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm"
           />
           <div className="grid grid-cols-2 gap-3">
             <input
@@ -100,7 +100,7 @@ export function AddBookDialog({
               value={pages}
               onChange={(e) => setPages(clampInt(e.target.value, 1, 100000, 1))}
               placeholder={tr("dlg.pages")}
-              className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm"
+              className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm"
             />
             <Select value={attribute} onValueChange={(v) => setAttribute(v as Attribute)}>
               <SelectTrigger>
@@ -126,7 +126,7 @@ export function AddBookDialog({
                 step="0.1"
                 value={xpPerPage}
                 onChange={(e) => setXpPerPage(Math.max(0, Number(e.target.value)))}
-                className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm"
+                className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm"
               />
             </label>
             <div />
@@ -135,13 +135,13 @@ export function AddBookDialog({
             value={coverUrl}
             onChange={(e) => setCoverUrl(e.target.value)}
             placeholder={tr("dlg.coverOpt")}
-            className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm"
+            className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm"
           />
           <input
             value={bookUrl}
             onChange={(e) => setBookUrl(e.target.value)}
             placeholder={tr("dlg.linkOpt")}
-            className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm"
+            className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm"
           />
           <DialogFooter>
             <button
@@ -156,7 +156,7 @@ export function AddBookDialog({
             </button>
             <button
               type="submit"
-              className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded"
+              className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-grit-gold/15 hover:bg-grit-gold/25 border border-grit-gold/50 text-grit-gold rounded"
             >
               {tr("dlg.shelve")}
             </button>

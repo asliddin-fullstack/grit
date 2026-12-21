@@ -55,9 +55,9 @@ export function BookEditDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-dota-panel border-dota-border">
+      <DialogContent className="bg-grit-panel border-grit-border">
         <DialogHeader>
-          <DialogTitle className="font-display uppercase tracking-widest text-dota-gold text-sm">
+          <DialogTitle className="font-display uppercase tracking-widest text-grit-gold text-sm">
             {tr("dlg.editTome")}
           </DialogTitle>
         </DialogHeader>
@@ -90,7 +90,7 @@ export function BookEditDialog({
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+              className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm focus:outline-none focus:border-grit-gold"
             />
           </label>
           <label className="flex flex-col gap-1">
@@ -100,7 +100,7 @@ export function BookEditDialog({
             <input
               value={author}
               onChange={(e) => setAuthor(e.target.value)}
-              className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+              className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm focus:outline-none focus:border-grit-gold"
             />
           </label>
           <div className="grid grid-cols-2 gap-3">
@@ -113,7 +113,7 @@ export function BookEditDialog({
                 min={1}
                 value={totalPages}
                 onChange={(e) => setTotalPages(clampInt(e.target.value, 1, 100000, 1))}
-                className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+                className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm focus:outline-none focus:border-grit-gold"
               />
             </label>
             <label className="flex flex-col gap-1">
@@ -125,7 +125,7 @@ export function BookEditDialog({
                 min={0}
                 value={pagesRead}
                 onChange={(e) => setPagesRead(clampInt(e.target.value, 0, 100000, 0))}
-                className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+                className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm focus:outline-none focus:border-grit-gold"
               />
             </label>
           </div>
@@ -139,7 +139,7 @@ export function BookEditDialog({
               step="0.1"
               value={xpPerPage}
               onChange={(e) => setXpPerPage(Math.max(0, Number(e.target.value)))}
-              className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+              className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm focus:outline-none focus:border-grit-gold"
             />
           </label>
           <label className="flex flex-col gap-1">
@@ -167,7 +167,7 @@ export function BookEditDialog({
               value={coverUrl}
               onChange={(e) => setCoverUrl(e.target.value)}
               placeholder="https://…"
-              className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+              className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm focus:outline-none focus:border-grit-gold"
             />
           </label>
           <label className="flex flex-col gap-1">
@@ -178,7 +178,7 @@ export function BookEditDialog({
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="https://…"
-              className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+              className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm focus:outline-none focus:border-grit-gold"
             />
           </label>
           <DialogFooter>
@@ -191,7 +191,7 @@ export function BookEditDialog({
             </button>
             <button
               type="submit"
-              className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded"
+              className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-grit-gold/15 hover:bg-grit-gold/25 border border-grit-gold/50 text-grit-gold rounded"
             >
               {tr("common.save")}
             </button>

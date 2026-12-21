@@ -87,7 +87,7 @@ export function RemindersSection() {
                   setTime(e.target.value);
                   if (saved) void turnOn(e.target.value);
                 }}
-                className="min-h-10 rounded border border-dota-border bg-dota-bg px-3 text-sm text-stone-100 tabular-nums"
+                className="min-h-10 rounded border border-grit-border bg-grit-bg px-3 text-sm text-stone-100 tabular-nums"
               >
                 {REMINDER_TIMES.map((v) => (
                   <option key={v} value={v}>
@@ -101,7 +101,7 @@ export function RemindersSection() {
                 type="button"
                 disabled={busy}
                 onClick={turnOff}
-                className={`${btn} border-dota-border text-stone-300 hover:text-red-300 hover:border-red-400/50`}
+                className={`${btn} border-grit-border text-stone-300 hover:text-red-300 hover:border-red-400/50`}
               >
                 {t("remind.off")}
               </button>
@@ -110,7 +110,7 @@ export function RemindersSection() {
                 type="button"
                 disabled={busy || support === null}
                 onClick={() => turnOn(time)}
-                className={`${btn} border-dota-gold/50 bg-dota-gold/15 text-dota-gold hover:bg-dota-gold/25`}
+                className={`${btn} border-grit-gold/50 bg-grit-gold/15 text-grit-gold hover:bg-grit-gold/25`}
               >
                 {t("remind.on")}
               </button>
@@ -121,14 +121,14 @@ export function RemindersSection() {
       </section>
 
       {install.kind ? (
-        <section className="flex flex-col gap-3 border-t border-dota-border pt-5">
+        <section className="flex flex-col gap-3 border-t border-grit-border pt-5">
           <h3 className="font-display text-base text-white">{t("install.title")}</h3>
           <p className="text-sm text-stone-400">{t("install.desc")}</p>
           {install.kind === "prompt" ? (
             <button
               type="button"
               onClick={install.install}
-              className={`${btn} self-start border-dota-gold/50 bg-dota-gold/15 text-dota-gold hover:bg-dota-gold/25`}
+              className={`${btn} self-start border-grit-gold/50 bg-grit-gold/15 text-grit-gold hover:bg-grit-gold/25`}
             >
               {t("install.button")}
             </button>

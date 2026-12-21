@@ -22,14 +22,14 @@ import { LevelUpOverlay } from "../components/grit/LevelUpOverlay";
 function NotFoundComponent() {
   const { t } = useT();
   return (
-    <div className="flex min-h-screen items-center justify-center bg-dota-bg px-4">
+    <div className="flex min-h-screen items-center justify-center bg-grit-bg px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-7xl font-display text-dota-gold">404</h1>
+        <h1 className="text-7xl font-display text-grit-gold">404</h1>
         <h2 className="mt-4 text-xl font-display text-foreground">{t("nf.title")}</h2>
         <p className="mt-2 text-sm text-muted-foreground">{t("nf.body")}</p>
         <a
           href="/"
-          className="mt-6 inline-flex items-center justify-center rounded-md bg-dota-gold/10 border border-dota-gold/40 text-dota-gold px-4 py-2 text-sm font-display tracking-widest uppercase hover:bg-dota-gold/20"
+          className="mt-6 inline-flex items-center justify-center rounded-md bg-grit-gold/10 border border-grit-gold/40 text-grit-gold px-4 py-2 text-sm font-display tracking-widest uppercase hover:bg-grit-gold/20"
         >
           {t("nf.home")}
         </a>
@@ -46,7 +46,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
     console.error("[Grit] Unhandled route error", err);
   }, [err]);
   return (
-    <div className="flex min-h-screen items-center justify-center bg-dota-bg px-4">
+    <div className="flex min-h-screen items-center justify-center bg-grit-bg px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-display text-foreground">{t("err.title")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{err.message}</p>
@@ -55,7 +55,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             router.invalidate();
             reset();
           }}
-          className="mt-6 inline-flex rounded-md bg-dota-gold/10 border border-dota-gold/40 text-dota-gold px-4 py-2 text-sm font-display uppercase tracking-widest hover:bg-dota-gold/20"
+          className="mt-6 inline-flex rounded-md bg-grit-gold/10 border border-grit-gold/40 text-grit-gold px-4 py-2 text-sm font-display uppercase tracking-widest hover:bg-grit-gold/20"
         >
           {t("err.retry")}
         </button>
@@ -162,7 +162,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="min-h-screen flex bg-dota-bg text-foreground">
+      <div className="min-h-screen flex bg-grit-bg text-foreground">
         {bare ? null : <SideRail />}
         <main
           className={`flex-1 min-w-0 [&>*]:mx-auto [&>*]:w-full ${bare ? "" : "pt-14 pb-36 lg:pt-0 lg:pb-0"}`}

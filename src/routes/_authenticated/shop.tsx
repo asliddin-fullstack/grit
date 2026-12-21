@@ -70,7 +70,7 @@ function ShopPage() {
               trigger={
                 <button
                   type="button"
-                  className={`${btn} bg-dota-gold/15 hover:bg-dota-gold/25 border-dota-gold/50 text-dota-gold`}
+                  className={`${btn} bg-grit-gold/15 hover:bg-grit-gold/25 border-grit-gold/50 text-grit-gold`}
                 >
                   {t("shop.newReward")}
                 </button>
@@ -82,7 +82,7 @@ function ShopPage() {
               trigger={
                 <button
                   type="button"
-                  className={`${btn} border-dota-border text-stone-300 hover:text-dota-gold hover:border-dota-gold/50`}
+                  className={`${btn} border-grit-border text-stone-300 hover:text-grit-gold hover:border-grit-gold/50`}
                 >
                   {t("shop.exchangeBtn")}
                 </button>
@@ -119,7 +119,7 @@ function ShopPage() {
           return (
             <div
               key={item.id}
-              className="bg-dota-panel metallic-bevel p-5 rounded flex flex-col gap-3"
+              className="bg-grit-panel metallic-bevel p-5 rounded flex flex-col gap-3"
             >
               <div className="flex justify-between items-start gap-2">
                 <h3 className="font-display text-lg text-white break-words min-w-0">{item.name}</h3>
@@ -134,7 +134,7 @@ function ShopPage() {
               {item.description ? (
                 <p className="text-xs text-stone-400">{item.description}</p>
               ) : null}
-              <div className="mt-auto flex items-center justify-between pt-3 border-t border-dota-border/50">
+              <div className="mt-auto flex items-center justify-between pt-3 border-t border-grit-border/50">
                 <span
                   className={`inline-flex items-center gap-1.5 text-xs px-2 py-1 rounded border font-bold ${TIER_COLOR[item.costTier]}`}
                 >
@@ -148,7 +148,7 @@ function ShopPage() {
                     if (r.ok) toast.success(t("shop.acquired", { name: item.name }));
                     else toast.error(r.reason ?? t("shop.failed"));
                   }}
-                  className="text-xs uppercase tracking-widest min-h-9 px-3 font-display bg-dota-gold/10 hover:bg-dota-gold/20 border border-dota-gold/40 text-dota-gold rounded transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                  className="text-xs uppercase tracking-widest min-h-9 px-3 font-display bg-grit-gold/10 hover:bg-grit-gold/20 border border-grit-gold/40 text-grit-gold rounded transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                 >
                   {t("shop.purchase")}
                 </button>
@@ -162,7 +162,7 @@ function ShopPage() {
           trigger={
             <button
               type="button"
-              className="min-h-32 rounded border-2 border-dashed border-dota-border text-sm text-stone-400 hover:text-dota-gold hover:border-dota-gold/50 transition-colors flex flex-col items-center justify-center gap-1 p-5"
+              className="min-h-32 rounded border-2 border-dashed border-grit-border text-sm text-stone-400 hover:text-grit-gold hover:border-grit-gold/50 transition-colors flex flex-col items-center justify-center gap-1 p-5"
             >
               <span className="text-2xl leading-none">+</span>
               <span>{state.shop.length === 0 ? t("shop.empty") : t("shop.newRewardTile")}</span>
@@ -206,9 +206,9 @@ function PurchaseHistory() {
   return (
     <section
       aria-labelledby="purchase-history"
-      className="rounded-lg border border-dota-border bg-dota-panel/40 overflow-hidden"
+      className="rounded-lg border border-grit-border bg-grit-panel/40 overflow-hidden"
     >
-      <div className="flex items-baseline justify-between gap-3 px-5 py-3 border-b border-dota-border">
+      <div className="flex items-baseline justify-between gap-3 px-5 py-3 border-b border-grit-border">
         <h2 id="purchase-history" className="font-display text-base text-white tracking-wide">
           {t("shop.history")}
         </h2>
@@ -220,7 +220,7 @@ function PurchaseHistory() {
         {shown.map((p) => (
           <li
             key={p.id}
-            className="flex items-center gap-3 px-5 py-2.5 border-b border-dota-border/40 last:border-0"
+            className="flex items-center gap-3 px-5 py-2.5 border-b border-grit-border/40 last:border-0"
           >
             <Coin tier={p.tier} size={20} />
             <div className="min-w-0 flex-1">
@@ -234,7 +234,7 @@ function PurchaseHistory() {
         ))}
       </ul>
       {more > 0 ? (
-        <p className="px-5 py-2 text-[11px] text-stone-500 border-t border-dota-border/40">
+        <p className="px-5 py-2 text-[11px] text-stone-500 border-t border-grit-border/40">
           {t("shop.historyMore", { n: more })}
         </p>
       ) : null}

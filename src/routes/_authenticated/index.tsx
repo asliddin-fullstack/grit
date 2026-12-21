@@ -44,7 +44,7 @@ function Dashboard() {
     <div className="p-4 sm:p-6 lg:p-10 flex flex-col gap-8 max-w-7xl relative">
       <header className="flex items-center gap-5 sm:gap-8">
         <div className="relative shrink-0">
-          <div className="size-16 sm:size-32 rounded-lg overflow-hidden border-2 border-dota-gold/50 shadow-2xl relative z-10 bg-stone-900 grid place-items-center">
+          <div className="size-16 sm:size-32 rounded-lg overflow-hidden border-2 border-grit-gold/50 shadow-2xl relative z-10 bg-stone-900 grid place-items-center">
             {isImageSrc(state.hero.avatar) ? (
               <img
                 src={state.hero.avatar}
@@ -54,7 +54,7 @@ function Dashboard() {
             ) : state.hero.avatar ? (
               <span className="text-4xl sm:text-6xl">{state.hero.avatar}</span>
             ) : (
-              <span className="font-display text-3xl sm:text-5xl text-dota-gold">
+              <span className="font-display text-3xl sm:text-5xl text-grit-gold">
                 {state.hero.name.slice(0, 1)}
               </span>
             )}
@@ -69,14 +69,14 @@ function Dashboard() {
             <h2 className="text-xl sm:text-4xl font-display font-bold text-white tracking-tight break-words">
               {state.hero.name}
             </h2>
-            <span className="text-dota-gold/70 text-xs sm:text-sm font-medium uppercase tracking-[0.2em]">
+            <span className="text-grit-gold/70 text-xs sm:text-sm font-medium uppercase tracking-[0.2em]">
               {t("dash.levelRank", { n: lvl.level, rank: rank.name })}
             </span>
           </div>
           <div className="mt-2 sm:mt-4 max-w-xl">
             <div className="flex flex-wrap justify-between gap-x-3 text-[11px] mb-1 px-1">
               <span className="text-stone-400">{t("dash.xp")}</span>
-              <span className="text-dota-gold italic tabular-nums">
+              <span className="text-grit-gold italic tabular-nums">
                 {t("dash.xpProgress", {
                   total: total.toLocaleString(dateLocale(lang)),
                   into: lvl.into,
@@ -86,7 +86,7 @@ function Dashboard() {
             </div>
             <div className="h-3 bg-stone-900 border border-stone-800 p-0.5 rounded-sm">
               <div
-                className="h-full bg-linear-to-r from-dota-gold/40 to-dota-gold rounded-xs shadow-[0_0_10px_rgba(194,166,118,0.4)] transition-all"
+                className="h-full bg-linear-to-r from-grit-gold/40 to-grit-gold rounded-xs shadow-[0_0_10px_rgba(194,166,118,0.4)] transition-all"
                 style={{ width: `${lvl.pct}%` }}
               />
             </div>
@@ -103,13 +103,13 @@ function Dashboard() {
           <TodayHabits />
           {openQuests.length > 0 ? (
             <section className="flex flex-col gap-4">
-              <div className="flex justify-between items-end border-b border-dota-border pb-2">
+              <div className="flex justify-between items-end border-b border-grit-border pb-2">
                 <h3 className="font-display text-xl tracking-wider text-white">
                   {t("nav.quests")}
                 </h3>
                 <Link
                   to="/quests"
-                  className="text-xs text-stone-400 hover:text-dota-gold italic transition-colors py-2"
+                  className="text-xs text-stone-400 hover:text-grit-gold italic transition-colors py-2"
                 >
                   {t("dash.questsLink", { n: openQuests.length })}
                 </Link>
@@ -157,7 +157,7 @@ function TodayHabits() {
     return (
       <li
         key={h.id}
-        className="flex items-center gap-2.5 min-h-10 px-2.5 py-1 rounded border border-dota-border bg-dota-panel/50"
+        className="flex items-center gap-2.5 min-h-10 px-2.5 py-1 rounded border border-grit-border bg-grit-panel/50"
       >
         <button
           type="button"
@@ -167,8 +167,8 @@ function TodayHabits() {
           aria-label={`${checked ? t("habits.uncheck") : t("habits.check")}: ${h.name}`}
           className={`${popped === h.id && checked ? "grit-pop " : ""}size-6 grit-touch shrink-0 rounded border-2 grid place-items-center text-xs transition-colors ${
             checked
-              ? "bg-dota-gold/20 border-dota-gold text-dota-gold"
-              : "border-stone-500 hover:border-dota-gold/60"
+              ? "bg-grit-gold/20 border-grit-gold text-grit-gold"
+              : "border-stone-500 hover:border-grit-gold/60"
           }`}
         >
           {checked ? "✓" : ""}
@@ -188,21 +188,21 @@ function TodayHabits() {
 
   return (
     <section aria-labelledby="today-title" className="flex flex-col gap-3">
-      <div className="flex justify-between items-end gap-3 border-b border-dota-border pb-2">
+      <div className="flex justify-between items-end gap-3 border-b border-grit-border pb-2">
         <h3 id="today-title" className="font-display text-xl tracking-wider text-white">
           {t("today.title")}
         </h3>
-        <Link to="/habits" className="text-xs text-stone-400 hover:text-dota-gold italic py-2">
+        <Link to="/habits" className="text-xs text-stone-400 hover:text-grit-gold italic py-2">
           {t("today.allHabits")}
         </Link>
       </div>
       {total === 0 ? (
-        <div className="flex flex-col items-start gap-3 p-4 rounded border border-dashed border-dota-border">
+        <div className="flex flex-col items-start gap-3 p-4 rounded border border-dashed border-grit-border">
           <p className="text-sm text-stone-300">{t("today.empty")}</p>
           <button
             type="button"
             onClick={addFirst}
-            className="px-4 py-2 min-h-10 text-xs uppercase tracking-widest font-display border border-dota-gold/50 text-dota-gold rounded hover:bg-dota-gold/10"
+            className="px-4 py-2 min-h-10 text-xs uppercase tracking-widest font-display border border-grit-gold/50 text-grit-gold rounded hover:bg-grit-gold/10"
           >
             {t("today.addFirst")}
           </button>
@@ -211,14 +211,14 @@ function TodayHabits() {
         <>
           <div className="flex items-center gap-3">
             <div className="h-2 flex-1 bg-stone-900 rounded-full overflow-hidden" aria-hidden>
-              <div className="h-full bg-dota-gold transition-all" style={{ width: `${pct}%` }} />
+              <div className="h-full bg-grit-gold transition-all" style={{ width: `${pct}%` }} />
             </div>
             <span className="text-xs text-stone-300 tabular-nums">
               {t("today.progress", { done: done.length, total })}
             </span>
           </div>
           {open.length === 0 ? (
-            <p className="text-sm text-dota-gold">{t("today.allDone")}</p>
+            <p className="text-sm text-grit-gold">{t("today.allDone")}</p>
           ) : null}
           <ul className="grid gap-1.5 xl:grid-cols-2">
             {open.map((h) => row(h, false))}

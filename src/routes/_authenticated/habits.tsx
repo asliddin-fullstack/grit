@@ -77,7 +77,7 @@ function HabitsPage() {
         </div>
         <button
           onClick={() => setAddOpen(true)}
-          className="shrink-0 px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded transition-colors"
+          className="shrink-0 px-4 py-2 text-xs uppercase tracking-widest font-display bg-grit-gold/15 hover:bg-grit-gold/25 border border-grit-gold/50 text-grit-gold rounded transition-colors"
         >
           {t("habits.add")}
         </button>
@@ -94,7 +94,7 @@ function HabitsPage() {
               <button
                 type="button"
                 onClick={() => setSelectedDate(today)}
-                className="shrink-0 rounded border border-dota-border px-2 py-1 text-[11px] uppercase tracking-widest text-stone-400 transition-colors hover:border-dota-gold/50 hover:text-dota-gold"
+                className="shrink-0 rounded border border-grit-border px-2 py-1 text-[11px] uppercase tracking-widest text-stone-400 transition-colors hover:border-grit-gold/50 hover:text-grit-gold"
               >
                 {t("habits.today")}
               </button>
@@ -128,7 +128,7 @@ function HabitsPage() {
         <h2 className="font-display text-sm uppercase tracking-widest text-stone-400">
           {t("habits.consistency")}
           {selectedHabit ? (
-            <span className="text-dota-gold/80 normal-case tracking-normal">
+            <span className="text-grit-gold/80 normal-case tracking-normal">
               {" "}
               · {selectedHabit.name}
             </span>
@@ -251,12 +251,12 @@ function HabitRow({
     <div
       role="group"
       aria-label={h.name}
-      className={`bg-dota-panel/60 border rounded px-3 py-2 flex items-center gap-3 transition-colors hover:bg-dota-panel/80 ${
+      className={`bg-grit-panel/60 border rounded px-3 py-2 flex items-center gap-3 transition-colors hover:bg-grit-panel/80 ${
         selected
-          ? "border-dota-gold ring-1 ring-dota-gold/60"
+          ? "border-grit-gold ring-1 ring-grit-gold/60"
           : checked
-            ? "border-dota-gold/40"
-            : "border-dota-border"
+            ? "border-grit-gold/40"
+            : "border-grit-border"
       }`}
     >
       <button
@@ -266,8 +266,8 @@ function HabitRow({
         }}
         className={`${popped && checked ? "grit-pop " : ""}size-7 grit-touch shrink-0 rounded border-2 flex items-center justify-center text-sm transition-all ${
           checked
-            ? "bg-dota-gold/20 border-dota-gold text-dota-gold"
-            : "border-stone-600 hover:border-dota-gold/60"
+            ? "bg-grit-gold/20 border-grit-gold text-grit-gold"
+            : "border-stone-600 hover:border-grit-gold/60"
         }`}
         aria-label={checked ? t("habits.uncheck") : t("habits.check")}
       >
@@ -324,9 +324,9 @@ function HabitRow({
               }}
               className={`w-5 h-5 rounded-[3px] border transition-colors ${
                 done
-                  ? "bg-dota-gold/70 border-dota-gold"
-                  : "bg-stone-800/60 border-stone-700 hover:border-dota-gold/50"
-              } ${isToday ? "ring-1 ring-dota-gold/70 ring-offset-1 ring-offset-dota-panel" : ""}`}
+                  ? "bg-grit-gold/70 border-grit-gold"
+                  : "bg-stone-800/60 border-stone-700 hover:border-grit-gold/50"
+              } ${isToday ? "ring-1 ring-grit-gold/70 ring-offset-1 ring-offset-grit-panel" : ""}`}
               aria-label={t("habits.toggleDay", { name: h.name, date: d })}
             />
           );

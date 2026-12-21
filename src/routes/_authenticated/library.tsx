@@ -65,7 +65,7 @@ function LibraryPage() {
         </div>
         <button
           onClick={() => setAdding(true)}
-          className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded transition-colors"
+          className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-grit-gold/15 hover:bg-grit-gold/25 border border-grit-gold/50 text-grit-gold rounded transition-colors"
         >
           {t("lib.add")}
         </button>
@@ -153,7 +153,7 @@ function BookCard({
 
   return (
     <div
-      className={`bg-dota-panel metallic-bevel rounded p-5 flex gap-4 flex-row ${
+      className={`bg-grit-panel metallic-bevel rounded p-5 flex gap-4 flex-row ${
         isList ? "" : "h-full"
       }`}
     >
@@ -161,7 +161,7 @@ function BookCard({
         <button
           type="button"
           onClick={() => coverInputRef.current?.click()}
-          className="block rounded overflow-hidden border border-dota-border hover:border-dota-gold/60 transition-colors bg-dota-bg/60"
+          className="block rounded overflow-hidden border border-grit-border hover:border-grit-gold/60 transition-colors bg-grit-bg/60"
           style={{ width: "4rem", height: "5.5rem" }}
           title={t("lib.changeCover")}
           aria-label={t("lib.changeCover")}
@@ -197,7 +197,7 @@ function BookCard({
                 href={book.url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-block mt-1 text-[11px] uppercase tracking-widest text-dota-gold hover:underline"
+                className="inline-block mt-1 text-[11px] uppercase tracking-widest text-grit-gold hover:underline"
               >
                 {t("lib.openLink")}
               </a>
@@ -243,7 +243,7 @@ function BookCard({
         </p>
 
         {done ? (
-          <p className="text-xs text-dota-gold font-display uppercase tracking-widest text-center py-2 border border-dota-gold/30 rounded">
+          <p className="text-xs text-grit-gold font-display uppercase tracking-widest text-center py-2 border border-grit-gold/30 rounded">
             {t("lib.finished")}
           </p>
         ) : (
@@ -253,11 +253,11 @@ function BookCard({
               min={1}
               value={pages}
               onChange={(e) => setPages(clampInt(e.target.value, 1, 100000, 1))}
-              className="bg-dota-bg border border-dota-border rounded px-2 py-1.5 text-sm w-20 focus:outline-none focus:border-dota-gold"
+              className="bg-grit-bg border border-grit-border rounded px-2 py-1.5 text-sm w-20 focus:outline-none focus:border-grit-gold"
             />
             <button
               onClick={() => grit.logPages(book.id, pages)}
-              className="flex-1 text-[11px] uppercase tracking-widest font-display bg-dota-gold/10 hover:bg-dota-gold/20 border border-dota-gold/40 text-dota-gold rounded transition-colors"
+              className="flex-1 text-[11px] uppercase tracking-widest font-display bg-grit-gold/10 hover:bg-grit-gold/20 border border-grit-gold/40 text-grit-gold rounded transition-colors"
             >
               {t("lib.logPages")}
             </button>

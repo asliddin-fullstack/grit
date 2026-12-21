@@ -5,7 +5,7 @@ import type { MessageKey } from "@/lib/i18n";
 
 const DOT: Record<SyncStatus, string> = {
   saved: "bg-emerald-500/70",
-  saving: "bg-dota-gold animate-pulse",
+  saving: "bg-grit-gold animate-pulse",
   offline: "bg-amber-500",
   error: "bg-red-500",
 };

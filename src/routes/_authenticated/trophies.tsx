@@ -56,7 +56,7 @@ function TrophyWall() {
           <p className="text-sm text-stone-400 mt-1 italic">{tr("trophies.subtitle")}</p>
         </div>
         <div className="text-right">
-          <div className="font-display text-3xl text-dota-gold">
+          <div className="font-display text-3xl text-grit-gold">
             {unlockedCount} / {TROPHIES.length}
           </div>
           <p className="text-[11px] uppercase tracking-widest text-stone-400">
@@ -87,7 +87,7 @@ function TrophyWall() {
               >
                 {tr(CATEGORY_TITLE[cat])}
               </h2>
-              <span className="text-xs text-dota-gold tabular-nums">
+              <span className="text-xs text-grit-gold tabular-nums">
                 {done} / {all.length}
               </span>
               <div
@@ -95,7 +95,7 @@ function TrophyWall() {
                 aria-hidden
               >
                 <div
-                  className="h-full bg-dota-gold/70"
+                  className="h-full bg-grit-gold/70"
                   style={{ width: `${(done / all.length) * 100}%` }}
                 />
               </div>
@@ -105,16 +105,16 @@ function TrophyWall() {
                 const at = unlockedMap.get(t.id);
                 const isNext = nextLocked.has(t.id);
                 const unlocked = at !== undefined;
-                const attrColor = cat === "attr" ? extractAttrColor(t.id) : "var(--dota-gold)";
+                const attrColor = cat === "attr" ? extractAttrColor(t.id) : "var(--grit-gold)";
                 return (
                   <div
                     key={t.id}
                     className={`metallic-bevel rounded p-4 flex flex-col gap-2 transition-all ${
                       unlocked
-                        ? "bg-dota-panel"
+                        ? "bg-grit-panel"
                         : isNext
-                          ? "bg-dota-panel/50 border border-dashed border-dota-gold/40"
-                          : "bg-dota-panel/30 opacity-60 grayscale"
+                          ? "bg-grit-panel/50 border border-dashed border-grit-gold/40"
+                          : "bg-grit-panel/30 opacity-60 grayscale"
                     }`}
                     style={{
                       boxShadow: unlocked ? `0 0 16px -8px ${attrColor}` : undefined,
@@ -136,7 +136,7 @@ function TrophyWall() {
                       <span className="text-lg">{unlocked ? "🏆" : "🔒"}</span>
                     </div>
                     {isNext ? (
-                      <p className="text-[11px] uppercase tracking-widest text-dota-gold/80">
+                      <p className="text-[11px] uppercase tracking-widest text-grit-gold/80">
                         {tr("trophies.next")}
                       </p>
                     ) : null}
@@ -163,5 +163,5 @@ function extractAttrColor(id: string): string {
   if (parts[0] === "attr" && parts[1] in ATTR_META) {
     return ATTR_META[parts[1] as keyof typeof ATTR_META].color;
   }
-  return "var(--dota-gold)";
+  return "var(--grit-gold)";
 }

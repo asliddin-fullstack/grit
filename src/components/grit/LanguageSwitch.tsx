@@ -16,7 +16,7 @@ export function LanguageSwitch() {
           <span>{current.short}</span>
         </>
       }
-      triggerClassName="grit-touch shrink-0 inline-flex items-center gap-1 h-9 px-2 rounded-full border border-dota-border bg-dota-panel/60 text-[11px] font-mono text-stone-300 hover:text-dota-gold hover:border-dota-gold/50 transition-colors"
+      triggerClassName="grit-touch shrink-0 inline-flex items-center gap-1 h-9 px-2 rounded-full border border-grit-border bg-grit-panel/60 text-[11px] font-mono text-stone-300 hover:text-grit-gold hover:border-grit-gold/50 transition-colors"
       items={LANGS.map((l) => ({
         label: l.label,
         checked: l.code === lang,

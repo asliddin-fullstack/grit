@@ -132,7 +132,7 @@ export function SideRail() {
   }
 
   const elapsed = state.timer ? now - state.timer.startedAt : 0;
-  const attrColor = state.timer ? ATTR_META[state.timer.attribute].color : "var(--dota-gold)";
+  const attrColor = state.timer ? ATTR_META[state.timer.attribute].color : "var(--grit-gold)";
   const timerText = state.timer ? formatElapsed(elapsed) : "—:—";
 
   const railContent = (small: boolean) => (
@@ -140,10 +140,10 @@ export function SideRail() {
       <div className={small ? "flex flex-col items-center gap-3" : "mb-1"}>
         <Link to="/" className="block min-w-0" aria-label={small ? "Grit" : undefined}>
           {small ? (
-            <span className="font-display text-2xl font-bold text-dota-gold">G</span>
+            <span className="font-display text-2xl font-bold text-grit-gold">G</span>
           ) : (
             <>
-              <h1 className="font-display text-2xl font-bold tracking-widest text-dota-gold">
+              <h1 className="font-display text-2xl font-bold tracking-widest text-grit-gold">
                 Grit
               </h1>
               <p className="mt-1 truncate whitespace-nowrap text-[11px] text-stone-400">
@@ -178,8 +178,8 @@ export function SideRail() {
                 small ? "justify-center px-0" : "px-3"
               } ${
                 active
-                  ? "bg-dota-panel border-dota-gold/40 text-dota-gold"
-                  : "border-transparent text-stone-300 hover:bg-dota-panel hover:text-dota-gold"
+                  ? "bg-grit-panel border-grit-gold/40 text-grit-gold"
+                  : "border-transparent text-stone-300 hover:bg-grit-panel hover:text-grit-gold"
               }`}
             >
               <Icon className="size-4 shrink-0" aria-hidden />
@@ -195,9 +195,9 @@ export function SideRail() {
           onClick={() => openDialog("timer")}
           aria-label={t("rail.timerOpen")}
           title={t("rail.timerOpen")}
-          className={`flex items-center gap-3 min-h-11 rounded border text-sm transition-colors hover:bg-dota-panel ${
+          className={`flex items-center gap-3 min-h-11 rounded border text-sm transition-colors hover:bg-grit-panel ${
             small ? "justify-center px-0" : "px-3"
-          } ${state.timer ? "border-current" : "border-dota-border text-stone-300 hover:text-dota-gold"}`}
+          } ${state.timer ? "border-current" : "border-grit-border text-stone-300 hover:text-grit-gold"}`}
           style={state.timer ? { color: attrColor } : undefined}
         >
           <Timer className="size-4 shrink-0" aria-hidden />
@@ -215,7 +215,7 @@ export function SideRail() {
           onClick={() => setSettingsOpen(true)}
           aria-label={t("settings.title")}
           title={t("settings.title")}
-          className={`flex items-center gap-3 min-h-11 rounded border border-transparent text-sm text-stone-300 transition-colors hover:bg-dota-panel hover:text-dota-gold ${
+          className={`flex items-center gap-3 min-h-11 rounded border border-transparent text-sm text-stone-300 transition-colors hover:bg-grit-panel hover:text-grit-gold ${
             small ? "justify-center px-0" : "px-3"
           }`}
         >
@@ -231,7 +231,7 @@ export function SideRail() {
       {/* Desktop rail */}
       <nav
         aria-label={t("nav.menu")}
-        className={`hidden lg:flex shrink-0 flex-col gap-5 border-r border-dota-border bg-dota-bg/40 sticky top-0 h-screen overflow-y-auto transition-[width] ${
+        className={`hidden lg:flex shrink-0 flex-col gap-5 border-r border-grit-border bg-grit-bg/40 sticky top-0 h-screen overflow-y-auto transition-[width] ${
           compact ? "w-[4.5rem] px-2 py-5" : "w-60 p-5"
         }`}
       >
@@ -241,7 +241,7 @@ export function SideRail() {
           onClick={() => setCompact(!compact)}
           aria-label={compact ? t("rail.expand") : t("rail.collapse")}
           title={compact ? t("rail.expand") : t("rail.collapse")}
-          className={`flex items-center min-h-9 rounded text-stone-500 hover:text-dota-gold ${
+          className={`flex items-center min-h-9 rounded text-stone-500 hover:text-grit-gold ${
             compact ? "justify-center" : "justify-end px-2"
           }`}
         >
@@ -254,9 +254,9 @@ export function SideRail() {
       </nav>
 
       {/* Mobile / tablet top bar */}
-      <header className="lg:hidden fixed inset-x-0 top-0 z-40 h-14 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 border-b border-dota-border bg-dota-bg/95 backdrop-blur">
+      <header className="lg:hidden fixed inset-x-0 top-0 z-40 h-14 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 border-b border-grit-border bg-grit-bg/95 backdrop-blur">
         <Link to="/" className="min-w-0">
-          <span className="block truncate font-display text-lg font-bold tracking-widest text-dota-gold">
+          <span className="block truncate font-display text-lg font-bold tracking-widest text-grit-gold">
             Grit
           </span>
         </Link>
@@ -267,7 +267,7 @@ export function SideRail() {
             type="button"
             onClick={() => openDialog("timer")}
             aria-label={t("rail.timerOpen")}
-            className="shrink-0 flex items-center gap-2 rounded-full border border-dota-border bg-dota-panel/60 px-3 h-9"
+            className="shrink-0 flex items-center gap-2 rounded-full border border-grit-border bg-grit-panel/60 px-3 h-9"
             style={{ borderColor: state.timer ? attrColor : undefined }}
           >
             <Timer
@@ -288,7 +288,7 @@ export function SideRail() {
       {/* Phone / tablet bottom bar: the main pages one tap away; More opens the full menu. */}
       <nav
         aria-label={t("nav.main")}
-        className="lg:hidden fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-dota-border bg-dota-bg/95 backdrop-blur pb-[env(safe-area-inset-bottom)]"
+        className="lg:hidden fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-grit-border bg-grit-bg/95 backdrop-blur pb-[env(safe-area-inset-bottom)]"
       >
         {bottomNav.map(({ to, label, Icon }) => {
           const active = pathname === to;
@@ -298,7 +298,7 @@ export function SideRail() {
               to={to}
               aria-current={active ? "page" : undefined}
               className={`flex flex-col items-center justify-center gap-1 min-h-14 text-[11px] transition-colors ${
-                active ? "text-dota-gold" : "text-stone-400 hover:text-stone-200"
+                active ? "text-grit-gold" : "text-stone-400 hover:text-stone-200"
               }`}
             >
               <Icon className="size-5" aria-hidden />
@@ -333,7 +333,7 @@ export function SideRail() {
         <RowMenu
           label={t("quick.add")}
           trigger={<Plus className="size-6" aria-hidden />}
-          triggerClassName="grid size-14 place-items-center rounded-full border border-dota-gold/60 bg-dota-panel text-dota-gold shadow-[0_6px_24px_-6px_rgba(0,0,0,0.8)] hover:bg-dota-gold/15"
+          triggerClassName="grid size-14 place-items-center rounded-full border border-grit-gold/60 bg-grit-panel text-grit-gold shadow-[0_6px_24px_-6px_rgba(0,0,0,0.8)] hover:bg-grit-gold/15"
           items={[
             { label: t("quick.habit"), onSelect: () => quickAdd("/habits", "habit") },
             { label: t("quick.quest"), onSelect: () => quickAdd("/quests", "quest") },
@@ -349,13 +349,13 @@ export function SideRail() {
           onClose={() => setDrawerOpen(false)}
           label={t("nav.menu")}
           overlayClassName="lg:hidden fixed inset-0 z-50 flex bg-black/70 animate-in fade-in"
-          className="relative flex w-[82vw] max-w-xs flex-col gap-4 overflow-y-auto border-r border-dota-border bg-dota-bg p-5 outline-none animate-in slide-in-from-left"
+          className="relative flex w-[82vw] max-w-xs flex-col gap-4 overflow-y-auto border-r border-grit-border bg-grit-bg p-5 outline-none animate-in slide-in-from-left"
         >
           <div className="flex flex-1 flex-col gap-5">
             <button
               onClick={() => setDrawerOpen(false)}
               aria-label={t("nav.close")}
-              className="absolute right-3 top-3 h-9 w-9 grid place-items-center rounded border border-dota-border text-stone-400"
+              className="absolute right-3 top-3 h-9 w-9 grid place-items-center rounded border border-grit-border text-stone-400"
             >
               ✕
             </button>
@@ -369,7 +369,7 @@ export function SideRail() {
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
 
       {trophyToast ? (
-        <div className="fixed bottom-20 lg:bottom-6 left-4 right-4 sm:right-auto sm:left-6 z-50 bg-dota-panel border-2 border-dota-gold/70 text-dota-gold px-4 py-3 rounded shadow-[0_0_30px_-5px_#C2A676] text-sm font-display uppercase tracking-wider animate-in fade-in slide-in-from-bottom-3">
+        <div className="fixed bottom-20 lg:bottom-6 left-4 right-4 sm:right-auto sm:left-6 z-50 bg-grit-panel border-2 border-grit-gold/70 text-grit-gold px-4 py-3 rounded shadow-[0_0_30px_-5px_#C2A676] text-sm font-display uppercase tracking-wider animate-in fade-in slide-in-from-bottom-3">
           {t("trophy.toast", { name: trophyToast })}
         </div>
       ) : null}

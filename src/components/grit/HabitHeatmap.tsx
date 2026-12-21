@@ -80,12 +80,12 @@ export function HabitHeatmap({
 
   const max = Math.max(1, ...cells.map((c) => c.count));
   const color = (count: number, future: boolean) => {
-    if (future) return "bg-transparent border border-dota-border/30";
+    if (future) return "bg-transparent border border-grit-border/30";
     if (count === 0) return "bg-stone-800/50";
     const r = count / max;
-    if (r < 0.34) return "bg-dota-gold/30";
-    if (r < 0.67) return "bg-dota-gold/60";
-    return "bg-dota-gold";
+    if (r < 0.34) return "bg-grit-gold/30";
+    if (r < 0.67) return "bg-grit-gold/60";
+    return "bg-grit-gold";
   };
 
   // Months
@@ -160,24 +160,24 @@ export function HabitHeatmap({
       disabled={c.future}
       onClick={() => onSelectDate(c.date)}
       className={`${CELL} rounded-[2px] transition-transform ${
-        c.future ? "cursor-default" : "hover:scale-110 hover:ring-1 hover:ring-dota-gold/50"
-      } ${color(c.count, c.future)} ${selectedDate === c.date ? "ring-1 ring-dota-gold" : ""}`}
+        c.future ? "cursor-default" : "hover:scale-110 hover:ring-1 hover:ring-grit-gold/50"
+      } ${color(c.count, c.future)} ${selectedDate === c.date ? "ring-1 ring-grit-gold" : ""}`}
     />
   );
 
   return (
     <div
       ref={boxRef}
-      className="bg-transparent border border-dota-border/60 rounded-lg p-3 flex flex-col gap-2"
+      className="bg-transparent border border-grit-border/60 rounded-lg p-3 flex flex-col gap-2"
     >
       <div className="flex items-center justify-between gap-2">
-        <h3 className="font-display text-[11px] uppercase tracking-[0.25em] text-dota-gold/90 whitespace-nowrap truncate">
+        <h3 className="font-display text-[11px] uppercase tracking-[0.25em] text-grit-gold/90 whitespace-nowrap truncate">
           {habit ? habit.name : t("heat.all")}
         </h3>
         <button
           type="button"
           onClick={switchMode}
-          className="grit-touch text-[11px] uppercase tracking-widest px-2 py-1 border border-dota-border rounded text-muted-foreground hover:text-dota-gold hover:border-dota-gold/50 transition-colors"
+          className="grit-touch text-[11px] uppercase tracking-widest px-2 py-1 border border-grit-border rounded text-muted-foreground hover:text-grit-gold hover:border-grit-gold/50 transition-colors"
         >
           {mode === "grouped" ? t("heat.grouped") : t("heat.months")}
         </button>
@@ -306,7 +306,7 @@ function ArrowBtn({
       onClick={onClick}
       disabled={disabled}
       aria-label={dir === "left" ? t("heat.older") : t("heat.newer")}
-      className="size-6 grit-touch shrink-0 grid place-items-center text-muted-foreground hover:text-dota-gold disabled:opacity-20 disabled:cursor-not-allowed transition-colors text-base leading-none"
+      className="size-6 grit-touch shrink-0 grid place-items-center text-muted-foreground hover:text-grit-gold disabled:opacity-20 disabled:cursor-not-allowed transition-colors text-base leading-none"
     >
       {dir === "left" ? "‹" : "›"}
     </button>

@@ -40,7 +40,7 @@ export function CoinPurse({
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         title={t("coins.explain")}
-        className="flex gap-4 items-center text-sm rounded px-1 -mx-1 py-1 hover:bg-dota-panel/60"
+        className="flex gap-4 items-center text-sm rounded px-1 -mx-1 py-1 hover:bg-grit-panel/60"
       >
         <Coin tier="gold" size={size} amount={coins.gold} />
         <Coin tier="silver" size={size} amount={coins.silver} />
@@ -54,7 +54,7 @@ export function CoinPurse({
         </span>
       </button>
       {open ? (
-        <div className="absolute left-0 top-full z-30 mt-2 w-72 max-w-[85vw] rounded-md border border-dota-border bg-dota-panel p-3 text-xs text-stone-300 shadow-xl flex flex-col gap-2">
+        <div className="absolute left-0 top-full z-30 mt-2 w-72 max-w-[85vw] rounded-md border border-grit-border bg-grit-panel p-3 text-xs text-stone-300 shadow-xl flex flex-col gap-2">
           <p className="font-semibold text-stone-100">{t("coins.explain")}</p>
           <p>{t("coins.earn")}</p>
           <p className="text-stone-400">
@@ -62,7 +62,7 @@ export function CoinPurse({
           </p>
           <Link
             to="/shop"
-            className="text-dota-gold hover:underline"
+            className="text-grit-gold hover:underline"
             onClick={() => setOpen(false)}
           >
             {t("coins.spend")}

@@ -43,9 +43,9 @@ export function ShopManageDialog({ trigger, onToast, mode }: Props) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="max-w-lg bg-dota-panel border-dota-border">
+      <DialogContent className="max-w-lg bg-grit-panel border-grit-border">
         <DialogHeader>
-          <DialogTitle className="font-display uppercase tracking-widest text-dota-gold text-sm">
+          <DialogTitle className="font-display uppercase tracking-widest text-grit-gold text-sm">
             {mode === "add" ? t("shopm.addReward") : t("shopm.exchange")}
           </DialogTitle>
         </DialogHeader>
@@ -73,7 +73,7 @@ export function ShopManageDialog({ trigger, onToast, mode }: Props) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={t("shopm.namePh")}
-              className="col-span-6 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+              className="col-span-6 bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm focus:outline-none focus:border-grit-gold"
             />
             <Select value={tier} onValueChange={(v) => setTier(v as CoinTier)}>
               <SelectTrigger className="col-span-2 uppercase">
@@ -92,12 +92,12 @@ export function ShopManageDialog({ trigger, onToast, mode }: Props) {
               min={1}
               value={amount}
               onChange={(e) => setAmount(clampInt(e.target.value, 1, 1000000, 1))}
-              className="col-span-2 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+              className="col-span-2 bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm focus:outline-none focus:border-grit-gold"
               placeholder={t("shopm.costPh")}
             />
             <button
               type="submit"
-              className="col-span-2 text-xs uppercase tracking-widest py-2 font-display bg-dota-gold/10 hover:bg-dota-gold/20 border border-dota-gold/40 text-dota-gold rounded transition-colors"
+              className="col-span-2 text-xs uppercase tracking-widest py-2 font-display bg-grit-gold/10 hover:bg-grit-gold/20 border border-grit-gold/40 text-grit-gold rounded transition-colors"
             >
               {t("dlg.add")}
             </button>
@@ -105,7 +105,7 @@ export function ShopManageDialog({ trigger, onToast, mode }: Props) {
               value={desc}
               onChange={(e) => setDesc(e.target.value)}
               placeholder={t("shopm.descPh")}
-              className="col-span-6 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+              className="col-span-6 bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm focus:outline-none focus:border-grit-gold"
             />
           </form>
         ) : null}
@@ -133,14 +133,14 @@ export function ShopManageDialog({ trigger, onToast, mode }: Props) {
                     to: "gold",
                     amount: SILVER_PER_GOLD,
                     fromColor: "text-stone-300",
-                    toColor: "text-dota-gold",
+                    toColor: "text-grit-gold",
                     b: 1,
                   },
                   {
                     from: "gold",
                     to: "bronze",
                     amount: 1,
-                    fromColor: "text-dota-gold",
+                    fromColor: "text-grit-gold",
                     toColor: "text-amber-700",
                     b: BRONZE_PER_GOLD,
                   },
@@ -162,7 +162,7 @@ export function ShopManageDialog({ trigger, onToast, mode }: Props) {
                         }),
                       );
                   }}
-                  className="group flex flex-col gap-1 items-center text-center px-4 py-4 border border-dota-border rounded bg-dota-bg hover:bg-dota-gold/5 hover:border-dota-gold/40 transition-colors"
+                  className="group flex flex-col gap-1 items-center text-center px-4 py-4 border border-grit-border rounded bg-grit-bg hover:bg-grit-gold/5 hover:border-grit-gold/40 transition-colors"
                 >
                   <span className="flex items-center gap-2 text-sm font-display uppercase tracking-widest">
                     <span className={swap.fromColor}>{coin(swap.from)}</span>

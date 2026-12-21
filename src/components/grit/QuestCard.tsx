@@ -66,7 +66,7 @@ export function QuestCard({
               • <Coin tier={reward.tier} size={14} amount={reward.amount} />
             </span>
             {linkedGoal ? (
-              <span className="text-[11px] uppercase tracking-widest text-dota-gold/70">
+              <span className="text-[11px] uppercase tracking-widest text-grit-gold/70">
                 → {linkedGoal.title}
               </span>
             ) : null}

@@ -109,7 +109,7 @@ export function RowMenu({
               aria-label={label}
               onKeyDown={onMenuKey}
               style={{ top: pos.top, right: pos.right }}
-              className="fixed z-[70] min-w-36 py-1 rounded-md border border-dota-border bg-dota-panel shadow-xl animate-in fade-in zoom-in-95"
+              className="fixed z-[70] min-w-36 py-1 rounded-md border border-grit-border bg-grit-panel shadow-xl animate-in fade-in zoom-in-95"
             >
               {items.map((item) => (
                 <button
@@ -122,14 +122,14 @@ export function RowMenu({
                     setOpen(false);
                     item.onSelect();
                   }}
-                  className={`block w-full min-h-11 px-4 text-left text-sm outline-none transition-colors focus-visible:bg-dota-gold/10 ${
+                  className={`block w-full min-h-11 px-4 text-left text-sm outline-none transition-colors focus-visible:bg-grit-gold/10 ${
                     item.danger
                       ? "text-red-400 hover:bg-red-500/10"
-                      : "text-stone-200 hover:bg-dota-gold/10 hover:text-dota-gold"
+                      : "text-stone-200 hover:bg-grit-gold/10 hover:text-grit-gold"
                   }`}
                 >
                   {item.checked !== undefined ? (
-                    <span aria-hidden className="inline-block w-5 text-dota-gold">
+                    <span aria-hidden className="inline-block w-5 text-grit-gold">
                       {item.checked ? "✓" : ""}
                     </span>
                   ) : null}

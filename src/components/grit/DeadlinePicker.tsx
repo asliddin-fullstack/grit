@@ -58,8 +58,8 @@ export function DeadlinePicker({
             onClick={() => setMode("relative")}
             className={`px-2 py-0.5 rounded border ${
               mode === "relative"
-                ? "border-dota-gold text-dota-gold"
-                : "border-dota-border text-stone-400 hover:text-stone-300"
+                ? "border-grit-gold text-grit-gold"
+                : "border-grit-border text-stone-400 hover:text-stone-300"
             }`}
           >
             {t("deadline.relative")}
@@ -69,8 +69,8 @@ export function DeadlinePicker({
             onClick={() => setMode("exact")}
             className={`px-2 py-0.5 rounded border ${
               mode === "exact"
-                ? "border-dota-gold text-dota-gold"
-                : "border-dota-border text-stone-400 hover:text-stone-300"
+                ? "border-grit-gold text-grit-gold"
+                : "border-grit-border text-stone-400 hover:text-stone-300"
             }`}
           >
             {t("deadline.exact")}
@@ -79,7 +79,7 @@ export function DeadlinePicker({
             <button
               type="button"
               onClick={() => onChange("")}
-              className="px-2 py-0.5 rounded border border-dota-border text-stone-400 hover:text-dota-gold"
+              className="px-2 py-0.5 rounded border border-grit-border text-stone-400 hover:text-grit-gold"
             >
               {t("common.clear")}
             </button>
@@ -100,7 +100,7 @@ export function DeadlinePicker({
                 setN(v);
                 commitRelative(v, unit);
               }}
-              className="w-24 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+              className="w-24 bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm focus:outline-none focus:border-grit-gold"
             />
             <Select
               value={unit}
@@ -136,7 +136,7 @@ export function DeadlinePicker({
           type="date"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+          className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm focus:outline-none focus:border-grit-gold"
         />
       )}
     </div>

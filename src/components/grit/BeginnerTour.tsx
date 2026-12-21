@@ -51,7 +51,7 @@ function TourCards({ hasHabits }: { hasHabits: boolean }) {
       label={t("tour.label")}
       closeOnOverlayClick={false}
       overlayClassName="fixed inset-0 z-[65] bg-black/75 flex items-end sm:items-center justify-center p-3 sm:p-4"
-      className="relative w-full max-w-md bg-dota-panel border border-dota-gold/40 rounded-xl shadow-2xl p-6 sm:p-8 flex flex-col gap-5 outline-none animate-in fade-in slide-in-from-bottom-4"
+      className="relative w-full max-w-md bg-grit-panel border border-grit-gold/40 rounded-xl shadow-2xl p-6 sm:p-8 flex flex-col gap-5 outline-none animate-in fade-in slide-in-from-bottom-4"
     >
       <div className="flex items-center justify-between gap-3">
         <span className="text-xs text-stone-400 tabular-nums" aria-live="polite">
@@ -60,17 +60,17 @@ function TourCards({ hasHabits }: { hasHabits: boolean }) {
         <button
           type="button"
           onClick={close}
-          className="grit-touch px-2 text-xs uppercase tracking-widest text-stone-400 hover:text-dota-gold"
+          className="grit-touch px-2 text-xs uppercase tracking-widest text-stone-400 hover:text-grit-gold"
         >
           {t("tour.skip")}
         </button>
       </div>
 
       <div key={step} className="flex flex-col items-center text-center gap-4 animate-in fade-in">
-        <div className="size-16 rounded-full grid place-items-center bg-dota-gold/15 border border-dota-gold/40 text-dota-gold">
+        <div className="size-16 rounded-full grid place-items-center bg-grit-gold/15 border border-grit-gold/40 text-grit-gold">
           <Icon className="size-8" aria-hidden />
         </div>
-        <h2 className="font-display text-2xl text-dota-gold tracking-wide">{t(title)}</h2>
+        <h2 className="font-display text-2xl text-grit-gold tracking-wide">{t(title)}</h2>
         <p className="text-sm leading-relaxed text-stone-300">{t(body)}</p>
         {step === 0 ? (
           <div
@@ -88,8 +88,8 @@ function TourCards({ hasHabits }: { hasHabits: boolean }) {
                 onClick={() => chooseLang(l.code)}
                 className={`min-h-11 px-2 rounded border text-sm transition-colors ${
                   lang === l.code
-                    ? "border-dota-gold bg-dota-gold/15 text-dota-gold"
-                    : "border-dota-border text-stone-300 hover:border-dota-gold/40"
+                    ? "border-grit-gold bg-grit-gold/15 text-grit-gold"
+                    : "border-grit-border text-stone-300 hover:border-grit-gold/40"
                 }`}
               >
                 {l.label}
@@ -111,7 +111,7 @@ function TourCards({ hasHabits }: { hasHabits: boolean }) {
           >
             <span
               className={`block h-2 rounded-full transition-all ${
-                i === step ? "w-6 bg-dota-gold" : "w-2 bg-stone-600"
+                i === step ? "w-6 bg-grit-gold" : "w-2 bg-stone-600"
               }`}
             />
           </button>
@@ -123,7 +123,7 @@ function TourCards({ hasHabits }: { hasHabits: boolean }) {
           <button
             type="button"
             onClick={() => setStep(step - 1)}
-            className="flex-1 min-h-11 rounded border border-dota-border text-sm text-stone-300 hover:text-dota-gold hover:border-dota-gold/40"
+            className="flex-1 min-h-11 rounded border border-grit-border text-sm text-stone-300 hover:text-grit-gold hover:border-grit-gold/40"
           >
             {t("tour.back")}
           </button>
@@ -131,7 +131,7 @@ function TourCards({ hasHabits }: { hasHabits: boolean }) {
         <button
           type="button"
           onClick={() => (last ? finish() : setStep(step + 1))}
-          className="flex-[2] min-h-11 rounded bg-dota-gold/20 border border-dota-gold/60 text-dota-gold font-display uppercase tracking-widest text-sm hover:bg-dota-gold/30"
+          className="flex-[2] min-h-11 rounded bg-grit-gold/20 border border-grit-gold/60 text-grit-gold font-display uppercase tracking-widest text-sm hover:bg-grit-gold/30"
         >
           {last ? t("tour.start") : t("tour.next")}
         </button>

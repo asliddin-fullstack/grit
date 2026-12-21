@@ -31,7 +31,7 @@ export function TimerDialog() {
       onClose={() => setOpen(false)}
       label={t("timer.title")}
       overlayClassName="fixed inset-0 z-[55] bg-black/75 backdrop-blur-sm flex items-start sm:items-center justify-center p-4 overflow-y-auto"
-      className="relative w-full max-w-2xl my-8 rounded-lg border-2 border-dota-gold/50 bg-dota-panel shadow-[0_0_40px_-10px_#C2A676] outline-none"
+      className="relative w-full max-w-2xl my-8 rounded-lg border-2 border-grit-gold/50 bg-grit-panel shadow-[0_0_40px_-10px_#C2A676] outline-none"
     >
       <button
         type="button"
@@ -100,7 +100,7 @@ function TimerPanel() {
       </header>
 
       <section
-        className="bg-dota-bg/50 border border-dota-border rounded-lg p-5 sm:p-6 text-center"
+        className="bg-grit-bg/50 border border-grit-border rounded-lg p-5 sm:p-6 text-center"
         style={{
           boxShadow: active ? `0 0 60px -20px ${activeAttr!.color}` : undefined,
         }}
@@ -132,7 +132,7 @@ function TimerPanel() {
               <button
                 type="button"
                 onClick={() => setOverrideOpen((o) => !o)}
-                className="text-[11px] uppercase tracking-widest text-stone-400 hover:text-dota-gold"
+                className="text-[11px] uppercase tracking-widest text-stone-400 hover:text-grit-gold"
               >
                 {overrideOpen ? "▾" : "▸"} {t("timer.overrideReward")}
               </button>
@@ -158,14 +158,14 @@ function TimerPanel() {
                     min={0}
                     value={overrideAmount}
                     onChange={(e) => setOverrideAmount(clampInt(e.target.value, 0, 9999, 0))}
-                    className="w-24 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+                    className="w-24 bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm focus:outline-none focus:border-grit-gold"
                   />
                   <button
                     type="button"
                     onClick={() =>
                       grit.setTimerCoinOverride({ tier: overrideTier, amount: overrideAmount })
                     }
-                    className="text-[11px] uppercase tracking-widest py-2 px-3 bg-dota-gold/10 hover:bg-dota-gold/20 border border-dota-gold/40 text-dota-gold rounded"
+                    className="text-[11px] uppercase tracking-widest py-2 px-3 bg-grit-gold/10 hover:bg-grit-gold/20 border border-grit-gold/40 text-grit-gold rounded"
                   >
                     {t("timer.set")}
                   </button>
@@ -173,7 +173,7 @@ function TimerPanel() {
                     <button
                       type="button"
                       onClick={() => grit.setTimerCoinOverride(null)}
-                      className="text-[11px] uppercase tracking-widest py-2 px-3 text-stone-400 hover:text-red-400 border border-dota-border rounded"
+                      className="text-[11px] uppercase tracking-widest py-2 px-3 text-stone-400 hover:text-red-400 border border-grit-border rounded"
                     >
                       {t("common.clear")}
                     </button>
@@ -196,7 +196,7 @@ function TimerPanel() {
                       }),
                     );
                 }}
-                className="px-6 py-3 font-display uppercase tracking-widest text-sm bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded transition-colors"
+                className="px-6 py-3 font-display uppercase tracking-widest text-sm bg-grit-gold/15 hover:bg-grit-gold/25 border border-grit-gold/50 text-grit-gold rounded transition-colors"
               >
                 {t("timer.stop")}
               </button>
@@ -223,7 +223,7 @@ function TimerPanel() {
                     onClick={() => setPicked(a)}
                     className="px-4 py-2 rounded text-xs uppercase font-display tracking-widest border transition-all"
                     style={{
-                      borderColor: selected ? meta.color : "var(--dota-border)",
+                      borderColor: selected ? meta.color : "var(--grit-border)",
                       background: selected ? `${meta.color}15` : "transparent",
                       color: selected ? meta.color : "#9ca3af",
                       boxShadow: selected ? `0 0 12px -2px ${meta.color}` : undefined,
@@ -239,7 +239,7 @@ function TimerPanel() {
                 setNow(Date.now());
                 grit.startTimer(picked);
               }}
-              className="px-8 py-3 font-display uppercase tracking-widest text-sm bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded transition-colors"
+              className="px-8 py-3 font-display uppercase tracking-widest text-sm bg-grit-gold/15 hover:bg-grit-gold/25 border border-grit-gold/50 text-grit-gold rounded transition-colors"
             >
               {t("timer.start")}
             </button>
@@ -247,8 +247,8 @@ function TimerPanel() {
         )}
       </section>
 
-      <section className="border border-dota-border rounded-lg p-4 sm:p-5">
-        <h2 className="font-display text-sm uppercase tracking-widest text-dota-gold mb-4">
+      <section className="border border-grit-border rounded-lg p-4 sm:p-5">
+        <h2 className="font-display text-sm uppercase tracking-widest text-grit-gold mb-4">
           {t("timer.manual")}
         </h2>
         <form
@@ -300,7 +300,7 @@ function TimerPanel() {
               min={1}
               value={manualMinutes}
               onChange={(e) => setManualMinutes(clampInt(e.target.value, 0, 100000, 0))}
-              className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm w-32 focus:outline-none focus:border-dota-gold"
+              className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm w-32 focus:outline-none focus:border-grit-gold"
             />
           </div>
           <div className="flex flex-col gap-1">
@@ -335,14 +335,14 @@ function TimerPanel() {
                   setManualCoinAmount(clampInt(e.target.value, 0, 9999, 0));
                   setManualCoinTouched(true);
                 }}
-                className="w-20 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+                className="w-20 bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm focus:outline-none focus:border-grit-gold"
                 title={manualCoinTouched ? "" : t("timer.autoHint")}
               />
             </div>
           </div>
           <button
             type="submit"
-            className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/10 hover:bg-dota-gold/20 border border-dota-gold/40 text-dota-gold rounded transition-colors"
+            className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-grit-gold/10 hover:bg-grit-gold/20 border border-grit-gold/40 text-grit-gold rounded transition-colors"
           >
             {t("timer.bank", {
               n: manualCoinAmount,

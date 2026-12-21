@@ -94,7 +94,7 @@ function QuestsPage() {
         </div>
         <button
           onClick={() => setAddOpen(true)}
-          className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded transition-colors"
+          className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-grit-gold/15 hover:bg-grit-gold/25 border border-grit-gold/50 text-grit-gold rounded transition-colors"
         >
           {t("quests.add")}
         </button>

@@ -65,9 +65,9 @@ export function AddHabitDialog({
         onOpenChange(o);
       }}
     >
-      <DialogContent className="bg-dota-panel border-dota-border">
+      <DialogContent className="bg-grit-panel border-grit-border">
         <DialogHeader>
-          <DialogTitle className="font-display uppercase tracking-widest text-dota-gold text-sm">
+          <DialogTitle className="font-display uppercase tracking-widest text-grit-gold text-sm">
             {tr("dlg.addHabit")}
           </DialogTitle>
         </DialogHeader>
@@ -92,7 +92,7 @@ export function AddHabitDialog({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={tr("dlg.habitPh")}
-            className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm"
+            className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm"
           />
           <div className="grid grid-cols-2 gap-3">
             <Select value={attribute} onValueChange={(v) => setAttribute(v as Attribute)}>
@@ -113,7 +113,7 @@ export function AddHabitDialog({
               value={xpPerCheck}
               onChange={(e) => setXpPerCheck(clampInt(e.target.value, 1, 1000000, 1))}
               placeholder={tr("dlg.xpPerCheckPh")}
-              className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm"
+              className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm"
             />
           </div>
           <div className="flex gap-2">
@@ -143,14 +143,14 @@ export function AddHabitDialog({
                 setCoinAmount(clampInt(e.target.value, 0, 1000000, 0));
                 setCoinTouched(true);
               }}
-              className="w-20 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm"
+              className="w-20 bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm"
             />
           </div>
           <input
             value={tagsInput}
             onChange={(e) => setTagsInput(e.target.value)}
             placeholder={tr("dlg.tags")}
-            className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm"
+            className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm"
           />
           <div className="flex gap-1 flex-wrap">
             {TAG_SUGGESTIONS.map((t) => (
@@ -188,7 +188,7 @@ export function AddHabitDialog({
             </button>
             <button
               type="submit"
-              className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded"
+              className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-grit-gold/15 hover:bg-grit-gold/25 border border-grit-gold/50 text-grit-gold rounded"
             >
               {tr("dlg.add")}
             </button>

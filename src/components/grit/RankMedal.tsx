@@ -19,8 +19,8 @@ export function RankMedal({ level, size = 64 }: { level: number; size?: number }
             key={i}
             className="block size-1 rounded-full"
             style={{
-              background: i < tier ? "var(--dota-gold)" : "rgba(255,255,255,0.1)",
-              boxShadow: i < tier ? "0 0 4px var(--dota-gold)" : undefined,
+              background: i < tier ? "var(--grit-gold)" : "rgba(255,255,255,0.1)",
+              boxShadow: i < tier ? "0 0 4px var(--grit-gold)" : undefined,
             }}
           />
         ))}

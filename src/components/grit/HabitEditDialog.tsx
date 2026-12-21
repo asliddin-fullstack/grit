@@ -69,9 +69,9 @@ export function HabitEditDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-dota-panel border-dota-border">
+      <DialogContent className="bg-grit-panel border-grit-border">
         <DialogHeader>
-          <DialogTitle className="font-display uppercase tracking-widest text-dota-gold text-sm">
+          <DialogTitle className="font-display uppercase tracking-widest text-grit-gold text-sm">
             {tr("dlg.editHabit")}
           </DialogTitle>
         </DialogHeader>
@@ -98,7 +98,7 @@ export function HabitEditDialog({
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+              className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm focus:outline-none focus:border-grit-gold"
             />
           </label>
           <div className="grid grid-cols-2 gap-3">
@@ -128,7 +128,7 @@ export function HabitEditDialog({
                 min={1}
                 value={xpPerCheck}
                 onChange={(e) => setXpPerCheck(clampInt(e.target.value, 1, 1000000, 1))}
-                className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+                className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm focus:outline-none focus:border-grit-gold"
               />
             </label>
           </div>
@@ -139,7 +139,7 @@ export function HabitEditDialog({
             <input
               value={tagsInput}
               onChange={(e) => setTagsInput(e.target.value)}
-              className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+              className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm focus:outline-none focus:border-grit-gold"
             />
           </label>
           <div className="flex flex-col gap-1">
@@ -173,13 +173,13 @@ export function HabitEditDialog({
                   setCoinAmount(clampInt(e.target.value, 0, 1000000, 0));
                   setCoinTouched(true);
                 }}
-                className="w-24 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+                className="w-24 bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm focus:outline-none focus:border-grit-gold"
               />
               {coinTouched ? (
                 <button
                   type="button"
                   onClick={() => setCoinTouched(false)}
-                  className="text-[11px] uppercase tracking-widest px-2 border border-dota-border rounded text-stone-400 hover:text-dota-gold"
+                  className="text-[11px] uppercase tracking-widest px-2 border border-grit-border rounded text-stone-400 hover:text-grit-gold"
                   title={tr("dlg.resetAuto")}
                 >
                   {tr("dlg.autoBtn")}
@@ -198,7 +198,7 @@ export function HabitEditDialog({
             </button>
             <button
               type="submit"
-              className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded"
+              className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-grit-gold/15 hover:bg-grit-gold/25 border border-grit-gold/50 text-grit-gold rounded"
             >
               {tr("common.save")}
             </button>

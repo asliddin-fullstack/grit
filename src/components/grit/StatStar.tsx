@@ -38,7 +38,7 @@ export function StatStar({ hero, className = "" }: { hero: Hero; className?: str
             key={f}
             points={poly(stats.map((_, i) => pt(i, f)))}
             fill="none"
-            stroke="var(--dota-border)"
+            stroke="var(--grit-border)"
             strokeWidth={1}
             opacity={f === 1 ? 0.9 : 0.5}
           />
@@ -52,7 +52,7 @@ export function StatStar({ hero, className = "" }: { hero: Hero; className?: str
               y1={C}
               x2={x}
               y2={y}
-              stroke="var(--dota-border)"
+              stroke="var(--grit-border)"
               strokeWidth={1}
               opacity={0.5}
             />
@@ -60,9 +60,9 @@ export function StatStar({ hero, className = "" }: { hero: Hero; className?: str
         })}
         <polygon
           points={poly(shape)}
-          fill="var(--dota-gold)"
+          fill="var(--grit-gold)"
           fillOpacity={0.14}
-          stroke="var(--dota-gold)"
+          stroke="var(--grit-gold)"
           strokeWidth={2}
           strokeLinejoin="round"
         />
@@ -77,7 +77,7 @@ export function StatStar({ hero, className = "" }: { hero: Hero; className?: str
                 cy={y}
                 r={hover === i ? 6 : 4.5}
                 fill={s.meta.color}
-                stroke="var(--dota-panel)"
+                stroke="var(--grit-panel)"
                 strokeWidth={2}
               />
               <text
@@ -111,7 +111,7 @@ export function StatStar({ hero, className = "" }: { hero: Hero; className?: str
             onMouseLeave={() => setHover(null)}
             onFocus={() => setHover(i)}
             onBlur={() => setHover(null)}
-            className="absolute size-7 -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline-2 focus-visible:outline-dota-gold"
+            className="absolute size-7 -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline-2 focus-visible:outline-grit-gold"
             style={{ left: `${(x / SIZE) * 100}%`, top: `${(y / SIZE) * 100}%` }}
           />
         );
@@ -119,7 +119,7 @@ export function StatStar({ hero, className = "" }: { hero: Hero; className?: str
       {tip ? (
         <div
           role="tooltip"
-          className="pointer-events-none absolute left-1/2 bottom-0 -translate-x-1/2 translate-y-full whitespace-nowrap rounded border border-dota-border bg-dota-panel px-2 py-1 text-xs text-stone-200 shadow-lg"
+          className="pointer-events-none absolute left-1/2 bottom-0 -translate-x-1/2 translate-y-full whitespace-nowrap rounded border border-grit-border bg-grit-panel px-2 py-1 text-xs text-stone-200 shadow-lg"
         >
           {t("stats.point", { attr: tip.meta.full, n: tip.level, into: tip.into, need: tip.need })}
         </div>

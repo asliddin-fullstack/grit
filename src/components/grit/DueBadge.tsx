@@ -8,7 +8,7 @@ export function DueBadge({ dueDate }: { dueDate?: string }) {
   const diff = daysUntil(dueDate);
   if (diff === null) return null;
   const due = new Date(dueDate + "T00:00:00");
-  let cls = "border-dota-border text-muted-foreground";
+  let cls = "border-grit-border text-muted-foreground";
   let label = "";
   if (diff < 0) {
     cls = "border-red-600/60 text-red-400 bg-red-950/30";
@@ -20,7 +20,7 @@ export function DueBadge({ dueDate }: { dueDate?: string }) {
     cls = "border-amber-500/40 text-amber-300/90";
     label = t("due.left", { n: diff, date: shortDate(due, lang) });
   } else {
-    cls = "border-dota-border text-muted-foreground";
+    cls = "border-grit-border text-muted-foreground";
     label = t("due.far", { n: diff, date: shortDate(due, lang) });
   }
   return (
@@ -35,7 +35,7 @@ export function CreatedBadge({ createdAt }: { createdAt?: number }) {
   if (!createdAt) return null;
   const d = new Date(createdAt);
   return (
-    <span className="text-[11px] uppercase tracking-wider px-1.5 py-0.5 rounded border border-dota-border text-muted-foreground/80">
+    <span className="text-[11px] uppercase tracking-wider px-1.5 py-0.5 rounded border border-grit-border text-muted-foreground/80">
       {shortDate(d, lang)}
     </span>
   );
@@ -46,7 +46,7 @@ export function DaysLeftBadge({ dueDate }: { dueDate?: string }) {
   if (!dueDate) return null;
   const diff = daysUntil(dueDate);
   if (diff === null) return null;
-  let cls = "border-dota-border text-muted-foreground";
+  let cls = "border-grit-border text-muted-foreground";
   let label = "";
   if (diff < 0) {
     cls = "border-red-600/60 text-red-400 bg-red-950/30";
@@ -56,11 +56,11 @@ export function DaysLeftBadge({ dueDate }: { dueDate?: string }) {
     label = t("due.today");
   } else if (diff < 60) {
     cls =
-      diff <= 7 ? "border-amber-500/40 text-amber-300/90" : "border-dota-border text-foreground/80";
+      diff <= 7 ? "border-amber-500/40 text-amber-300/90" : "border-grit-border text-foreground/80";
     label = t("due.leftShort", { n: diff });
   } else {
     const months = Math.round(diff / 30);
-    cls = "border-dota-border text-foreground/80";
+    cls = "border-grit-border text-foreground/80";
     label = t("due.monthsLeft", { n: months });
   }
   return (

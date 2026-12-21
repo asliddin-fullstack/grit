@@ -122,11 +122,11 @@ export function SettingsDialog({
       onClose={onClose}
       label={tr("settings.title")}
       overlayClassName="fixed inset-0 z-[55] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
-      className="bg-dota-panel border-2 border-dota-gold/60 rounded-lg shadow-[0_0_40px_-10px_#C2A676] w-full max-w-2xl my-8 overflow-hidden outline-none"
+      className="bg-grit-panel border-2 border-grit-gold/60 rounded-lg shadow-[0_0_40px_-10px_#C2A676] w-full max-w-2xl my-8 overflow-hidden outline-none"
     >
       <div>
-        <header className="flex items-center justify-between border-b border-dota-border px-5 py-3">
-          <h3 className="font-display text-lg text-dota-gold uppercase tracking-widest">
+        <header className="flex items-center justify-between border-b border-grit-border px-5 py-3">
+          <h3 className="font-display text-lg text-grit-gold uppercase tracking-widest">
             {tr("settings.title")}
           </h3>
           <button
@@ -138,14 +138,14 @@ export function SettingsDialog({
           </button>
         </header>
 
-        <nav className="flex overflow-x-auto [scrollbar-width:none] border-b border-dota-border bg-dota-bg/40">
+        <nav className="flex overflow-x-auto [scrollbar-width:none] border-b border-grit-border bg-grit-bg/40">
           {(["profile", "appearance", "audio", "reminders"] as Tab[]).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
               className={`flex-1 shrink-0 whitespace-nowrap px-2 sm:px-3 py-3 text-[11px] uppercase tracking-wider sm:tracking-widest font-display transition-colors ${
                 tab === t
-                  ? "text-dota-gold border-b-2 border-dota-gold bg-dota-panel/50"
+                  ? "text-grit-gold border-b-2 border-grit-gold bg-grit-panel/50"
                   : "text-stone-400 hover:text-stone-200"
               }`}
             >
@@ -157,8 +157,8 @@ export function SettingsDialog({
         <div className="p-4 sm:p-6 max-h-[70vh] overflow-y-auto">
           {tab === "profile" ? (
             <div className="flex flex-col gap-5">
-              <div className="p-3 bg-dota-bg/40 border border-dota-border rounded-lg flex items-center gap-3">
-                <div className="size-9 shrink-0 rounded-full bg-dota-gold/15 border border-dota-gold/40 grid place-items-center text-dota-gold text-sm font-display">
+              <div className="p-3 bg-grit-bg/40 border border-grit-border rounded-lg flex items-center gap-3">
+                <div className="size-9 shrink-0 rounded-full bg-grit-gold/15 border border-grit-gold/40 grid place-items-center text-grit-gold text-sm font-display">
                   {(accountEmail ?? "?").slice(0, 1).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -170,7 +170,7 @@ export function SettingsDialog({
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="shrink-0 px-3 py-2 text-[11px] uppercase tracking-widest font-display border border-dota-border rounded text-stone-400 hover:text-dota-gold hover:border-dota-gold/50 transition-colors"
+                  className="shrink-0 px-3 py-2 text-[11px] uppercase tracking-widest font-display border border-grit-border rounded text-stone-400 hover:text-grit-gold hover:border-grit-gold/50 transition-colors"
                 >
                   {tr("settings.signOut")}
                 </button>
@@ -181,7 +181,7 @@ export function SettingsDialog({
                   grit.setSettings({ tourSeen: false });
                   onClose();
                 }}
-                className="self-start min-h-10 px-3 text-xs uppercase tracking-widest font-display border border-dota-border rounded text-stone-300 hover:text-dota-gold hover:border-dota-gold/50"
+                className="self-start min-h-10 px-3 text-xs uppercase tracking-widest font-display border border-grit-border rounded text-stone-300 hover:text-grit-gold hover:border-grit-gold/50"
               >
                 {tr("settings.showTour")}
               </button>
@@ -201,7 +201,7 @@ export function SettingsDialog({
                 </button>
               </div>
               <div className="flex items-center gap-4 sm:gap-5">
-                <div className="size-20 rounded-lg border-2 border-dota-gold/60 bg-dota-bg flex items-center justify-center overflow-hidden shrink-0">
+                <div className="size-20 rounded-lg border-2 border-grit-gold/60 bg-grit-bg flex items-center justify-center overflow-hidden shrink-0">
                   {isImageSrc(avatar) ? (
                     <img
                       src={avatar}
@@ -236,8 +236,8 @@ export function SettingsDialog({
                       onClick={() => setAvatar(e)}
                       className={`size-9 sm:size-10 rounded text-xl flex items-center justify-center border transition-colors ${
                         avatar === e
-                          ? "border-dota-gold bg-dota-gold/15"
-                          : "border-dota-border hover:border-dota-gold/50"
+                          ? "border-grit-gold bg-grit-gold/15"
+                          : "border-grit-border hover:border-grit-gold/50"
                       }`}
                     >
                       {e}
@@ -248,14 +248,14 @@ export function SettingsDialog({
                   <button
                     onClick={() => fileRef.current?.click()}
                     disabled={uploading}
-                    className="text-[11px] uppercase tracking-widest py-2 px-3 bg-dota-panel-light hover:bg-dota-border border border-dota-border rounded"
+                    className="text-[11px] uppercase tracking-widest py-2 px-3 bg-grit-panel-light hover:bg-grit-border border border-grit-border rounded"
                   >
                     {uploading ? tr("settings.uploading") : tr("settings.upload")}
                   </button>
                   {avatar ? (
                     <button
                       onClick={() => setAvatar(undefined)}
-                      className="text-[11px] uppercase tracking-widest py-2 px-3 text-stone-400 hover:text-red-400 border border-dota-border rounded"
+                      className="text-[11px] uppercase tracking-widest py-2 px-3 text-stone-400 hover:text-red-400 border border-grit-border rounded"
                     >
                       {tr("common.clear")}
                     </button>
@@ -277,7 +277,7 @@ export function SettingsDialog({
                     saveProfile();
                     onClose();
                   }}
-                  className="px-5 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded"
+                  className="px-5 py-2 text-xs uppercase tracking-widest font-display bg-grit-gold/15 hover:bg-grit-gold/25 border border-grit-gold/50 text-grit-gold rounded"
                 >
                   {tr("settings.saveProfile")}
                 </button>
@@ -312,8 +312,8 @@ export function SettingsDialog({
                         data-font={f.id}
                         className={`p-3 rounded border text-left transition-all ${
                           on
-                            ? "border-dota-gold bg-dota-gold/10"
-                            : "border-dota-border hover:border-dota-gold/40"
+                            ? "border-grit-gold bg-grit-gold/10"
+                            : "border-grit-border hover:border-grit-gold/40"
                         }`}
                       >
                         <p className="text-base" style={{ fontFamily: "var(--font-heading)" }}>
@@ -411,7 +411,7 @@ function DeleteAccountDialog({
       }}
       label={t("settings.deleteAccount")}
       overlayClassName="fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4"
-      className="bg-dota-panel border-2 border-red-900/70 rounded-lg w-full max-w-md p-5 outline-none"
+      className="bg-grit-panel border-2 border-red-900/70 rounded-lg w-full max-w-md p-5 outline-none"
     >
       <form
         onSubmit={(e) => {
@@ -445,7 +445,7 @@ function DeleteAccountDialog({
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="px-4 py-2 text-[11px] uppercase tracking-widest font-display border border-dota-border rounded text-stone-400 hover:text-stone-200"
+            className="px-4 py-2 text-[11px] uppercase tracking-widest font-display border border-grit-border rounded text-stone-400 hover:text-stone-200"
           >
             {t("common.cancel")}
           </button>
@@ -481,14 +481,14 @@ function ThemeGroup({
             onClick={() => grit.setTheme(t)}
             className={`p-4 rounded border transition-all ${
               current === t
-                ? "border-dota-gold bg-dota-gold/10"
-                : "border-dota-border hover:border-dota-gold/40"
+                ? "border-grit-gold bg-grit-gold/10"
+                : "border-grit-border hover:border-grit-gold/40"
             }`}
           >
             <div
               data-theme={t}
               className="h-10 rounded mb-2"
-              style={{ background: "linear-gradient(135deg, var(--dota-bg), var(--dota-gold))" }}
+              style={{ background: "linear-gradient(135deg, var(--grit-bg), var(--grit-gold))" }}
             />
             <p className="text-[11px] uppercase tracking-widest font-display text-foreground">
               {t}
@@ -512,7 +512,7 @@ function ToggleRow({
   onChange: (v: boolean) => void;
 }) {
   return (
-    <label className="flex items-center justify-between gap-4 p-3 bg-dota-bg/40 border border-dota-border rounded cursor-pointer">
+    <label className="flex items-center justify-between gap-4 p-3 bg-grit-bg/40 border border-grit-border rounded cursor-pointer">
       <span>
         <span className="block text-sm text-stone-200">{label}</span>
         {hint ? <span className="block text-[11px] text-stone-400">{hint}</span> : null}
@@ -521,7 +521,7 @@ function ToggleRow({
         type="checkbox"
         checked={value}
         onChange={(e) => onChange(e.target.checked)}
-        className="accent-dota-gold size-5"
+        className="accent-grit-gold size-5"
       />
     </label>
   );

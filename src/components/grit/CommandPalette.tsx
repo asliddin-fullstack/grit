@@ -85,7 +85,7 @@ export function CommandPalette({
       onClose={() => onOpenChange(false)}
       label={t("cmd.label")}
       overlayClassName="fixed inset-0 z-[200] bg-black/75 backdrop-blur-md flex items-start justify-center pt-[15vh] px-4 animate-fade-in"
-      className="w-full max-w-md bg-dota-panel border-2 border-dota-gold/50 rounded-lg shadow-[0_0_60px_-10px_var(--dota-gold)] animate-scale-in outline-none"
+      className="w-full max-w-md bg-grit-panel border-2 border-grit-gold/50 rounded-lg shadow-[0_0_60px_-10px_var(--grit-gold)] animate-scale-in outline-none"
     >
       <div>
         <input
@@ -96,7 +96,7 @@ export function CommandPalette({
             setIdx(0);
           }}
           placeholder={t("cmd.placeholder")}
-          className="w-full bg-transparent border-b border-dota-border px-4 py-3 text-sm text-foreground focus:outline-none"
+          className="w-full bg-transparent border-b border-grit-border px-4 py-3 text-sm text-foreground focus:outline-none"
         />
         <ul className="max-h-72 overflow-y-auto py-1">
           {filtered.length === 0 ? (
@@ -111,7 +111,7 @@ export function CommandPalette({
                     go(nav, r.to);
                   }}
                   className={`w-full text-left px-4 py-2 flex justify-between items-center text-sm ${
-                    i === idx ? "bg-dota-gold/15 text-dota-gold" : "text-foreground/80"
+                    i === idx ? "bg-grit-gold/15 text-grit-gold" : "text-foreground/80"
                   }`}
                 >
                   <span className="font-display uppercase tracking-wider text-xs">{r.label}</span>
@@ -121,7 +121,7 @@ export function CommandPalette({
             ))
           )}
         </ul>
-        <div className="border-t border-dota-border px-4 py-2 text-[11px] text-muted-foreground flex justify-between">
+        <div className="border-t border-grit-border px-4 py-2 text-[11px] text-muted-foreground flex justify-between">
           <span>{t("cmd.navigate")}</span>
           <span>{t("cmd.select")}</span>
         </div>

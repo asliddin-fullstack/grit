@@ -48,14 +48,14 @@ export function GoalsPanel() {
   }
 
   return (
-    <section className="bg-dota-panel/50 border border-dota-border p-6 rounded-lg">
+    <section className="bg-grit-panel/50 border border-grit-border p-6 rounded-lg">
       <div className="flex justify-between items-center mb-4">
         <h3 className="font-display text-lg text-foreground">{t("goals.title")}</h3>
         <button
           onClick={() => setAdding((a) => !a)}
           aria-label={adding ? t("goals.cancelNew") : t("goals.add")}
           aria-expanded={adding}
-          className="size-6 grit-touch rounded border border-dota-gold/50 text-dota-gold flex items-center justify-center hover:bg-dota-gold/10 transition-colors"
+          className="size-6 grit-touch rounded border border-grit-gold/50 text-grit-gold flex items-center justify-center hover:bg-grit-gold/10 transition-colors"
         >
           {adding ? "×" : "+"}
         </button>
@@ -85,7 +85,7 @@ export function GoalsPanel() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={t("goals.titlePh")}
-            className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+            className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm focus:outline-none focus:border-grit-gold"
             autoFocus
           />
           <div className="flex gap-2">
@@ -93,20 +93,20 @@ export function GoalsPanel() {
               type="number"
               value={target}
               onChange={(e) => setTarget(clampInt(e.target.value, 1, 1000000000, 1))}
-              className="flex-1 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+              className="flex-1 bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm focus:outline-none focus:border-grit-gold"
               placeholder={t("goals.target")}
             />
             <input
               value={unit}
               onChange={(e) => setUnit(e.target.value)}
-              className="w-20 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
+              className="w-20 bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm focus:outline-none focus:border-grit-gold"
               placeholder={t("goals.unitPh")}
             />
           </div>
           <DeadlinePicker value={dueDate} onChange={setDueDate} />
           <button
             type="submit"
-            className="text-[11px] uppercase tracking-widest py-2 bg-dota-gold/10 hover:bg-dota-gold/20 border border-dota-gold/40 text-dota-gold rounded"
+            className="text-[11px] uppercase tracking-widest py-2 bg-grit-gold/10 hover:bg-grit-gold/20 border border-grit-gold/40 text-grit-gold rounded"
           >
             {t("goals.create")}
           </button>
@@ -148,7 +148,7 @@ export function GoalsPanel() {
                                 toggleExpanded(g.id);
                               }}
                               onPointerDown={(e) => e.stopPropagation()}
-                              className="size-4 grid place-items-center text-stone-400 hover:text-dota-gold transition-colors leading-none"
+                              className="size-4 grid place-items-center text-stone-400 hover:text-grit-gold transition-colors leading-none"
                               aria-label={isOpen ? t("goals.collapse") : t("goals.expand")}
                               title={isOpen ? t("goals.collapse") : t("goals.expand")}
                             >
@@ -165,7 +165,7 @@ export function GoalsPanel() {
                         </span>
                         <div className="flex items-center gap-2 shrink-0">
                           <DaysLeftBadge dueDate={g.dueDate} />
-                          <span className="text-dota-gold tabular-nums text-[11px]">
+                          <span className="text-grit-gold tabular-nums text-[11px]">
                             {linkedTotal > 0 ? `${linkedDone}/${linkedTotal} · ` : ""}
                             {g.current}/{g.target}
                             {g.unit ? ` ${g.unit}` : ""}
@@ -179,13 +179,13 @@ export function GoalsPanel() {
                       >
                         <div className="h-1.5 bg-black/60 rounded-full overflow-hidden flex-1">
                           <div
-                            className="h-full bg-dota-gold/60 transition-all"
+                            className="h-full bg-grit-gold/60 transition-all"
                             style={{ width: `${pct}%` }}
                           />
                         </div>
                         <button
                           onClick={() => grit.bumpGoal(g.id, 1)}
-                          className="size-6 grit-touch text-xs rounded border border-dota-gold/40 text-dota-gold hover:bg-dota-gold/10"
+                          className="size-6 grit-touch text-xs rounded border border-grit-gold/40 text-grit-gold hover:bg-grit-gold/10"
                           aria-label={t("goals.increment")}
                         >
                           +
@@ -218,7 +218,7 @@ export function GoalsPanel() {
                       </div>
                       {linkedTotal > 0 && isOpen ? (
                         <ul
-                          className="mt-2 ml-5 text-[11px] text-foreground/70 space-y-0.5 border-l border-dota-border/40 pl-3"
+                          className="mt-2 ml-5 text-[11px] text-foreground/70 space-y-0.5 border-l border-grit-border/40 pl-3"
                           onPointerDown={(e) => e.stopPropagation()}
                         >
                           {linkedQuests.map((q) => (

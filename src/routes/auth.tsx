@@ -101,7 +101,7 @@ function AuthPage() {
   const sending = magic.kind === "sending";
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-dota-bg px-4 py-8">
+    <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-grit-bg px-4 py-8">
       <div role="radiogroup" aria-label={t("lang.choose")} className="flex gap-1">
         {LANGS.map((l) => (
           <button
@@ -113,17 +113,17 @@ function AuthPage() {
             onClick={() => setLocalLang(l.code)}
             className={`min-w-11 min-h-9 px-2 text-xs tracking-widest rounded border transition-colors ${
               lang === l.code
-                ? "border-dota-gold/60 text-dota-gold bg-dota-gold/10"
-                : "border-dota-border text-stone-400 hover:text-dota-gold"
+                ? "border-grit-gold/60 text-grit-gold bg-grit-gold/10"
+                : "border-grit-border text-stone-400 hover:text-grit-gold"
             }`}
           >
             {l.short}
           </button>
         ))}
       </div>
-      <div className="w-full max-w-sm bg-dota-panel/60 border border-dota-border rounded-lg p-8 flex flex-col items-center gap-6 text-center">
+      <div className="w-full max-w-sm bg-grit-panel/60 border border-grit-border rounded-lg p-8 flex flex-col items-center gap-6 text-center">
         <div>
-          <h1 className="font-display text-3xl text-dota-gold tracking-widest">Grit</h1>
+          <h1 className="font-display text-3xl text-grit-gold tracking-widest">Grit</h1>
           <p className="mt-2 text-sm text-muted-foreground">{t("auth.subtitle")}</p>
         </div>
 
@@ -137,7 +137,7 @@ function AuthPage() {
           type="button"
           onClick={signInWithGoogle}
           disabled={googleBusy}
-          className="w-full px-4 py-3 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded disabled:opacity-50"
+          className="w-full px-4 py-3 text-xs uppercase tracking-widest font-display bg-grit-gold/15 hover:bg-grit-gold/25 border border-grit-gold/50 text-grit-gold rounded disabled:opacity-50"
         >
           {googleBusy ? t("auth.googleBusy") : t("auth.google")}
         </button>
@@ -148,23 +148,23 @@ function AuthPage() {
         ) : null}
 
         <div className="w-full flex items-center gap-3 text-[11px] uppercase tracking-widest text-muted-foreground">
-          <span className="h-px flex-1 bg-dota-border" />
+          <span className="h-px flex-1 bg-grit-border" />
           {t("auth.or")}
-          <span className="h-px flex-1 bg-dota-border" />
+          <span className="h-px flex-1 bg-grit-border" />
         </div>
 
         {magic.kind === "sent" ? (
           <div role="status" className="w-full flex flex-col gap-3">
             <p className="text-sm text-foreground">
               {fill(t("auth.sent"), {
-                email: <span className="text-dota-gold">{magic.email}</span>,
+                email: <span className="text-grit-gold">{magic.email}</span>,
               })}
             </p>
             <p className="text-xs text-muted-foreground">{t("auth.openHere")}</p>
             <button
               type="button"
               onClick={() => setMagic({ kind: "idle" })}
-              className="text-xs uppercase tracking-widest font-display text-muted-foreground hover:text-dota-gold"
+              className="text-xs uppercase tracking-widest font-display text-muted-foreground hover:text-grit-gold"
             >
               {t("auth.otherEmail")}
             </button>
@@ -183,12 +183,12 @@ function AuthPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               disabled={sending}
-              className="w-full px-3 py-2 text-sm bg-dota-bg/60 border border-dota-border rounded text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-dota-gold/60 disabled:opacity-50"
+              className="w-full px-3 py-2 text-sm bg-grit-bg/60 border border-grit-border rounded text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-grit-gold/60 disabled:opacity-50"
             />
             <button
               type="submit"
               disabled={sending || !email.trim()}
-              className="w-full px-4 py-3 text-xs uppercase tracking-widest font-display border border-dota-border hover:border-dota-gold/50 text-foreground rounded disabled:opacity-50"
+              className="w-full px-4 py-3 text-xs uppercase tracking-widest font-display border border-grit-border hover:border-grit-gold/50 text-foreground rounded disabled:opacity-50"
             >
               {sending ? t("auth.sending") : t("auth.sendLink")}
             </button>
@@ -203,12 +203,12 @@ function AuthPage() {
         <p className="text-[11px] text-muted-foreground">
           {fill(t("auth.agree"), {
             terms: (
-              <Link to="/terms" className="underline hover:text-dota-gold">
+              <Link to="/terms" className="underline hover:text-grit-gold">
                 {t("auth.terms")}
               </Link>
             ),
             privacy: (
-              <Link to="/privacy" className="underline hover:text-dota-gold">
+              <Link to="/privacy" className="underline hover:text-grit-gold">
                 {t("auth.privacy")}
               </Link>
             ),
