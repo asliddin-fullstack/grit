@@ -129,3 +129,21 @@ Sanity check without deploying: `npm run build && npx wrangler deploy --dry-run`
 - Schema: add a new file to `supabase/migrations/` (`npx supabase migration new <name>`), update
   `src/integrations/supabase/types.ts` (`npx supabase gen types typescript --linked`), then
   `npm run db:push`.
+
+## Daily reminders (Web Push)
+
+The Worker's cron trigger (`wrangler.jsonc` → `triggers.crons`, every 10 minutes) runs
+`src/push-cron.ts`, which asks the database for reminders that have come due
+(`claim_due_push_reminders`) and sends each one through the browser's push service.
+
+One-time setup (already done for grit.uz):
+
+1. Make a VAPID key pair (P-256). Put the public key, base64url of the raw 65-byte point,
+   in `.env` as `VITE_VAPID_PUBLIC_KEY`.
+2. `npx wrangler secret put VAPID_PRIVATE_KEY`: the private key's JWK `d` value.
+3. Pick a long random cron secret. Store it in the database and as a Worker secret:
+   - `insert into private.app_secrets (name, value) values ('push_cron', '<secret>');`
+   - `npx wrangler secret put PUSH_CRON_SECRET`
+
+Changing the VAPID keys invalidates every device's subscription. People would need to turn
+reminders on again.

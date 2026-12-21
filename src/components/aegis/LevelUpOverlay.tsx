@@ -83,7 +83,7 @@ export function LevelUpOverlay() {
             {info.newLevel}
           </h2>
           <p className="text-base text-foreground mt-2 tracking-wide">{rank.name}</p>
-          <p className="text-[10px] uppercase tracking-widest text-dota-gold/70 mt-3">
+          <p className="text-[11px] uppercase tracking-widest text-dota-gold/70 mt-3">
             {t("levelUp.gold")}
           </p>
         </div>

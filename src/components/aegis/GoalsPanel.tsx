@@ -106,7 +106,7 @@ export function GoalsPanel() {
           <DeadlinePicker value={dueDate} onChange={setDueDate} />
           <button
             type="submit"
-            className="text-[10px] uppercase tracking-widest py-2 bg-dota-gold/10 hover:bg-dota-gold/20 border border-dota-gold/40 text-dota-gold rounded"
+            className="text-[11px] uppercase tracking-widest py-2 bg-dota-gold/10 hover:bg-dota-gold/20 border border-dota-gold/40 text-dota-gold rounded"
           >
             {t("goals.create")}
           </button>
@@ -153,7 +153,7 @@ export function GoalsPanel() {
                               title={isOpen ? t("goals.collapse") : t("goals.expand")}
                             >
                               <span
-                                className={`inline-block text-[10px] transition-transform ${isOpen ? "rotate-90" : ""}`}
+                                className={`inline-block text-[11px] transition-transform ${isOpen ? "rotate-90" : ""}`}
                               >
                                 ▸
                               </span>
@@ -165,7 +165,7 @@ export function GoalsPanel() {
                         </span>
                         <div className="flex items-center gap-2 shrink-0">
                           <DaysLeftBadge dueDate={g.dueDate} />
-                          <span className="text-dota-gold tabular-nums text-[10px]">
+                          <span className="text-dota-gold tabular-nums text-[11px]">
                             {linkedTotal > 0 ? `${linkedDone}/${linkedTotal} · ` : ""}
                             {g.current}/{g.target}
                             {g.unit ? ` ${g.unit}` : ""}

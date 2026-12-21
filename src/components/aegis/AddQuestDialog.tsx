@@ -176,7 +176,7 @@ export function AddQuestDialog({
                       : `${cur} ${t}`.trim(),
                   )
                 }
-                className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded border"
+                className="text-[11px] uppercase tracking-wider px-1.5 py-0.5 rounded border"
                 style={tagStyle(t)}
               >
                 + {t}

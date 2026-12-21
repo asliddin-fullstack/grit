@@ -48,7 +48,7 @@ export function CoinPurse({
         <span className="sr-only">{t("coins.explain")}</span>
         <span
           aria-hidden
-          className="grid size-4 place-items-center rounded-full border border-stone-600 text-[10px] text-stone-400"
+          className="grid size-4 place-items-center rounded-full border border-stone-600 text-[11px] text-stone-400"
         >
           ?
         </span>

@@ -132,7 +132,7 @@ function TimerPanel() {
               <button
                 type="button"
                 onClick={() => setOverrideOpen((o) => !o)}
-                className="text-[10px] uppercase tracking-widest text-stone-400 hover:text-dota-gold"
+                className="text-[11px] uppercase tracking-widest text-stone-400 hover:text-dota-gold"
               >
                 {overrideOpen ? "▾" : "▸"} {t("timer.overrideReward")}
               </button>
@@ -165,7 +165,7 @@ function TimerPanel() {
                     onClick={() =>
                       aegis.setTimerCoinOverride({ tier: overrideTier, amount: overrideAmount })
                     }
-                    className="text-[10px] uppercase tracking-widest py-2 px-3 bg-dota-gold/10 hover:bg-dota-gold/20 border border-dota-gold/40 text-dota-gold rounded"
+                    className="text-[11px] uppercase tracking-widest py-2 px-3 bg-dota-gold/10 hover:bg-dota-gold/20 border border-dota-gold/40 text-dota-gold rounded"
                   >
                     {t("timer.set")}
                   </button>
@@ -173,7 +173,7 @@ function TimerPanel() {
                     <button
                       type="button"
                       onClick={() => aegis.setTimerCoinOverride(null)}
-                      className="text-[10px] uppercase tracking-widest py-2 px-3 text-stone-400 hover:text-red-400 border border-dota-border rounded"
+                      className="text-[11px] uppercase tracking-widest py-2 px-3 text-stone-400 hover:text-red-400 border border-dota-border rounded"
                     >
                       {t("common.clear")}
                     </button>
@@ -275,7 +275,7 @@ function TimerPanel() {
           className="flex flex-wrap gap-3 items-end"
         >
           <div className="flex flex-col gap-1">
-            <label className="text-[10px] uppercase tracking-widest text-stone-400">
+            <label className="text-[11px] uppercase tracking-widest text-stone-400">
               {t("dlg.attribute")}
             </label>
             <Select value={manualAttr} onValueChange={(v) => setManualAttr(v as Attribute)}>
@@ -292,7 +292,7 @@ function TimerPanel() {
             </Select>
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-[10px] uppercase tracking-widest text-stone-400">
+            <label className="text-[11px] uppercase tracking-widest text-stone-400">
               {t("dlg.minutes")}
             </label>
             <input
@@ -304,7 +304,7 @@ function TimerPanel() {
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-[10px] uppercase tracking-widest text-stone-400">
+            <label className="text-[11px] uppercase tracking-widest text-stone-400">
               {t("timer.coin")}
               {manualCoinTouched ? "" : t("timer.autoSuffix")}
             </label>

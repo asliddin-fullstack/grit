@@ -177,7 +177,7 @@ export function HabitHeatmap({
         <button
           type="button"
           onClick={switchMode}
-          className="aegis-touch text-[10px] uppercase tracking-widest px-2 py-1 border border-dota-border rounded text-muted-foreground hover:text-dota-gold hover:border-dota-gold/50 transition-colors"
+          className="aegis-touch text-[11px] uppercase tracking-widest px-2 py-1 border border-dota-border rounded text-muted-foreground hover:text-dota-gold hover:border-dota-gold/50 transition-colors"
         >
           {mode === "grouped" ? t("heat.grouped") : t("heat.months")}
         </button>
@@ -200,7 +200,7 @@ export function HabitHeatmap({
               for (let i = 0; i < padded.length; i += 7) cols.push(padded.slice(i, i + 7));
               return (
                 <div key={m.key} className="flex flex-col gap-1.5">
-                  <div className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground text-center">
+                  <div className="text-[11px] uppercase tracking-[0.25em] text-muted-foreground text-center">
                     {m.label}
                   </div>
                   <div className="flex gap-1">
@@ -245,7 +245,7 @@ export function HabitHeatmap({
                   const showMonth = ci === 0 || (prev && prev.month !== first.month);
                   return (
                     <div key={first.date} className="flex flex-col gap-0.5">
-                      <span className="h-3 w-2.5 overflow-visible whitespace-nowrap text-[10px] uppercase leading-3 text-muted-foreground/70">
+                      <span className="h-3 w-2.5 overflow-visible whitespace-nowrap text-[11px] uppercase leading-3 text-muted-foreground/70">
                         {showMonth
                           ? new Date(first.date + "T00:00:00").toLocaleString(dateLocale(lang), {
                               month: "short",
@@ -280,7 +280,7 @@ function dayLabels(lang: Lang): string[] {
 function Labels() {
   const { lang } = useT();
   return (
-    <div className="flex flex-col gap-0.5 text-[10px] text-muted-foreground/60">
+    <div className="flex flex-col gap-0.5 text-[11px] text-muted-foreground/60">
       {dayLabels(lang).map((d, i) => (
         <span key={i} className={`${CELL} flex items-center justify-end leading-none`}>
           {d}

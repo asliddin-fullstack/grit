@@ -49,10 +49,10 @@ export function DeadlinePicker({
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-center justify-between">
-        <span className="text-[10px] uppercase tracking-widest text-stone-400">
+        <span className="text-[11px] uppercase tracking-widest text-stone-400">
           {label ?? t("deadline.label")}
         </span>
-        <div className="flex gap-1 text-[10px] uppercase tracking-widest">
+        <div className="flex gap-1 text-[11px] uppercase tracking-widest">
           <button
             type="button"
             onClick={() => setMode("relative")}
@@ -124,11 +124,11 @@ export function DeadlinePicker({
             </Select>
           </div>
           {n > 0 ? (
-            <span className="text-[10px] text-stone-400 tabular-nums">
+            <span className="text-[11px] text-stone-400 tabular-nums">
               → {dueDateFromRelative(n, unit)}
             </span>
           ) : (
-            <span className="text-[10px] text-stone-500 italic">{t("deadline.none")}</span>
+            <span className="text-[11px] text-stone-500 italic">{t("deadline.none")}</span>
           )}
         </div>
       ) : (

@@ -49,8 +49,8 @@ test("switching to Russian changes the app at once and syncs", async ({
   signedIn: page,
   backend,
 }) => {
-  const dialog = await openSettings(page, "Language");
-  await dialog.getByRole("radio", { name: /Русский/ }).click();
+  await page.getByRole("button", { name: "Language" }).first().click();
+  await page.getByRole("menuitemradio", { name: /Русский/ }).click();
   await expect(page.getByRole("link", { name: "Привычки" }).first()).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
   await expectRemote(backend, (s) => (st(s).settings as { language?: string }).language === "ru");
@@ -95,4 +95,23 @@ test("the sign-in page switches language without signing in", async ({ page }) =
   await expect(page.getByRole("button", { name: "Google orqali kirish" })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("button", { name: "Google orqali kirish" })).toBeVisible();
+});
+
+test("reminders tab offers a daily reminder time", async ({ signedIn: page }) => {
+  // Headless Chrome reports notifications as blocked; act as if the user was never asked.
+  await page.evaluate(() =>
+    Object.defineProperty(Notification, "permission", { get: () => "default" }),
+  );
+  const dialog = await openSettings(page, "Reminders");
+  await expect(dialog.getByRole("heading", { name: "Daily reminder" })).toBeVisible();
+  await expect(dialog.getByLabel("Remind me at")).toHaveValue("20:00");
+  await expect(dialog.getByRole("button", { name: "Turn on" })).toBeEnabled();
+});
+
+test("blocked notifications explain how to allow them", async ({ signedIn: page }) => {
+  await page.evaluate(() =>
+    Object.defineProperty(Notification, "permission", { get: () => "denied" }),
+  );
+  const dialog = await openSettings(page, "Reminders");
+  await expect(dialog.getByText(/Notifications are blocked for Grit/)).toBeVisible();
 });

@@ -24,7 +24,7 @@ export function DueBadge({ dueDate }: { dueDate?: string }) {
     label = t("due.far", { n: diff, date: shortDate(due, lang) });
   }
   return (
-    <span className={`text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded border ${cls}`}>
+    <span className={`text-[11px] uppercase tracking-wider px-1.5 py-0.5 rounded border ${cls}`}>
       {label}
     </span>
   );
@@ -35,7 +35,7 @@ export function CreatedBadge({ createdAt }: { createdAt?: number }) {
   if (!createdAt) return null;
   const d = new Date(createdAt);
   return (
-    <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded border border-dota-border text-muted-foreground/80">
+    <span className="text-[11px] uppercase tracking-wider px-1.5 py-0.5 rounded border border-dota-border text-muted-foreground/80">
       {shortDate(d, lang)}
     </span>
   );
@@ -65,7 +65,7 @@ export function DaysLeftBadge({ dueDate }: { dueDate?: string }) {
   }
   return (
     <span
-      className={`text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded border tabular-nums ${cls}`}
+      className={`text-[11px] uppercase tracking-wider px-1.5 py-0.5 rounded border tabular-nums ${cls}`}
     >
       {label}
     </span>

@@ -74,7 +74,7 @@ function Dashboard() {
             </span>
           </div>
           <div className="mt-2 sm:mt-4 max-w-xl">
-            <div className="flex flex-wrap justify-between gap-x-3 text-[10px] mb-1 px-1">
+            <div className="flex flex-wrap justify-between gap-x-3 text-[11px] mb-1 px-1">
               <span className="text-stone-400">{t("dash.xp")}</span>
               <span className="text-dota-gold italic tabular-nums">
                 {t("dash.xpProgress", {
@@ -178,7 +178,7 @@ function TodayHabits() {
         >
           {h.name}
         </span>
-        <span className="text-[10px] shrink-0" style={{ color: meta.color }}>
+        <span className="text-[11px] shrink-0" style={{ color: meta.color }}>
           {meta.label}
         </span>
         <span className="text-xs text-orange-400 tabular-nums shrink-0">🔥 {h.streak}</span>

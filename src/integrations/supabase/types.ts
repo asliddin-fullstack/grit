@@ -29,12 +29,59 @@ export type Database = {
         };
         Relationships: [];
       };
+      push_subscriptions: {
+        Row: {
+          auth: string;
+          created_at: string;
+          endpoint: string;
+          id: string;
+          lang: string;
+          last_sent_on: string | null;
+          p256dh: string;
+          remind_at: string;
+          tz: string;
+          user_id: string;
+        };
+        Insert: {
+          auth: string;
+          created_at?: string;
+          endpoint: string;
+          id?: string;
+          lang?: string;
+          last_sent_on?: string | null;
+          p256dh: string;
+          remind_at: string;
+          tz: string;
+          user_id?: string;
+        };
+        Update: {
+          auth?: string;
+          created_at?: string;
+          endpoint?: string;
+          id?: string;
+          lang?: string;
+          last_sent_on?: string | null;
+          p256dh?: string;
+          remind_at?: string;
+          tz?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
+      claim_due_push_reminders: {
+        Args: { p_secret: string };
+        Returns: { auth: string; endpoint: string; lang: string; p256dh: string }[];
+      };
       delete_my_account: { Args: never; Returns: undefined };
+      drop_push_subscription: {
+        Args: { p_endpoint: string; p_secret: string };
+        Returns: undefined;
+      };
       save_hero_state: {
         Args: { p_expected_version: number; p_state: Json };
         Returns: number;

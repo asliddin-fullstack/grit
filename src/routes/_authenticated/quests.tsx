@@ -105,7 +105,7 @@ function QuestsPage() {
       <div className="flex flex-col gap-8 min-w-0">
         {allTags.length > 0 ? (
           <section className="flex flex-wrap gap-2 items-center">
-            <span className="text-[10px] uppercase tracking-widest text-stone-400">
+            <span className="text-[11px] uppercase tracking-widest text-stone-400">
               {t("quests.filter")}
             </span>
             {allTags.map((t) => {
@@ -114,7 +114,7 @@ function QuestsPage() {
                 <button
                   key={t}
                   onClick={() => toggleTag(t)}
-                  className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded border transition-opacity"
+                  className="text-[11px] uppercase tracking-wider px-2 py-0.5 rounded border transition-opacity"
                   style={{ ...tagStyle(t), opacity: on ? 1 : 0.45 }}
                 >
                   {on ? "✓ " : ""}
@@ -125,7 +125,7 @@ function QuestsPage() {
             {effectiveTags.length > 0 ? (
               <button
                 onClick={() => setActiveTags([])}
-                className="text-[10px] text-stone-400 underline"
+                className="text-[11px] text-stone-400 underline"
               >
                 {t("quests.clear")}
               </button>

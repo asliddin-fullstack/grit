@@ -59,7 +59,7 @@ function TrophyWall() {
           <div className="font-display text-3xl text-dota-gold">
             {unlockedCount} / {TROPHIES.length}
           </div>
-          <p className="text-[10px] uppercase tracking-widest text-stone-400">
+          <p className="text-[11px] uppercase tracking-widest text-stone-400">
             {tr("trophies.unlocked")}
           </p>
         </div>
@@ -136,13 +136,13 @@ function TrophyWall() {
                       <span className="text-lg">{unlocked ? "🏆" : "🔒"}</span>
                     </div>
                     {isNext ? (
-                      <p className="text-[10px] uppercase tracking-widest text-dota-gold/80">
+                      <p className="text-[11px] uppercase tracking-widest text-dota-gold/80">
                         {tr("trophies.next")}
                       </p>
                     ) : null}
                     <p className="text-[11px] text-stone-400">{t.criterion}</p>
                     {unlocked && at ? (
-                      <p className="text-[10px] text-stone-500 uppercase tracking-widest">
+                      <p className="text-[11px] text-stone-500 uppercase tracking-widest">
                         {new Date(at).toLocaleDateString(dateLocale(lang))}
                       </p>
                     ) : null}

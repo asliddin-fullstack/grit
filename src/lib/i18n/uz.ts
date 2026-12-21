@@ -436,4 +436,25 @@ export const uz: Messages = {
   "quick.habit": "Yangi odat",
   "quick.quest": "Yangi vazifa",
   "quick.book": "Yangi kitob",
+  "settings.tab.reminders": "Eslatmalar",
+  "remind.title": "Kundalik eslatma",
+  "remind.desc":
+    "Grit yopiq boʻlsa ham, har kuni shu qurilmaga odatlarni belgilash haqida bildirishnoma oling.",
+  "remind.time": "Eslatish vaqti",
+  "remind.on": "Yoqish",
+  "remind.off": "Oʻchirish",
+  "remind.enabled": "Bu qurilmada eslatmalar yoqilgan.",
+  "remind.saved": "Eslatma {time} ga qoʻyildi",
+  "remind.disabled": "Eslatmalar oʻchirildi",
+  "remind.denied":
+    "Grit uchun bildirishnomalar bloklangan. Brauzerning sayt sozlamalarida ruxsat bering va qayta urining.",
+  "remind.unsupported":
+    "Bu brauzer eslatmalarni koʻrsata olmaydi. Chrome, Edge, Firefox yoki Safari’ni sinab koʻring.",
+  "remind.needsInstall":
+    "iPhone va iPad’da avval Grit’ni Bosh ekranga qoʻshing (pastda), soʻng u yerdan ochib eslatmalarni yoqing.",
+  "remind.error": "Eslatmani qoʻyib boʻlmadi. Internetni tekshirib, qayta urining.",
+  "install.title": "Grit’ni oʻrnatish",
+  "install.desc": "Grit’ni oddiy ilova kabi bosh ekrandan, toʻliq ekranda oching.",
+  "install.button": "Ilovani oʻrnatish",
+  "install.ios": "Safari’da “Ulashish”ni, soʻng “Bosh ekranga qoʻshish”ni bosing.",
 };

@@ -1,7 +1,8 @@
 {
+  "id": "/",
   "name": "Grit — Build habits that stick",
   "short_name": "Grit",
-  "description": "A gamified life-management RPG. Level up your real-world hero.",
+  "description": "Build habits that stick: level up a hero with every habit you keep.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

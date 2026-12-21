@@ -84,7 +84,7 @@ export function BookEditDialog({
           className="flex flex-col gap-3"
         >
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-400">
+            <span className="text-[11px] uppercase tracking-widest text-stone-400">
               {tr("dlg.title")}
             </span>
             <input
@@ -94,7 +94,7 @@ export function BookEditDialog({
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-400">
+            <span className="text-[11px] uppercase tracking-widest text-stone-400">
               {tr("dlg.author")}
             </span>
             <input
@@ -105,7 +105,7 @@ export function BookEditDialog({
           </label>
           <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-widest text-stone-400">
+              <span className="text-[11px] uppercase tracking-widest text-stone-400">
                 {tr("dlg.totalPages")}
               </span>
               <input
@@ -117,7 +117,7 @@ export function BookEditDialog({
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-widest text-stone-400">
+              <span className="text-[11px] uppercase tracking-widest text-stone-400">
                 {tr("dlg.pagesRead")}
               </span>
               <input
@@ -130,7 +130,7 @@ export function BookEditDialog({
             </label>
           </div>
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-400">
+            <span className="text-[11px] uppercase tracking-widest text-stone-400">
               {tr("dlg.xpPerPage")}
             </span>
             <input
@@ -143,7 +143,7 @@ export function BookEditDialog({
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-400">
+            <span className="text-[11px] uppercase tracking-widest text-stone-400">
               {tr("dlg.attribute")}
             </span>
             <Select value={attribute} onValueChange={(v) => setAttribute(v as Attribute)}>
@@ -160,7 +160,7 @@ export function BookEditDialog({
             </Select>
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-400">
+            <span className="text-[11px] uppercase tracking-widest text-stone-400">
               {tr("dlg.cover")}
             </span>
             <input
@@ -171,7 +171,7 @@ export function BookEditDialog({
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-400">
+            <span className="text-[11px] uppercase tracking-widest text-stone-400">
               {tr("dlg.link")}
             </span>
             <input

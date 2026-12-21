@@ -115,13 +115,13 @@ export function CommandPalette({
                   }`}
                 >
                   <span className="font-display uppercase tracking-wider text-xs">{r.label}</span>
-                  <span className="text-[10px] text-muted-foreground">{r.hint}</span>
+                  <span className="text-[11px] text-muted-foreground">{r.hint}</span>
                 </button>
               </li>
             ))
           )}
         </ul>
-        <div className="border-t border-dota-border px-4 py-2 text-[10px] text-muted-foreground flex justify-between">
+        <div className="border-t border-dota-border px-4 py-2 text-[11px] text-muted-foreground flex justify-between">
           <span>{t("cmd.navigate")}</span>
           <span>{t("cmd.select")}</span>
         </div>

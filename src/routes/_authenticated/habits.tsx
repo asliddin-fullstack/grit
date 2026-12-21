@@ -94,7 +94,7 @@ function HabitsPage() {
               <button
                 type="button"
                 onClick={() => setSelectedDate(today)}
-                className="shrink-0 rounded border border-dota-border px-2 py-1 text-[10px] uppercase tracking-widest text-stone-400 transition-colors hover:border-dota-gold/50 hover:text-dota-gold"
+                className="shrink-0 rounded border border-dota-border px-2 py-1 text-[11px] uppercase tracking-widest text-stone-400 transition-colors hover:border-dota-gold/50 hover:text-dota-gold"
               >
                 {t("habits.today")}
               </button>
@@ -104,7 +104,7 @@ function HabitsPage() {
             {week.map((d) => (
               <span
                 key={d}
-                className="w-5 text-center text-[10px] uppercase tracking-widest text-stone-500"
+                className="w-5 text-center text-[11px] uppercase tracking-widest text-stone-500"
               >
                 {new Date(d + "T00:00:00").toLocaleDateString(dateLocale(lang), {
                   weekday: "narrow",
@@ -286,7 +286,7 @@ function HabitRow({
           >
             {h.name}
           </span>
-          <span className="text-[10px] shrink-0" style={{ color: meta.color }}>
+          <span className="text-[11px] shrink-0" style={{ color: meta.color }}>
             {meta.label}
           </span>
         </span>
@@ -298,7 +298,7 @@ function HabitRow({
           {h.tags?.map((t) => (
             <span
               key={t}
-              className="text-[10px] uppercase tracking-wider px-1.5 py-px rounded border"
+              className="text-[11px] uppercase tracking-wider px-1.5 py-px rounded border"
               style={tagStyle(t)}
             >
               {t}
@@ -337,7 +337,7 @@ function HabitRow({
         <div className="font-display text-base text-orange-400 leading-none tabular-nums">
           🔥 {h.streak}
         </div>
-        <p className="text-[10px] uppercase tracking-widest text-stone-400 mt-0.5">
+        <p className="text-[11px] uppercase tracking-widest text-stone-400 mt-0.5">
           {t("habits.best", { n: best })}
         </p>
       </div>

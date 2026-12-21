@@ -94,7 +94,7 @@ function ShopPage() {
 
       {state.shop.length > 0 ? (
         <div className="flex items-center justify-end gap-3">
-          <label className="text-[10px] uppercase tracking-widest text-stone-400">
+          <label className="text-[11px] uppercase tracking-widest text-stone-400">
             {t("shop.sortBy")}
           </label>
           <Select value={sortDir} onValueChange={(v) => setSortDir(v as SortDir)}>

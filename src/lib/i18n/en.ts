@@ -436,4 +436,24 @@ export const en = {
   "quick.habit": "New habit",
   "quick.quest": "New quest",
   "quick.book": "New book",
+  "settings.tab.reminders": "Reminders",
+  "remind.title": "Daily reminder",
+  "remind.desc":
+    "Get a notification on this device each day to tick off your habits, even when Grit is closed.",
+  "remind.time": "Remind me at",
+  "remind.on": "Turn on",
+  "remind.off": "Turn off",
+  "remind.enabled": "Reminders are on for this device.",
+  "remind.saved": "Reminder set for {time}",
+  "remind.disabled": "Reminders turned off",
+  "remind.denied":
+    "Notifications are blocked for Grit. Allow them in your browser's site settings, then try again.",
+  "remind.unsupported": "This browser can't show reminders. Try Chrome, Edge, Firefox or Safari.",
+  "remind.needsInstall":
+    "On iPhone and iPad, add Grit to your Home Screen first (below), then open it from there to turn on reminders.",
+  "remind.error": "Couldn't set the reminder. Check your connection and try again.",
+  "install.title": "Install Grit",
+  "install.desc": "Open Grit from your home screen like a regular app, full screen.",
+  "install.button": "Install app",
+  "install.ios": "In Safari, tap Share, then “Add to Home Screen”.",
 } satisfies Record<string, Message>;

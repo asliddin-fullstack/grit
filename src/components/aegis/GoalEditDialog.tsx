@@ -64,7 +64,7 @@ export function GoalEditDialog({
           className="flex flex-col gap-3"
         >
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-400">
+            <span className="text-[11px] uppercase tracking-widest text-stone-400">
               {tr("goals.fieldTitle")}
             </span>
             <input
@@ -75,7 +75,7 @@ export function GoalEditDialog({
           </label>
           <div className="grid grid-cols-3 gap-3">
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-widest text-stone-400">
+              <span className="text-[11px] uppercase tracking-widest text-stone-400">
                 {tr("goals.current")}
               </span>
               <input
@@ -86,7 +86,7 @@ export function GoalEditDialog({
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-widest text-stone-400">
+              <span className="text-[11px] uppercase tracking-widest text-stone-400">
                 {tr("goals.target")}
               </span>
               <input
@@ -98,7 +98,7 @@ export function GoalEditDialog({
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-widest text-stone-400">
+              <span className="text-[11px] uppercase tracking-widest text-stone-400">
                 {tr("goals.unit")}
               </span>
               <input

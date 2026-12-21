@@ -16,6 +16,7 @@ import { SideRail } from "../components/aegis/SideRail";
 import { disconnectCloud, useAegis } from "../lib/aegis/store";
 import { supabase } from "../integrations/supabase/client";
 import { useLangSync, useT } from "../lib/i18n/react";
+import { registerServiceWorker, syncReminderLang } from "../lib/push";
 import { LevelUpOverlay } from "../components/aegis/LevelUpOverlay";
 
 function NotFoundComponent() {
@@ -136,6 +137,13 @@ function RootComponent() {
   }, [state.settings.theme, state.settings.font]);
 
   useLangSync();
+
+  // Service worker: installable app + daily reminders. Keep the reminder text in the app's language.
+  useEffect(() => registerServiceWorker(), []);
+  const { lang } = useT();
+  useEffect(() => {
+    void syncReminderLang(lang);
+  }, [lang]);
 
   // React to sign-in/sign-out without a page reload.
   useEffect(() => {

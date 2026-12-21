@@ -17,4 +17,7 @@
   "routes": [{ "pattern": "grit.uz", "custom_domain": true }],
   // Keep grit.<account>.workers.dev as a backup address (it is in the Google/Supabase allow lists).
   "workers_dev": true,
+  // Every 10 minutes: send daily habit reminders that have come due (src/push-cron.ts).
+  // Secrets: VAPID_PRIVATE_KEY, PUSH_CRON_SECRET (npx wrangler secret put …).
+  "triggers": { "crons": ["*/10 * * * *"] },
 }

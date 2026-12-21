@@ -66,7 +66,7 @@ export function QuestCard({
               • <Coin tier={reward.tier} size={14} amount={reward.amount} />
             </span>
             {linkedGoal ? (
-              <span className="text-[10px] uppercase tracking-widest text-dota-gold/70">
+              <span className="text-[11px] uppercase tracking-widest text-dota-gold/70">
                 → {linkedGoal.title}
               </span>
             ) : null}
@@ -78,7 +78,7 @@ export function QuestCard({
               {quest.tags.map((t) => (
                 <span
                   key={t}
-                  className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded border"
+                  className="text-[11px] uppercase tracking-wider px-1.5 py-0.5 rounded border"
                   style={tagStyle(t)}
                 >
                   {t}
@@ -99,7 +99,7 @@ export function QuestCard({
                 title={t("quest.claimTitle")}
               >
                 <span aria-hidden>✓</span>
-                <span className="text-[10px] uppercase tracking-widest font-display">
+                <span className="text-[11px] uppercase tracking-widest font-display">
                   {t("quest.claim")}
                 </span>
               </button>

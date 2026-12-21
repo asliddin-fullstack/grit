@@ -108,7 +108,7 @@ export function QuestEditDialog({
           className="flex flex-col gap-3"
         >
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-400">
+            <span className="text-[11px] uppercase tracking-widest text-stone-400">
               {tr("dlg.title")}
             </span>
             <input
@@ -119,7 +119,7 @@ export function QuestEditDialog({
           </label>
           <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-widest text-stone-400">
+              <span className="text-[11px] uppercase tracking-widest text-stone-400">
                 {tr("dlg.attribute")}
               </span>
               <Select
@@ -140,7 +140,7 @@ export function QuestEditDialog({
               </Select>
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-widest text-stone-400">
+              <span className="text-[11px] uppercase tracking-widest text-stone-400">
                 {tr("dlg.minutesXp")}
               </span>
               <input
@@ -154,7 +154,7 @@ export function QuestEditDialog({
             </label>
           </div>
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-400">
+            <span className="text-[11px] uppercase tracking-widest text-stone-400">
               {tr("dlg.tags")}
             </span>
             <input
@@ -164,7 +164,7 @@ export function QuestEditDialog({
             />
           </label>
           <div className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-400">
+            <span className="text-[11px] uppercase tracking-widest text-stone-400">
               {tr("dlg.coinReward")} {coinTouched ? "" : tr("dlg.auto")}
             </span>
             <div className="flex gap-2">
@@ -202,7 +202,7 @@ export function QuestEditDialog({
                 <button
                   type="button"
                   onClick={() => setCoinTouched(false)}
-                  className="text-[10px] uppercase tracking-widest px-2 border border-dota-border rounded text-stone-400 hover:text-dota-gold"
+                  className="text-[11px] uppercase tracking-widest px-2 border border-dota-border rounded text-stone-400 hover:text-dota-gold"
                   title={tr("dlg.resetAuto")}
                 >
                   {tr("dlg.autoBtn")}
@@ -211,7 +211,7 @@ export function QuestEditDialog({
             </div>
           </div>
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-400">
+            <span className="text-[11px] uppercase tracking-widest text-stone-400">
               {tr("dlg.linkedGoal")}
             </span>
             <Select
@@ -233,7 +233,7 @@ export function QuestEditDialog({
           </label>
           <DeadlinePicker value={dueDate} onChange={setDueDate} />
           {isCompleted ? (
-            <p className="text-[10px] text-stone-400 italic">{tr("dlg.rewardsLocked")}</p>
+            <p className="text-[11px] text-stone-400 italic">{tr("dlg.rewardsLocked")}</p>
           ) : null}
           <DialogFooter>
             <button

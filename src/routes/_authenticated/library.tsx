@@ -180,7 +180,7 @@ function BookCard({
           className="hidden"
           onChange={onChangeCover}
         />
-        <span className="text-[10px] uppercase tracking-widest text-stone-500">cover</span>
+        <span className="text-[11px] uppercase tracking-widest text-stone-500">cover</span>
       </div>
 
       <div className="flex-1 min-w-0 flex flex-col gap-3">
@@ -197,7 +197,7 @@ function BookCard({
                 href={book.url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-block mt-1 text-[10px] uppercase tracking-widest text-dota-gold hover:underline"
+                className="inline-block mt-1 text-[11px] uppercase tracking-widest text-dota-gold hover:underline"
               >
                 {t("lib.openLink")}
               </a>

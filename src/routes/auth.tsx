@@ -147,7 +147,7 @@ function AuthPage() {
           </p>
         ) : null}
 
-        <div className="w-full flex items-center gap-3 text-[10px] uppercase tracking-widest text-muted-foreground">
+        <div className="w-full flex items-center gap-3 text-[11px] uppercase tracking-widest text-muted-foreground">
           <span className="h-px flex-1 bg-dota-border" />
           {t("auth.or")}
           <span className="h-px flex-1 bg-dota-border" />

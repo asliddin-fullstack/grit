@@ -27,7 +27,12 @@ export default defineConfig(({ command, mode }) => {
     // Writes .output/server/wrangler.json (merged with ./wrangler.jsonc) and
     // .wrangler/deploy/config.json so `npx wrangler deploy` works from the repo root.
     plugins.push(
-      nitro({ preset: "cloudflare-module", cloudflare: { nodeCompat: true, deployConfig: true } }),
+      nitro({
+        preset: "cloudflare-module",
+        cloudflare: { nodeCompat: true, deployConfig: true },
+        // Daily habit reminders, run by the cron trigger in wrangler.jsonc.
+        plugins: [fileURLToPath(new URL("./src/push-cron.ts", import.meta.url))],
+      }),
     );
   }
 

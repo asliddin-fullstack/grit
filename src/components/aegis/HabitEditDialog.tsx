@@ -98,7 +98,7 @@ export function HabitEditDialog({
           className="flex flex-col gap-3"
         >
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-400">
+            <span className="text-[11px] uppercase tracking-widest text-stone-400">
               {tr("dlg.name")}
             </span>
             <input
@@ -109,7 +109,7 @@ export function HabitEditDialog({
           </label>
           <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-widest text-stone-400">
+              <span className="text-[11px] uppercase tracking-widest text-stone-400">
                 {tr("dlg.attribute")}
               </span>
               <Select value={attribute} onValueChange={(v) => setAttribute(v as Attribute)}>
@@ -126,7 +126,7 @@ export function HabitEditDialog({
               </Select>
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-widest text-stone-400">
+              <span className="text-[11px] uppercase tracking-widest text-stone-400">
                 {tr("dlg.xpPerCheck")}
               </span>
               <input
@@ -139,7 +139,7 @@ export function HabitEditDialog({
             </label>
           </div>
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-400">
+            <span className="text-[11px] uppercase tracking-widest text-stone-400">
               {tr("dlg.tags")}
             </span>
             <input
@@ -149,7 +149,7 @@ export function HabitEditDialog({
             />
           </label>
           <div className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-400">
+            <span className="text-[11px] uppercase tracking-widest text-stone-400">
               {tr("dlg.coinReward")} {coinTouched ? "" : tr("dlg.auto")}
             </span>
             <div className="flex gap-2">
@@ -185,7 +185,7 @@ export function HabitEditDialog({
                 <button
                   type="button"
                   onClick={() => setCoinTouched(false)}
-                  className="text-[10px] uppercase tracking-widest px-2 border border-dota-border rounded text-stone-400 hover:text-dota-gold"
+                  className="text-[11px] uppercase tracking-widest px-2 border border-dota-border rounded text-stone-400 hover:text-dota-gold"
                   title={tr("dlg.resetAuto")}
                 >
                   {tr("dlg.autoBtn")}

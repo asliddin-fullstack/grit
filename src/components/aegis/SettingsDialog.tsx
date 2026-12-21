@@ -7,7 +7,7 @@ import { aegis, disconnectCloud, useAegis } from "@/lib/aegis/store";
 import { deleteAccount } from "@/lib/aegis/cloud";
 import { isImageSrc, uploadImageFile } from "@/lib/aegis/images";
 import { Modal } from "./Modal";
-import { LanguageSection } from "./LanguageSection";
+import { RemindersSection } from "./RemindersSection";
 import { fill, useT } from "@/lib/i18n/react";
 import type { MessageKey } from "@/lib/i18n";
 import {
@@ -37,13 +37,13 @@ const EMOJIS = [
   "💎",
 ];
 
-type Tab = "profile" | "appearance" | "audio" | "language";
+type Tab = "profile" | "appearance" | "audio" | "reminders";
 
 const TAB_LABEL: Record<Tab, MessageKey> = {
   profile: "settings.tab.profile",
   appearance: "settings.tab.appearance",
   audio: "settings.tab.audio",
-  language: "settings.tab.language",
+  reminders: "settings.tab.reminders",
 };
 
 export function SettingsDialog({
@@ -139,11 +139,11 @@ export function SettingsDialog({
         </header>
 
         <nav className="flex overflow-x-auto [scrollbar-width:none] border-b border-dota-border bg-dota-bg/40">
-          {(["profile", "appearance", "audio", "language"] as Tab[]).map((t) => (
+          {(["profile", "appearance", "audio", "reminders"] as Tab[]).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
-              className={`flex-1 shrink-0 whitespace-nowrap px-2 sm:px-3 py-3 text-[10px] sm:text-[11px] uppercase tracking-wider sm:tracking-widest font-display transition-colors ${
+              className={`flex-1 shrink-0 whitespace-nowrap px-2 sm:px-3 py-3 text-[11px] uppercase tracking-wider sm:tracking-widest font-display transition-colors ${
                 tab === t
                   ? "text-dota-gold border-b-2 border-dota-gold bg-dota-panel/50"
                   : "text-stone-400 hover:text-stone-200"
@@ -162,7 +162,7 @@ export function SettingsDialog({
                   {(accountEmail ?? "?").slice(0, 1).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[10px] uppercase tracking-widest text-stone-400">
+                  <p className="text-[11px] uppercase tracking-widest text-stone-400">
                     {tr("settings.signedInAs")}
                   </p>
                   <p className="text-sm text-foreground/80 truncate">{accountEmail ?? "…"}</p>
@@ -187,7 +187,7 @@ export function SettingsDialog({
               </button>
               <div className="p-3 border border-red-900/50 rounded-lg flex items-center gap-3">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[10px] uppercase tracking-widest text-red-400/80">
+                  <p className="text-[11px] uppercase tracking-widest text-red-400/80">
                     {tr("settings.danger")}
                   </p>
                   <p className="text-xs text-stone-400">{tr("settings.dangerHint")}</p>
@@ -226,7 +226,7 @@ export function SettingsDialog({
               </div>
 
               <div>
-                <p className="text-[10px] uppercase tracking-widest text-stone-400 mb-2">
+                <p className="text-[11px] uppercase tracking-widest text-stone-400 mb-2">
                   {tr("settings.avatar")}
                 </p>
                 <div className="grid grid-cols-6 sm:grid-cols-8 gap-1.5">
@@ -248,14 +248,14 @@ export function SettingsDialog({
                   <button
                     onClick={() => fileRef.current?.click()}
                     disabled={uploading}
-                    className="text-[10px] uppercase tracking-widest py-2 px-3 bg-dota-panel-light hover:bg-dota-border border border-dota-border rounded"
+                    className="text-[11px] uppercase tracking-widest py-2 px-3 bg-dota-panel-light hover:bg-dota-border border border-dota-border rounded"
                   >
                     {uploading ? tr("settings.uploading") : tr("settings.upload")}
                   </button>
                   {avatar ? (
                     <button
                       onClick={() => setAvatar(undefined)}
-                      className="text-[10px] uppercase tracking-widest py-2 px-3 text-stone-400 hover:text-red-400 border border-dota-border rounded"
+                      className="text-[11px] uppercase tracking-widest py-2 px-3 text-stone-400 hover:text-red-400 border border-dota-border rounded"
                     >
                       {tr("common.clear")}
                     </button>
@@ -299,7 +299,7 @@ export function SettingsDialog({
               />
 
               <div>
-                <p className="text-[10px] uppercase tracking-widest text-muted-foreground mb-3">
+                <p className="text-[11px] uppercase tracking-widest text-muted-foreground mb-3">
                   {tr("settings.font")}
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -350,7 +350,7 @@ export function SettingsDialog({
             </div>
           ) : null}
 
-          {tab === "language" ? <LanguageSection /> : null}
+          {tab === "reminders" ? <RemindersSection /> : null}
         </div>
       </div>
       <DeleteAccountDialog
@@ -473,7 +473,7 @@ function ThemeGroup({
 }) {
   return (
     <div>
-      <p className="text-[10px] uppercase tracking-widest text-muted-foreground mb-3">{label}</p>
+      <p className="text-[11px] uppercase tracking-widest text-muted-foreground mb-3">{label}</p>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {themes.map((t) => (
           <button
