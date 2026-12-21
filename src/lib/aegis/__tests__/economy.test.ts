@@ -246,3 +246,20 @@ describe("undo after checking a habit", () => {
     expect(aegis.getState().habitLogs[todayKey()]?.[h.id]).toBeUndefined();
   });
 });
+
+describe("beginner tour flag", () => {
+  it("a brand-new hero has not seen the tour", () => {
+    aegis.replaceState({} as AegisState);
+    expect(aegis.getState().settings.tourSeen).toBeUndefined();
+  });
+  it("an existing hero with habits is treated as having seen it", () => {
+    const h = addHabit();
+    aegis.replaceState({ habits: [h] } as unknown as AegisState);
+    expect(aegis.getState().settings.tourSeen).toBe(true);
+  });
+  it("an explicit choice is kept", () => {
+    const h = addHabit();
+    aegis.replaceState({ habits: [h], settings: { tourSeen: false } } as unknown as AegisState);
+    expect(aegis.getState().settings.tourSeen).toBe(false);
+  });
+});

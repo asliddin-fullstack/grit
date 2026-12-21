@@ -147,7 +147,7 @@ function TodayHabits() {
 
   function addFirst() {
     navigate({ to: "/habits" });
-    window.setTimeout(() => openDialog("habit"), 60);
+    openDialog("habit");
   }
 
   function row(h: Habit, checked: boolean) {

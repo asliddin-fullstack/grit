@@ -74,4 +74,27 @@ export const uz: Messages = {
   "trophies.cat.coin": "Tangalar xazinasi",
   "trophies.cat.goal": "Maqsadlar",
   "trophies.cat.review": "Davr yakunlari",
+  "tour.label": "Grit bilan tanishuv",
+  "tour.step": "{n} / {total}",
+  "tour.skip": "Oʻtkazib yuborish",
+  "tour.back": "Orqaga",
+  "tour.next": "Keyingi",
+  "tour.start": "Boshladik",
+  "tour.goTo": "{n}-qadamga oʻtish",
+  "tour.welcome.title": "Gritga xush kelibsiz",
+  "tour.welcome.body":
+    "Grit kundalik odatlaringizni oʻyinga aylantiradi. Har bir yaxshi kun qahramoningizni kuchliroq qiladi. Avval tilni tanlang:",
+  "tour.habits.title": "Odatlaringizni belgilang",
+  "tour.habits.body":
+    "Har kuni qilmoqchi boʻlgan ishlaringizni qoʻshing. Ularni belgilab, tajriba (XP) va tangalar oling hamda 🔥 seriyani uzmang. Xato belgiladingizmi? Har doim bekor qilish mumkin.",
+  "tour.quests.title": "Vazifalar — bir martalik ishlar",
+  "tour.quests.body":
+    "Vaqtini koʻrsatib vazifa qoʻshing, masalan: «7-bobni tugatish — 30 daqiqa». Bajarganingizdan soʻng, tajriba va tangalarni olish uchun «Olish» tugmasini bosing.",
+  "tour.shop.title": "Oʻzingizni mukofotlang",
+  "tour.shop.body":
+    "Doʻkonga oʻzingiz yoqtirgan mukofotlarni qoʻshing: dam olish kuni, bir soat oʻyin. Ularni ishlab topgan tangalaringizga sotib oling va vijdoningiz tinch holda dam oling.",
+  "tour.level.title": "Diqqat va yangi darajalar",
+  "tour.level.body":
+    "Ishlayotganda fokus taymerini yoqing: har bir daqiqa — 1 XP. Darajangizni oshirib, Yangi boshlovchidan Afsonagacha unvonlar va kuboklarni qoʻlga kiriting.",
+  "settings.showTour": "Tanishuvni qayta koʻrsatish",
 };

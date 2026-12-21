@@ -177,6 +177,17 @@ function ensureShape(parsed: Partial<AegisState>): AegisState {
   out.habits = out.habits.map((h, i) => (h.order === undefined ? { ...h, order: i } : h));
   out.goals = out.goals.map((g, i) => (g.order === undefined ? { ...g, order: i } : g));
   out.library = out.library.map((b, i) => (b.order === undefined ? { ...b, order: i } : b));
+  // Heroes from before the beginner tour existed already know the app: never show it to them.
+  // (A new hero starts with sample quests and goals, so those don't count.)
+  const started =
+    out.habits.length > 0 ||
+    out.library.length > 0 ||
+    out.trophies.length > 0 ||
+    totalXp(out.hero) > 0 ||
+    out.quests.some((q) => q.completedAt);
+  if (out.settings.tourSeen === undefined && started) {
+    out.settings = { ...out.settings, tourSeen: true };
+  }
   return out;
 }
 

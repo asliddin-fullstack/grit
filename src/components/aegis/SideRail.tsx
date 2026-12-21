@@ -79,16 +79,16 @@ export function SideRail() {
   useShortcuts({
     newHabit: () => {
       navigate({ to: "/habits" });
-      // Defer so subscribers on the destination route are mounted.
-      window.setTimeout(() => openDialog("habit"), 60);
+      // Delivered once the destination page has mounted (see ui-events).
+      openDialog("habit");
     },
     newQuest: () => {
       navigate({ to: "/quests" });
-      window.setTimeout(() => openDialog("quest"), 60);
+      openDialog("quest");
     },
     newTome: () => {
       navigate({ to: "/library" });
-      window.setTimeout(() => openDialog("tome"), 60);
+      openDialog("tome");
     },
     palette: () => setPaletteOpen(true),
   });

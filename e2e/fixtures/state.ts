@@ -119,6 +119,8 @@ export function baseState(overrides: Json = {}): Json {
       font: "cinzel",
       sound: false,
       haptics: false,
+      // A returning player: the beginner tour is covered by its own tests.
+      tourSeen: true,
     },
     dailySnapshots: [],
     monthlySnapshots: [{ month, ...snap }],

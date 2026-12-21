@@ -74,4 +74,27 @@ export const en = {
   "trophies.cat.coin": "Coin Hoard",
   "trophies.cat.goal": "Goals",
   "trophies.cat.review": "Review Milestones",
+  "tour.label": "Getting started",
+  "tour.step": "{n} of {total}",
+  "tour.skip": "Skip",
+  "tour.back": "Back",
+  "tour.next": "Next",
+  "tour.start": "Let's go",
+  "tour.goTo": "Go to step {n}",
+  "tour.welcome.title": "Welcome to Grit",
+  "tour.welcome.body":
+    "Grit turns your daily habits into a game. Every good day makes your hero stronger. First, pick your language:",
+  "tour.habits.title": "Tick off your habits",
+  "tour.habits.body":
+    "Add the things you want to do every day. Check them off to earn XP and coins, and keep your 🔥 streak alive. Missed by mistake? Every check has an Undo.",
+  "tour.quests.title": "Quests are one-time tasks",
+  "tour.quests.body":
+    'Add a task with a time estimate, like "Finish chapter 7 — 30 min". When it\'s done, press Claim to collect its XP and coins.',
+  "tour.shop.title": "Reward yourself",
+  "tour.shop.body":
+    "In the Shop, add treats you'd like — a day off, an hour of gaming. Buy them with the coins you earned and rest without guilt.",
+  "tour.level.title": "Focus and level up",
+  "tour.level.body":
+    "Run the Focus Timer while you work: every focused minute is 1 XP. Level up to earn new ranks, from Rookie to Legend, and collect trophies on the way.",
+  "settings.showTour": "Show the beginner tour again",
 } satisfies Record<string, Message>;

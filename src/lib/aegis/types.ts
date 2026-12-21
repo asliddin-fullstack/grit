@@ -177,8 +177,10 @@ export interface Settings {
   font?: FontName;
   sound: boolean;
   haptics: boolean;
-  /** BCP-47 language code (e.g. "en", "es", "fr"). */
+  /** UI language: "en" | "ru" | "uz" (older saves may hold other codes, shown as English). */
   language?: string;
+  /** The beginner tour was finished or skipped. */
+  tourSeen?: boolean;
 }
 
 export interface DailySnapshot {

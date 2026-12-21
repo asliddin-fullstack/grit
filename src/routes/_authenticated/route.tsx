@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { connectCloud } from "@/lib/aegis/store";
 import { startRollover } from "@/lib/aegis/rollover";
 import { startScheduler } from "@/lib/aegis/scheduler";
+import { BeginnerTour } from "@/components/aegis/BeginnerTour";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -38,5 +39,10 @@ export const Route = createFileRoute("/_authenticated")({
       Loading your hero…
     </div>
   ),
-  component: () => <Outlet />,
+  component: () => (
+    <>
+      <Outlet />
+      <BeginnerTour />
+    </>
+  ),
 });

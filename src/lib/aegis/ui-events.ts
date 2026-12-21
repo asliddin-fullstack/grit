@@ -1,20 +1,26 @@
-// Tiny event bus for opening UI dialogs from anywhere (e.g. keyboard shortcuts).
+// Tiny event bus for opening UI dialogs from anywhere (keyboard shortcuts, the tour, the
+// dashboard). A request made before the page that owns the dialog has mounted (e.g. right
+// after navigating to it) is kept and delivered when that page subscribes.
 export type DialogKind = "habit" | "quest" | "tome";
 
-const target = typeof window !== "undefined" ? new EventTarget() : null;
-
-const EVENT = "aegis:open-dialog";
+const handlers = new Map<DialogKind, Set<() => void>>();
+const pending = new Set<DialogKind>();
 
 export function openDialog(kind: DialogKind) {
-  if (!target) return;
-  target.dispatchEvent(new CustomEvent<DialogKind>(EVENT, { detail: kind }));
+  const subs = handlers.get(kind);
+  if (subs && subs.size > 0) subs.forEach((h) => h());
+  else pending.add(kind);
 }
 
 export function onOpenDialog(kind: DialogKind, handler: () => void) {
-  if (!target) return () => {};
-  const fn = (e: Event) => {
-    if ((e as CustomEvent<DialogKind>).detail === kind) handler();
+  let subs = handlers.get(kind);
+  if (!subs) {
+    subs = new Set();
+    handlers.set(kind, subs);
+  }
+  subs.add(handler);
+  if (pending.delete(kind)) handler();
+  return () => {
+    subs.delete(handler);
   };
-  target.addEventListener(EVENT, fn);
-  return () => target.removeEventListener(EVENT, fn);
 }

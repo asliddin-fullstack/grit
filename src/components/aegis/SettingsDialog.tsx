@@ -7,8 +7,8 @@ import { aegis, disconnectCloud, useAegis } from "@/lib/aegis/store";
 import { deleteAccount } from "@/lib/aegis/cloud";
 import { isImageSrc, uploadImageFile } from "@/lib/aegis/images";
 import { Modal } from "./Modal";
-import { FaqSection } from "./FaqSection";
 import { LanguageSection } from "./LanguageSection";
+import { useT } from "@/lib/i18n/react";
 import {
   DARK_THEMES,
   FONT_OPTIONS,
@@ -36,7 +36,7 @@ const EMOJIS = [
   "💎",
 ];
 
-type Tab = "profile" | "appearance" | "audio" | "language" | "faq";
+type Tab = "profile" | "appearance" | "audio" | "language";
 
 export function SettingsDialog({
   open,
@@ -57,6 +57,7 @@ export function SettingsDialog({
   const [deleteOpen, setDeleteOpen] = useState(false);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { t: tr } = useT();
 
   // Re-read the hero every time the dialog opens so a synced update is never overwritten
   // by values captured at first mount.
@@ -130,7 +131,7 @@ export function SettingsDialog({
         </header>
 
         <nav className="flex overflow-x-auto [scrollbar-width:none] border-b border-dota-border bg-dota-bg/40">
-          {(["profile", "appearance", "audio", "language", "faq"] as Tab[]).map((t) => (
+          {(["profile", "appearance", "audio", "language"] as Tab[]).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
@@ -140,7 +141,7 @@ export function SettingsDialog({
                   : "text-stone-400 hover:text-stone-200"
               }`}
             >
-              {t === "faq" ? "FAQ" : t}
+              {t}
             </button>
           ))}
         </nav>
@@ -166,6 +167,16 @@ export function SettingsDialog({
                   Sign out
                 </button>
               </div>
+              <button
+                type="button"
+                onClick={() => {
+                  aegis.setSettings({ tourSeen: false });
+                  onClose();
+                }}
+                className="self-start min-h-10 px-3 text-xs uppercase tracking-widest font-display border border-dota-border rounded text-stone-300 hover:text-dota-gold hover:border-dota-gold/50"
+              >
+                {tr("settings.showTour")}
+              </button>
               <div className="p-3 border border-red-900/50 rounded-lg flex items-center gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="text-[10px] uppercase tracking-widest text-red-400/80">
@@ -324,7 +335,6 @@ export function SettingsDialog({
           ) : null}
 
           {tab === "language" ? <LanguageSection /> : null}
-          {tab === "faq" ? <FaqSection /> : null}
         </div>
       </div>
       <DeleteAccountDialog
