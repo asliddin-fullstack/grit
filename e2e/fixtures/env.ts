@@ -6,4 +6,4 @@ export const E2E_PUBLISHABLE_KEY = "test-publishable-key";
 export const AUTH_STORAGE_KEY = `sb-${new URL(E2E_SUPABASE_URL).hostname.split(".")[0]}-auth-token`;
 export const TEST_UID = "11111111-2222-4333-8444-555555555555";
 export const TEST_EMAIL = "hero@example.test";
-export const cacheKey = (uid: string = TEST_UID) => `aegis.os.v2.${uid}`;
+export const cacheKey = (uid: string = TEST_UID) => `grit.v1.${uid}`;

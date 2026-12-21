@@ -7,7 +7,8 @@
 //   lost when the tab closed), never a conflict. Saves are never sent with a guessed version.
 // - On a real `version_conflict` the remote row wins: it replaces local state, the user sees
 //   CONFLICT_MESSAGE, and the local edit pending at that moment is dropped (accepted trade-off).
-// - Every local change is mirrored to localStorage `aegis.os.v2.<uid>` as
+// - Every local change is mirrored to localStorage `grit.v1.<uid>` (read from the pre-rebrand
+//   `aegis.os.v2.<uid>` if missing) as
 //   `{ state, version, dirty, pending }`, where `version` is the server version the state is
 //   based on. On next load a dirty cache is uploaded when its base version equals the remote
 //   version, or when the remote row is one of our pending saves.
@@ -49,7 +50,9 @@ const MAX_PENDING = 10;
 const MAX_CONFIRMED = 20;
 export const SAVE_ID_FIELD = "__saveId";
 export const LEGACY_KEYS = ["aegis.os.v2", "aegis.os.v1"] as const;
-export const cacheKey = (uid: string) => `aegis.os.v2.${uid}`;
+export const cacheKey = (uid: string) => `grit.v1.${uid}`;
+/** Pre-rebrand cache key: read as a fallback, removed on the next write. */
+export const oldCacheKey = (uid: string) => `aegis.os.v2.${uid}`;
 export const CONFLICT_MESSAGE =
   "Updated from another device — your unsaved changes on this device were replaced.";
 
@@ -161,7 +164,7 @@ function stringList(v: unknown): string[] {
 
 function readCache(uid: string): CacheEntry | null {
   try {
-    const raw = localStorage.getItem(cacheKey(uid));
+    const raw = localStorage.getItem(cacheKey(uid)) ?? localStorage.getItem(oldCacheKey(uid));
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<CacheEntry>;
     if (!parsed || typeof parsed !== "object" || parsed.state === undefined) return null;
@@ -315,6 +318,7 @@ class CloudSession {
         savedAt: Date.now(),
       };
       localStorage.setItem(cacheKey(this.uid), JSON.stringify(entry));
+      removeKey(oldCacheKey(this.uid));
     } catch {
       /* quota exceeded or storage disabled: the cloud copy is still the source of truth */
     }
@@ -618,6 +622,7 @@ class CloudSession {
     const forgetIfClean = () => {
       if (forget && !this.dirty) {
         removeKey(cacheKey(this.uid));
+        removeKey(oldCacheKey(this.uid));
         this.discarded = true;
       }
     };
@@ -735,6 +740,7 @@ export async function deleteAccount(): Promise<void> {
   }
   if (current === session) disconnectCloud({ flush: false });
   removeKey(cacheKey(uid));
+  removeKey(oldCacheKey(uid));
   for (const k of LEGACY_KEYS) removeKey(k);
   await supabase.auth.signOut({ scope: "local" });
 }

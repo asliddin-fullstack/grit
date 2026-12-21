@@ -158,7 +158,7 @@ const saveCalls = () => h.rpc.mock.calls.filter((c) => c[0] === "save_hero_state
 const lastSaveArgs = () =>
   saveCalls().at(-1)?.[1] as { p_state: { hero: { name: string } }; p_expected_version: number };
 const readCache = (uid: string) =>
-  JSON.parse(localStorage.getItem(`aegis.os.v2.${uid}`) ?? "null") as {
+  JSON.parse(localStorage.getItem(`grit.v1.${uid}`) ?? "null") as {
     state: { hero: { name: string } };
     version: number;
     dirty: boolean;
@@ -316,7 +316,7 @@ describe("cloud sync: conflicts", () => {
 describe("cloud sync: offline cache", () => {
   it("falls back to the cache when the network fails on connect, then retries with backoff", async () => {
     localStorage.setItem(
-      "aegis.os.v2.u3",
+      "grit.v1.u3",
       JSON.stringify({ state: { hero: { name: "Cached" } }, version: 3, dirty: false }),
     );
     h.server.offline = true;
@@ -353,7 +353,7 @@ describe("cloud sync: offline cache", () => {
   it("uploads a dirty cache on next load when its base version matches the remote", async () => {
     h.server.row = remoteRow("Old", 3);
     localStorage.setItem(
-      "aegis.os.v2.u4",
+      "grit.v1.u4",
       JSON.stringify({ state: { hero: { name: "Unsaved edit" } }, version: 3, dirty: true }),
     );
     await connect("u4");
@@ -367,10 +367,37 @@ describe("cloud sync: offline cache", () => {
     expect(readCache("u4")).toMatchObject({ version: 4, dirty: false });
   });
 
+  it("reads the old cache key when the new one is missing, then moves it", async () => {
+    h.server.row = remoteRow("Old", 3);
+    localStorage.setItem(
+      "aegis.os.v2.u-mig",
+      JSON.stringify({ state: { hero: { name: "Unsynced" } }, version: 3, dirty: true }),
+    );
+    await connect("u-mig");
+    expect(store.aegis.getState().hero.name).toBe("Unsynced");
+    expect(lastSaveArgs()).toMatchObject({ p_state: { hero: { name: "Unsynced" } } });
+    expect(readCache("u-mig")).toMatchObject({ version: 4, dirty: false });
+    expect(localStorage.getItem("aegis.os.v2.u-mig")).toBeNull();
+  });
+
+  it("prefers the new cache key over the old one", async () => {
+    h.server.row = remoteRow("Old", 3);
+    localStorage.setItem(
+      "aegis.os.v2.u-both",
+      JSON.stringify({ state: { hero: { name: "Old key" } }, version: 3, dirty: true }),
+    );
+    localStorage.setItem(
+      "grit.v1.u-both",
+      JSON.stringify({ state: { hero: { name: "New key" } }, version: 3, dirty: true }),
+    );
+    await connect("u-both");
+    expect(store.aegis.getState().hero.name).toBe("New key");
+  });
+
   it("drops a dirty cache whose base is older than the remote (conflict rule)", async () => {
     h.server.row = remoteRow("Newer remote", 4);
     localStorage.setItem(
-      "aegis.os.v2.u5",
+      "grit.v1.u5",
       JSON.stringify({ state: { hero: { name: "Stale edit" } }, version: 3, dirty: true }),
     );
     await connect("u5");
@@ -537,7 +564,7 @@ describe("cloud sync: page lifecycle", () => {
     // Simulate our client believing it is one version behind its own confirmed save.
     const cache = readCache("u17")!;
     localStorage.setItem(
-      "aegis.os.v2.u17",
+      "grit.v1.u17",
       JSON.stringify({ ...cache, version: 1, dirty: true, pending: [] }),
     );
     await closeTabAndReopen("u17");
@@ -655,6 +682,7 @@ describe("account deletion", () => {
     h.server.files = ["a.webp", "b.webp"];
     localStorage.setItem("aegis.os.v2", "{}");
     localStorage.setItem("aegis.os.v1", "{}");
+    localStorage.setItem("aegis.os.v2.u-del", "{}");
     await connect("u-del");
     store.aegis.setHero({ name: "pending" }); // must NOT be saved after deletion
 
@@ -663,6 +691,7 @@ describe("account deletion", () => {
     expect(h.list).toHaveBeenCalledWith("images", "u-del", expect.anything());
     expect(h.remove).toHaveBeenCalledWith("images", ["u-del/a.webp", "u-del/b.webp"]);
     expect(h.rpc).toHaveBeenCalledWith("delete_my_account");
+    expect(localStorage.getItem("grit.v1.u-del")).toBeNull();
     expect(localStorage.getItem("aegis.os.v2.u-del")).toBeNull();
     expect(localStorage.getItem("aegis.os.v2")).toBeNull();
     expect(localStorage.getItem("aegis.os.v1")).toBeNull();
