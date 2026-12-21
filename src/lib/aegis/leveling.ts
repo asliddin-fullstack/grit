@@ -1,3 +1,4 @@
+import { tNow, type MessageKey } from "@/lib/i18n";
 import type { Attribute, Hero } from "./types";
 import heraldMedal from "@/assets/ranks/herald.png";
 import guardianMedal from "@/assets/ranks/guardian.png";
@@ -67,15 +68,28 @@ export interface Rank {
   medal: string;
 }
 
+/** `name` is read in the current UI language (English: Rookie … Legend). */
+function rank(key: string, min: number, max: number, medal: string): Rank {
+  return {
+    key,
+    min,
+    max,
+    medal,
+    get name() {
+      return tNow(`rank.${key}` as MessageKey);
+    },
+  };
+}
+
 export const RANKS: Rank[] = [
-  { key: "herald", name: "Rookie", min: 1, max: 10, medal: heraldMedal },
-  { key: "guardian", name: "Apprentice", min: 11, max: 20, medal: guardianMedal },
-  { key: "crusader", name: "Adept", min: 21, max: 30, medal: crusaderMedal },
-  { key: "archon", name: "Veteran", min: 31, max: 40, medal: archonMedal },
-  { key: "legend", name: "Expert", min: 41, max: 50, medal: legendMedal },
-  { key: "ancient", name: "Master", min: 51, max: 60, medal: ancientMedal },
-  { key: "divine", name: "Grandmaster", min: 61, max: 70, medal: divineMedal },
-  { key: "immortal", name: "Legend", min: 71, max: 100, medal: immortalMedal },
+  rank("herald", 1, 10, heraldMedal),
+  rank("guardian", 11, 20, guardianMedal),
+  rank("crusader", 21, 30, crusaderMedal),
+  rank("archon", 31, 40, archonMedal),
+  rank("legend", 41, 50, legendMedal),
+  rank("ancient", 51, 60, ancientMedal),
+  rank("divine", 61, 70, divineMedal),
+  rank("immortal", 71, 100, immortalMedal),
 ];
 
 export function rankForLevel(level: number): Rank {

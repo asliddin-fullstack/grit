@@ -1,6 +1,9 @@
 import { daysUntil } from "@/lib/aegis/deadline";
+import { shortDate } from "@/lib/i18n";
+import { useT } from "@/lib/i18n/react";
 
 export function DueBadge({ dueDate }: { dueDate?: string }) {
+  const { t, lang } = useT();
   if (!dueDate) return null;
   const diff = daysUntil(dueDate);
   if (diff === null) return null;
@@ -9,16 +12,16 @@ export function DueBadge({ dueDate }: { dueDate?: string }) {
   let label = "";
   if (diff < 0) {
     cls = "border-red-600/60 text-red-400 bg-red-950/30";
-    label = `Overdue ${Math.abs(diff)}d`;
+    label = t("due.overdue", { n: Math.abs(diff) });
   } else if (diff === 0) {
     cls = "border-amber-500/60 text-amber-300 bg-amber-950/30";
-    label = "Due today";
+    label = t("due.today");
   } else if (diff <= 7) {
     cls = "border-amber-500/40 text-amber-300/90";
-    label = `${diff}d left · ${due.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
+    label = t("due.left", { n: diff, date: shortDate(due, lang) });
   } else {
     cls = "border-dota-border text-muted-foreground";
-    label = `${diff}d · ${due.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
+    label = t("due.far", { n: diff, date: shortDate(due, lang) });
   }
   return (
     <span className={`text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded border ${cls}`}>
@@ -28,16 +31,18 @@ export function DueBadge({ dueDate }: { dueDate?: string }) {
 }
 
 export function CreatedBadge({ createdAt }: { createdAt?: number }) {
+  const { lang } = useT();
   if (!createdAt) return null;
   const d = new Date(createdAt);
   return (
     <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded border border-dota-border text-muted-foreground/80">
-      {d.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+      {shortDate(d, lang)}
     </span>
   );
 }
 
 export function DaysLeftBadge({ dueDate }: { dueDate?: string }) {
+  const { t } = useT();
   if (!dueDate) return null;
   const diff = daysUntil(dueDate);
   if (diff === null) return null;
@@ -45,18 +50,18 @@ export function DaysLeftBadge({ dueDate }: { dueDate?: string }) {
   let label = "";
   if (diff < 0) {
     cls = "border-red-600/60 text-red-400 bg-red-950/30";
-    label = `${Math.abs(diff)}d overdue`;
+    label = t("due.overdueShort", { n: Math.abs(diff) });
   } else if (diff === 0) {
     cls = "border-amber-500/60 text-amber-300 bg-amber-950/30";
-    label = "Due today";
+    label = t("due.today");
   } else if (diff < 60) {
     cls =
       diff <= 7 ? "border-amber-500/40 text-amber-300/90" : "border-dota-border text-foreground/80";
-    label = `${diff}d left`;
+    label = t("due.leftShort", { n: diff });
   } else {
     const months = Math.round(diff / 30);
     cls = "border-dota-border text-foreground/80";
-    label = `${months}mo left`;
+    label = t("due.monthsLeft", { n: months });
   }
   return (
     <span

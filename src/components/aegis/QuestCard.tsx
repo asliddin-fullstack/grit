@@ -61,9 +61,7 @@ export function QuestCard({
               {attr.label}
             </span>
             <span>•</span>
-            <span>
-              {quest.minutes}m · {quest.minutes} XP
-            </span>
+            <span>{t("quest.minutes", { n: quest.minutes })}</span>
             <span className="flex items-center gap-1 text-stone-300">
               • <Coin tier={reward.tier} size={14} amount={reward.amount} />
             </span>
@@ -98,10 +96,12 @@ export function QuestCard({
                 onClick={() => aegis.completeQuest(quest.id)}
                 className="aegis-icon-btn aegis-icon-btn-hover aegis-icon-btn-gold gap-1.5 px-3"
                 style={{ width: "auto" }}
-                title="Claim quest"
+                title={t("quest.claimTitle")}
               >
                 <span aria-hidden>✓</span>
-                <span className="text-[10px] uppercase tracking-widest font-display">Claim</span>
+                <span className="text-[10px] uppercase tracking-widest font-display">
+                  {t("quest.claim")}
+                </span>
               </button>
             ) : null}
             <RowMenu
@@ -121,8 +121,8 @@ export function QuestCard({
       <QuestEditDialog quest={quest} open={editing} onOpenChange={setEditing} />
       <ConfirmDelete
         open={confirmingDelete}
-        title="Delete this quest?"
-        description={`"${quest.title}" will be removed.`}
+        title={t("quest.deleteTitle")}
+        description={t("common.willBeRemoved", { name: quest.title })}
         onConfirm={() => aegis.deleteQuest(quest.id)}
         onClose={() => setConfirmingDelete(false)}
       />

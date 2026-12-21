@@ -448,9 +448,12 @@ export const aegis = {
   },
   buyShopItem(sid: string): { ok: boolean; reason?: string } {
     const item = state.shop.find((s) => s.id === sid);
-    if (!item) return { ok: false, reason: "Item not found" };
+    if (!item) return { ok: false, reason: tNow("err.itemNotFound") };
     if (state.coins[item.costTier] < item.costAmount) {
-      return { ok: false, reason: `Not enough ${item.costTier} coins` };
+      return {
+        ok: false,
+        reason: tNow("err.notEnoughCoins", { tier: tNow(`coin.${item.costTier}` as MessageKey) }),
+      };
     }
     set({
       ...state,
@@ -611,7 +614,7 @@ export const aegis = {
   },
   toggleHabit(habitId: string, date: string = todayKey()): { ok: boolean; reason?: string } {
     const habit = state.habits.find((h) => h.id === habitId);
-    if (!habit) return { ok: false, reason: "Habit not found" };
+    if (!habit) return { ok: false, reason: tNow("err.habitNotFound") };
     const log = { ...(state.habitLogs[date] ?? {}) };
     const awardsForDay = { ...(state.habitAwards?.[date] ?? {}) };
     const today = todayKey();
@@ -626,10 +629,13 @@ export const aegis = {
       };
       const paidAttr = paid.attribute ?? habit.attribute;
       if (state.hero.xp[paidAttr] < paid.xp) {
-        return { ok: false, reason: "Can't undo: not enough XP left to refund" };
+        return { ok: false, reason: tNow("err.undoXp") };
       }
       if (state.coins[paid.tier] < paid.amount) {
-        return { ok: false, reason: `Can't undo: not enough ${paid.tier} coins to refund` };
+        return {
+          ok: false,
+          reason: tNow("err.undoCoins", { tier: tNow(`coin.${paid.tier}` as MessageKey) }),
+        };
       }
       delete log[habitId];
       delete awardsForDay[habitId];
@@ -802,4 +808,5 @@ export function formatElapsed(ms: number): string {
 }
 
 import type { TimerState } from "./types";
+import { tNow, type MessageKey } from "@/lib/i18n";
 export type TimerSnapshot = TimerState | null;

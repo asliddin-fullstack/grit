@@ -28,6 +28,7 @@ import { useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
+import { tNow } from "@/lib/i18n";
 
 export type SyncStatus = "saved" | "saving" | "offline" | "error";
 
@@ -53,6 +54,7 @@ export const LEGACY_KEYS = ["aegis.os.v2", "aegis.os.v1"] as const;
 export const cacheKey = (uid: string) => `grit.v1.${uid}`;
 /** Pre-rebrand cache key: read as a fallback, removed on the next write. */
 export const oldCacheKey = (uid: string) => `aegis.os.v2.${uid}`;
+/** English text of the conflict toast; the toast itself shows `sync.conflict` in the UI language. */
 export const CONFLICT_MESSAGE =
   "Updated from another device — your unsaved changes on this device were replaced.";
 
@@ -409,7 +411,7 @@ class CloudSession {
     this.retryDelay = RETRY_MIN_MS;
     this.writeCache();
     this.status("saved");
-    if (lostLocalEdits) toast(CONFLICT_MESSAGE);
+    if (lostLocalEdits) toast(tNow("sync.conflict"));
   }
 
   onLocalChange() {
@@ -548,7 +550,7 @@ class CloudSession {
     adapter?.replace(stripMeta(res.row.state));
     this.writeCache();
     this.status("saved");
-    toast(CONFLICT_MESSAGE);
+    toast(tNow("sync.conflict"));
   }
 
   private enterRetry(network: boolean) {

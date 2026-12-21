@@ -18,6 +18,7 @@ import {
 
 import { clampInt } from "@/lib/num";
 import { isSafeUrl } from "@/lib/url";
+import { useT } from "@/lib/i18n/react";
 
 export function BookEditDialog({
   book,
@@ -28,6 +29,7 @@ export function BookEditDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t: tr } = useT();
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
   const [totalPages, setTotalPages] = useState(300);
@@ -56,7 +58,7 @@ export function BookEditDialog({
       <DialogContent className="bg-dota-panel border-dota-border">
         <DialogHeader>
           <DialogTitle className="font-display uppercase tracking-widest text-dota-gold text-sm">
-            Edit Tome
+            {tr("dlg.editTome")}
           </DialogTitle>
         </DialogHeader>
         <form
@@ -82,7 +84,9 @@ export function BookEditDialog({
           className="flex flex-col gap-3"
         >
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-400">Title</span>
+            <span className="text-[10px] uppercase tracking-widest text-stone-400">
+              {tr("dlg.title")}
+            </span>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -90,7 +94,9 @@ export function BookEditDialog({
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-400">Author</span>
+            <span className="text-[10px] uppercase tracking-widest text-stone-400">
+              {tr("dlg.author")}
+            </span>
             <input
               value={author}
               onChange={(e) => setAuthor(e.target.value)}
@@ -100,7 +106,7 @@ export function BookEditDialog({
           <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1">
               <span className="text-[10px] uppercase tracking-widest text-stone-400">
-                Total pages
+                {tr("dlg.totalPages")}
               </span>
               <input
                 type="number"
@@ -112,7 +118,7 @@ export function BookEditDialog({
             </label>
             <label className="flex flex-col gap-1">
               <span className="text-[10px] uppercase tracking-widest text-stone-400">
-                Pages read
+                {tr("dlg.pagesRead")}
               </span>
               <input
                 type="number"
@@ -125,7 +131,7 @@ export function BookEditDialog({
           </div>
           <label className="flex flex-col gap-1">
             <span className="text-[10px] uppercase tracking-widest text-stone-400">
-              XP per page
+              {tr("dlg.xpPerPage")}
             </span>
             <input
               type="number"
@@ -137,7 +143,9 @@ export function BookEditDialog({
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-400">Attribute</span>
+            <span className="text-[10px] uppercase tracking-widest text-stone-400">
+              {tr("dlg.attribute")}
+            </span>
             <Select value={attribute} onValueChange={(v) => setAttribute(v as Attribute)}>
               <SelectTrigger>
                 <SelectValue />
@@ -152,7 +160,9 @@ export function BookEditDialog({
             </Select>
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-400">Cover URL</span>
+            <span className="text-[10px] uppercase tracking-widest text-stone-400">
+              {tr("dlg.cover")}
+            </span>
             <input
               value={coverUrl}
               onChange={(e) => setCoverUrl(e.target.value)}
@@ -161,7 +171,9 @@ export function BookEditDialog({
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-400">Book link</span>
+            <span className="text-[10px] uppercase tracking-widest text-stone-400">
+              {tr("dlg.link")}
+            </span>
             <input
               value={url}
               onChange={(e) => setUrl(e.target.value)}
@@ -175,13 +187,13 @@ export function BookEditDialog({
               onClick={() => onOpenChange(false)}
               className="px-3 py-2 text-xs uppercase tracking-widest text-stone-400 hover:text-stone-200"
             >
-              Cancel
+              {tr("common.cancel")}
             </button>
             <button
               type="submit"
               className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded"
             >
-              Save
+              {tr("common.save")}
             </button>
           </DialogFooter>
         </form>

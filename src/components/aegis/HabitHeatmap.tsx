@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { todayKey, useAegis } from "@/lib/aegis/store";
 import { useTodayKey } from "@/hooks/use-today";
+import { useT } from "@/lib/i18n/react";
+import { dateLocale, type Lang } from "@/lib/i18n";
 import type { Habit } from "@/lib/aegis/types";
 
 const HISTORY_MONTHS = 12;
 const CELL = "size-2.5";
-const DAY_LABELS = ["M", "T", "W", "T", "F", "S", "S"];
 
 type Cell = { date: string; count: number; future: boolean; dayIdx: number; month: number };
 
@@ -36,6 +37,7 @@ export function HabitHeatmap({
   const state = useAegis();
   const today = useTodayKey();
   const width = useWidth();
+  const { t, lang } = useT();
   const [mode, setMode] = useState<"grouped" | "months">("months");
   const [monthPage, setMonthPage] = useState(0);
   const [weekPage, setWeekPage] = useState(0);
@@ -96,13 +98,13 @@ export function HabitHeatmap({
     }
     return [...g.entries()].map(([key, days]) => ({
       key,
-      label: new Date(days[0].date + "T00:00:00").toLocaleString("en-US", {
+      label: new Date(days[0].date + "T00:00:00").toLocaleString(dateLocale(lang), {
         month: "short",
         year: "2-digit",
       }),
       days,
     }));
-  }, [cells]);
+  }, [cells, lang]);
   const mEnd = months.length - monthPage;
   const mStart = Math.max(0, mEnd - monthsPerPage);
   const visibleMonths = months.slice(mStart, mEnd);
@@ -149,13 +151,11 @@ export function HabitHeatmap({
       type="button"
       key={c.date}
       title={`${c.date} · ${c.count}`}
-      aria-label={`${c.date}: ${
+      aria-label={
         habit
-          ? c.count
-            ? "completed"
-            : "not completed"
-          : `${c.count} habit${c.count === 1 ? "" : "s"} completed`
-      }`}
+          ? t(c.count ? "heat.done" : "heat.notDone", { date: c.date })
+          : t("heat.count", { date: c.date, n: c.count })
+      }
       aria-pressed={selectedDate === c.date}
       disabled={c.future}
       onClick={() => onSelectDate(c.date)}
@@ -172,14 +172,14 @@ export function HabitHeatmap({
     >
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-display text-[11px] uppercase tracking-[0.25em] text-dota-gold/90 whitespace-nowrap truncate">
-          {habit ? habit.name : "All habits"}
+          {habit ? habit.name : t("heat.all")}
         </h3>
         <button
           type="button"
           onClick={switchMode}
           className="aegis-touch text-[10px] uppercase tracking-widest px-2 py-1 border border-dota-border rounded text-muted-foreground hover:text-dota-gold hover:border-dota-gold/50 transition-colors"
         >
-          {mode === "grouped" ? "Grouped" : "Months"}
+          {mode === "grouped" ? t("heat.grouped") : t("heat.months")}
         </button>
       </div>
 
@@ -247,7 +247,7 @@ export function HabitHeatmap({
                     <div key={first.date} className="flex flex-col gap-0.5">
                       <span className="h-3 w-2.5 overflow-visible whitespace-nowrap text-[10px] uppercase leading-3 text-muted-foreground/70">
                         {showMonth
-                          ? new Date(first.date + "T00:00:00").toLocaleString("en-US", {
+                          ? new Date(first.date + "T00:00:00").toLocaleString(dateLocale(lang), {
                               month: "short",
                             })
                           : ""}
@@ -270,10 +270,18 @@ export function HabitHeatmap({
   );
 }
 
+// 2024-01-01 was a Monday: seven days from it give the narrow weekday names, Monday first.
+function dayLabels(lang: Lang): string[] {
+  return Array.from({ length: 7 }, (_, i) =>
+    new Date(2024, 0, 1 + i).toLocaleDateString(dateLocale(lang), { weekday: "narrow" }),
+  );
+}
+
 function Labels() {
+  const { lang } = useT();
   return (
     <div className="flex flex-col gap-0.5 text-[10px] text-muted-foreground/60">
-      {DAY_LABELS.map((d, i) => (
+      {dayLabels(lang).map((d, i) => (
         <span key={i} className={`${CELL} flex items-center justify-end leading-none`}>
           {d}
         </span>
@@ -291,12 +299,13 @@ function ArrowBtn({
   disabled?: boolean;
   onClick: () => void;
 }) {
+  const { t } = useT();
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
-      aria-label={dir === "left" ? "Older" : "Newer"}
+      aria-label={dir === "left" ? t("heat.older") : t("heat.newer")}
       className="size-6 aegis-touch shrink-0 grid place-items-center text-muted-foreground hover:text-dota-gold disabled:opacity-20 disabled:cursor-not-allowed transition-colors text-base leading-none"
     >
       {dir === "left" ? "‹" : "›"}

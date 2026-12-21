@@ -36,7 +36,8 @@ export async function openApp(page: Page, path = "/") {
 }
 
 const SYNC_NAMES = {
-  saved: "All changes saved",
+  // Any UI language: tests that switch to Russian or Uzbek still wait for the saved state.
+  saved: /^(All changes saved|Все изменения сохранены|Barcha oʻzgarishlar saqlandi)$/,
   saving: "Saving changes…",
   offline: /^Offline: changes are kept/,
   error: /^Sync error/,

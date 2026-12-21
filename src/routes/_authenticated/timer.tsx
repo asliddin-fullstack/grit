@@ -12,6 +12,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useT } from "@/lib/i18n/react";
+import type { MessageKey } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/timer")({
   head: () => ({
@@ -29,6 +31,7 @@ export const Route = createFileRoute("/_authenticated/timer")({
 const TIERS: CoinTier[] = ["gold", "silver", "bronze"];
 
 function TimerPage() {
+  const { t } = useT();
   const state = useAegis();
   const [picked, setPicked] = useState<Attribute>("int");
   const [now, setNow] = useState(() => Date.now());
@@ -83,10 +86,8 @@ function TimerPage() {
   return (
     <div className="p-4 sm:p-6 lg:p-10 flex flex-col gap-8 max-w-4xl">
       <header>
-        <h1 className="font-display text-3xl text-white tracking-wider">Focus Timer</h1>
-        <p className="text-sm text-stone-400 mt-1 italic">
-          One productive minute equals one experience point. The timer persists.
-        </p>
+        <h1 className="font-display text-3xl text-white tracking-wider">{t("timer.title")}</h1>
+        <p className="text-sm text-stone-400 mt-1 italic">{t("timer.subtitle")}</p>
       </header>
 
       <section
@@ -98,7 +99,7 @@ function TimerPage() {
         {active ? (
           <>
             <p className="text-xs uppercase tracking-[0.4em] text-stone-400 mb-4">
-              Tracking{" "}
+              {t("timer.tracking")}{" "}
               <span style={{ color: activeAttr!.color }} className="font-bold">
                 {activeAttr!.full}
               </span>
@@ -110,11 +111,11 @@ function TimerPage() {
               {formatElapsed(elapsedMs)}
             </div>
             <p className="text-xs text-stone-400 mt-4 flex items-center justify-center gap-2 flex-wrap">
-              <span>+{elapsedMin} XP banked when you stop</span>
+              <span>{t("timer.bankedOnStop", { n: elapsedMin })}</span>
               <span>·</span>
               <Coin tier={liveReward.tier} size={14} amount={liveReward.amount} />
               <span className="text-stone-400">
-                {active.coinOverride ? "(override)" : "(auto)"}
+                {active.coinOverride ? t("timer.override") : t("dlg.auto")}
               </span>
             </p>
 
@@ -124,7 +125,7 @@ function TimerPage() {
                 onClick={() => setOverrideOpen((o) => !o)}
                 className="text-[10px] uppercase tracking-widest text-stone-400 hover:text-dota-gold"
               >
-                {overrideOpen ? "▾" : "▸"} Override reward
+                {overrideOpen ? "▾" : "▸"} {t("timer.overrideReward")}
               </button>
               {overrideOpen ? (
                 <div className="mt-2 flex gap-2 items-center">
@@ -136,9 +137,9 @@ function TimerPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {TIERS.map((t) => (
-                        <SelectItem key={t} value={t} className="uppercase">
-                          {t}
+                      {TIERS.map((c) => (
+                        <SelectItem key={c} value={c} className="uppercase">
+                          {t(`coin.${c}` as MessageKey)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -157,7 +158,7 @@ function TimerPage() {
                     }
                     className="text-[10px] uppercase tracking-widest py-2 px-3 bg-dota-gold/10 hover:bg-dota-gold/20 border border-dota-gold/40 text-dota-gold rounded"
                   >
-                    Set
+                    {t("timer.set")}
                   </button>
                   {active.coinOverride ? (
                     <button
@@ -165,7 +166,7 @@ function TimerPage() {
                       onClick={() => aegis.setTimerCoinOverride(null)}
                       className="text-[10px] uppercase tracking-widest py-2 px-3 text-stone-400 hover:text-red-400 border border-dota-border rounded"
                     >
-                      Clear
+                      {t("common.clear")}
                     </button>
                   ) : null}
                 </div>
@@ -178,24 +179,31 @@ function TimerPage() {
                   const r = aegis.stopTimer();
                   if (r)
                     setToast(
-                      `Banked ${r.minutes} XP into ${ATTR_META[r.attribute].full} + ${r.coins} ${r.tier}`,
+                      t("timer.banked", {
+                        xp: r.minutes,
+                        attr: ATTR_META[r.attribute].full,
+                        coins: r.coins,
+                        tier: t(`coin.${r.tier}` as MessageKey),
+                      }),
                     );
                 }}
                 className="px-6 py-3 font-display uppercase tracking-widest text-sm bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded transition-colors"
               >
-                Stop & Bank XP
+                {t("timer.stop")}
               </button>
               <button
                 onClick={() => aegis.cancelTimer()}
                 className="px-6 py-3 font-display uppercase tracking-widest text-sm bg-stone-800 hover:bg-stone-700 text-stone-400 rounded transition-colors"
               >
-                Abandon
+                {t("timer.abandon")}
               </button>
             </div>
           </>
         ) : (
           <>
-            <p className="text-xs uppercase tracking-[0.4em] text-stone-400 mb-6">Ready</p>
+            <p className="text-xs uppercase tracking-[0.4em] text-stone-400 mb-6">
+              {t("timer.ready")}
+            </p>
             <div className="flex flex-wrap gap-2 justify-center mb-6">
               {ATTRIBUTES.map((a) => {
                 const meta = ATTR_META[a];
@@ -224,7 +232,7 @@ function TimerPage() {
               }}
               className="px-8 py-3 font-display uppercase tracking-widest text-sm bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded transition-colors"
             >
-              ▶ Start Session
+              {t("timer.start")}
             </button>
           </>
         )}
@@ -232,7 +240,7 @@ function TimerPage() {
 
       <section className="bg-dota-panel/40 border border-dota-border rounded-lg p-6">
         <h2 className="font-display text-sm uppercase tracking-widest text-dota-gold mb-4">
-          Manual Log — Backfill Time
+          {t("timer.manual")}
         </h2>
         <form
           onSubmit={(e) => {
@@ -245,7 +253,12 @@ function TimerPage() {
             const earned = override ? override.amount : Math.floor(manualMinutes / 10);
             const tier = override ? override.tier : "bronze";
             setToast(
-              `Logged ${manualMinutes} XP into ${ATTR_META[manualAttr].full} + ${earned} ${tier}`,
+              t("timer.logged", {
+                xp: manualMinutes,
+                attr: ATTR_META[manualAttr].full,
+                coins: earned,
+                tier: t(`coin.${tier}` as MessageKey),
+              }),
             );
             setManualMinutes(30);
             setManualCoinTouched(false);
@@ -254,7 +267,7 @@ function TimerPage() {
         >
           <div className="flex flex-col gap-1">
             <label className="text-[10px] uppercase tracking-widest text-stone-400">
-              Attribute
+              {t("dlg.attribute")}
             </label>
             <Select value={manualAttr} onValueChange={(v) => setManualAttr(v as Attribute)}>
               <SelectTrigger className="w-44">
@@ -270,7 +283,9 @@ function TimerPage() {
             </Select>
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-[10px] uppercase tracking-widest text-stone-400">Minutes</label>
+            <label className="text-[10px] uppercase tracking-widest text-stone-400">
+              {t("dlg.minutes")}
+            </label>
             <input
               type="number"
               min={1}
@@ -281,7 +296,8 @@ function TimerPage() {
           </div>
           <div className="flex flex-col gap-1">
             <label className="text-[10px] uppercase tracking-widest text-stone-400">
-              Coin {manualCoinTouched ? "" : "· auto"}
+              {t("timer.coin")}
+              {manualCoinTouched ? "" : t("timer.autoSuffix")}
             </label>
             <div className="flex gap-2">
               <Select
@@ -295,9 +311,9 @@ function TimerPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {TIERS.map((t) => (
-                    <SelectItem key={t} value={t} className="uppercase">
-                      {t}
+                  {TIERS.map((c) => (
+                    <SelectItem key={c} value={c} className="uppercase">
+                      {t(`coin.${c}` as MessageKey)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -311,7 +327,7 @@ function TimerPage() {
                   setManualCoinTouched(true);
                 }}
                 className="w-20 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
-                title={manualCoinTouched ? "" : "Auto: 1 bronze per 10 XP"}
+                title={manualCoinTouched ? "" : t("timer.autoHint")}
               />
             </div>
           </div>
@@ -319,8 +335,11 @@ function TimerPage() {
             type="submit"
             className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/10 hover:bg-dota-gold/20 border border-dota-gold/40 text-dota-gold rounded transition-colors"
           >
-            + Bank ({manualCoinAmount} {manualCoinTier}
-            {manualCoinTouched ? "" : " · auto"})
+            {t("timer.bank", {
+              n: manualCoinAmount,
+              tier: t(`coin.${manualCoinTier}` as MessageKey),
+              auto: manualCoinTouched ? "" : t("timer.autoSuffix"),
+            })}
           </button>
         </form>
       </section>

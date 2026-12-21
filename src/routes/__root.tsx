@@ -15,23 +15,22 @@ import appCss from "../styles.css?url";
 import { SideRail } from "../components/aegis/SideRail";
 import { disconnectCloud, useAegis } from "../lib/aegis/store";
 import { supabase } from "../integrations/supabase/client";
-import { useLangSync } from "../lib/i18n/react";
+import { useLangSync, useT } from "../lib/i18n/react";
 import { LevelUpOverlay } from "../components/aegis/LevelUpOverlay";
 
 function NotFoundComponent() {
+  const { t } = useT();
   return (
     <div className="flex min-h-screen items-center justify-center bg-dota-bg px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-display text-dota-gold">404</h1>
-        <h2 className="mt-4 text-xl font-display text-foreground">Path Unforged</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The path you seek does not exist on this map.
-        </p>
+        <h2 className="mt-4 text-xl font-display text-foreground">{t("nf.title")}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{t("nf.body")}</p>
         <a
           href="/"
           className="mt-6 inline-flex items-center justify-center rounded-md bg-dota-gold/10 border border-dota-gold/40 text-dota-gold px-4 py-2 text-sm font-display tracking-widest uppercase hover:bg-dota-gold/20"
         >
-          Return to Fountain
+          {t("nf.home")}
         </a>
       </div>
     </div>
@@ -40,6 +39,7 @@ function NotFoundComponent() {
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
+  const { t } = useT();
   const err = error instanceof Error ? error : new Error(String(error));
   useEffect(() => {
     console.error("[Grit] Unhandled route error", err);
@@ -47,7 +47,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-dota-bg px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-display text-foreground">Critical Hit</h1>
+        <h1 className="text-xl font-display text-foreground">{t("err.title")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{err.message}</p>
         <button
           onClick={() => {
@@ -56,7 +56,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           }}
           className="mt-6 inline-flex rounded-md bg-dota-gold/10 border border-dota-gold/40 text-dota-gold px-4 py-2 text-sm font-display uppercase tracking-widest hover:bg-dota-gold/20"
         >
-          Try Again
+          {t("err.retry")}
         </button>
       </div>
     </div>

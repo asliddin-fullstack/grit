@@ -147,7 +147,7 @@ export function SideRail() {
         >
           <div className="flex justify-between items-center mb-2 gap-2">
             <span className="text-[10px] font-bold text-stone-400 tracking-tighter uppercase">
-              Focus Timer
+              {t("nav.timer")}
             </span>
             <span
               className="text-xs font-mono tabular-nums"
@@ -168,8 +168,8 @@ export function SideRail() {
           </div>
           <p className="text-[10px] text-stone-400 mt-2 uppercase tracking-wider truncate">
             {state.timer
-              ? `Tracking ${ATTR_META[state.timer.attribute].full}`
-              : "No active session"}
+              ? t("rail.trackingAttr", { attr: ATTR_META[state.timer.attribute].full })
+              : t("rail.noSession")}
           </p>
           {state.timer ? (
             <div className="mt-3 flex gap-2">
@@ -177,11 +177,11 @@ export function SideRail() {
                 onClick={() => aegis.stopTimer()}
                 className="flex-1 text-[10px] uppercase tracking-widest py-2 bg-dota-gold/10 hover:bg-dota-gold/20 border border-dota-gold/40 text-dota-gold rounded transition-colors"
               >
-                Stop & Bank
+                {t("rail.stop")}
               </button>
               <button
                 onClick={() => aegis.cancelTimer()}
-                aria-label="Cancel session"
+                aria-label={t("rail.cancel")}
                 className="text-[10px] uppercase tracking-widest py-2 px-3 bg-stone-800 hover:bg-stone-700 text-stone-400 rounded transition-colors"
               >
                 ✕
@@ -192,7 +192,7 @@ export function SideRail() {
               to="/timer"
               className="mt-3 block text-center text-[10px] uppercase tracking-widest py-2 bg-dota-panel hover:bg-dota-panel-light border border-dota-border rounded transition-colors"
             >
-              Start Session
+              {t("rail.start")}
             </Link>
           )}
         </div>

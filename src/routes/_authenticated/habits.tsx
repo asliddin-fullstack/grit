@@ -19,6 +19,7 @@ import { SortableItem, useSortSensors } from "@/components/aegis/Sortable";
 import { RowMenu } from "@/components/aegis/RowMenu";
 import { useHabitToggle } from "@/components/aegis/useHabitToggle";
 import { useT } from "@/lib/i18n/react";
+import { dateLocale } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/habits")({
   head: () => ({
@@ -42,9 +43,8 @@ function lastDays(n: number, today: string): string[] {
   return out;
 }
 
-const DAY_INITIALS = ["S", "M", "T", "W", "T", "F", "S"];
-
 function HabitsPage() {
+  const { t, lang } = useT();
   const state = useAegis();
   const [editing, setEditing] = useState<Habit | null>(null);
   const [addOpen, setAddOpen] = useState(false);
@@ -59,29 +59,27 @@ function HabitsPage() {
   const selectedDateLabel = useMemo(
     () =>
       selectedDate === today
-        ? "Today"
-        : new Date(selectedDate + "T00:00:00").toLocaleDateString("en-US", {
+        ? t("habits.today")
+        : new Date(selectedDate + "T00:00:00").toLocaleDateString(dateLocale(lang), {
             weekday: "short",
             month: "short",
             day: "numeric",
           }),
-    [selectedDate, today],
+    [selectedDate, today, t, lang],
   );
 
   return (
     <div className="p-4 sm:p-6 lg:p-10 flex flex-col gap-6 max-w-7xl">
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
         <div className="min-w-0">
-          <h1 className="font-display text-3xl text-white tracking-wider">Habits</h1>
-          <p className="text-sm text-stone-400 mt-1 italic">
-            Show up daily. Check it off. Keep the flame alive.
-          </p>
+          <h1 className="font-display text-3xl text-white tracking-wider">{t("nav.habits")}</h1>
+          <p className="text-sm text-stone-400 mt-1 italic">{t("habits.subtitle")}</p>
         </div>
         <button
           onClick={() => setAddOpen(true)}
           className="shrink-0 px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded transition-colors"
         >
-          + Add Habit
+          {t("habits.add")}
         </button>
       </header>
       <AddHabitDialog open={addOpen} onOpenChange={setAddOpen} />
@@ -98,7 +96,7 @@ function HabitsPage() {
                 onClick={() => setSelectedDate(today)}
                 className="shrink-0 rounded border border-dota-border px-2 py-1 text-[10px] uppercase tracking-widest text-stone-400 transition-colors hover:border-dota-gold/50 hover:text-dota-gold"
               >
-                Today
+                {t("habits.today")}
               </button>
             ) : null}
           </div>
@@ -108,7 +106,9 @@ function HabitsPage() {
                 key={d}
                 className="w-5 text-center text-[10px] uppercase tracking-widest text-stone-500"
               >
-                {DAY_INITIALS[new Date(d + "T00:00:00").getDay()]}
+                {new Date(d + "T00:00:00").toLocaleDateString(dateLocale(lang), {
+                  weekday: "narrow",
+                })}
               </span>
             ))}
           </div>
@@ -126,7 +126,7 @@ function HabitsPage() {
       {/* Full-width heatmap */}
       <section className="flex flex-col gap-2">
         <h2 className="font-display text-sm uppercase tracking-widest text-stone-400">
-          Consistency
+          {t("habits.consistency")}
           {selectedHabit ? (
             <span className="text-dota-gold/80 normal-case tracking-normal">
               {" "}
@@ -165,6 +165,7 @@ function HabitsList({
   selectedHabitId: string | null;
   onSelect: (id: string) => void;
 }) {
+  const { t } = useT();
   const state = useAegis();
   const sensors = useSortSensors(5);
   const sorted = useMemo(
@@ -181,7 +182,7 @@ function HabitsList({
     aegis.reorderHabits(arrayMove(ids, oldIndex, newIndex));
   }
   if (sorted.length === 0) {
-    return <p className="text-sm text-stone-400 italic">No habits yet. Build the rhythm.</p>;
+    return <p className="text-sm text-stone-400 italic">{t("habits.empty")}</p>;
   }
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
@@ -194,7 +195,7 @@ function HabitsList({
                   ref={setActivatorNodeRef}
                   {...attributes}
                   {...listeners}
-                  aria-label={`Reorder ${h.name}`}
+                  aria-label={t("habits.reorder", { name: h.name })}
                   className="touch-none cursor-grab active:cursor-grabbing select-none"
                 >
                   <HabitRow
@@ -315,7 +316,7 @@ function HabitRow({
             <button
               key={d}
               type="button"
-              title={`${d} · ${done ? "done" : "missed"}`}
+              title={t(done ? "habits.dayDone" : "habits.dayMissed", { date: d })}
               onClick={(e) => {
                 e.stopPropagation();
                 const r = aegis.toggleHabit(h.id, d);
@@ -326,7 +327,7 @@ function HabitRow({
                   ? "bg-dota-gold/70 border-dota-gold"
                   : "bg-stone-800/60 border-stone-700 hover:border-dota-gold/50"
               } ${isToday ? "ring-1 ring-dota-gold/70 ring-offset-1 ring-offset-dota-panel" : ""}`}
-              aria-label={`Toggle ${h.name} on ${d}`}
+              aria-label={t("habits.toggleDay", { name: h.name, date: d })}
             />
           );
         })}
@@ -336,7 +337,9 @@ function HabitRow({
         <div className="font-display text-base text-orange-400 leading-none tabular-nums">
           🔥 {h.streak}
         </div>
-        <p className="text-[10px] uppercase tracking-widest text-stone-400 mt-0.5">best {best}</p>
+        <p className="text-[10px] uppercase tracking-widest text-stone-400 mt-0.5">
+          {t("habits.best", { n: best })}
+        </p>
       </div>
 
       <RowMenu
@@ -348,8 +351,8 @@ function HabitRow({
       />
       <ConfirmDelete
         open={confirmingDelete}
-        title="Delete this habit?"
-        description={`"${h.name}" and its award history will be removed.`}
+        title={t("habits.deleteTitle")}
+        description={t("habits.deleteDesc", { name: h.name })}
         onConfirm={() => aegis.deleteHabit(h.id)}
         onClose={() => setConfirmingDelete(false)}
       />

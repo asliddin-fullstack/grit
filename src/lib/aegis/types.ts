@@ -1,17 +1,39 @@
+import { tNow, type MessageKey } from "@/lib/i18n";
+
 export type Attribute = "str" | "agi" | "int" | "vit" | "cha";
 export type CoinTier = "gold" | "silver" | "bronze";
 
 export const ATTRIBUTES: Attribute[] = ["str", "agi", "int", "vit", "cha"];
 
-export const ATTR_META: Record<
-  Attribute,
-  { label: string; full: string; tagline: string; color: string }
-> = {
-  str: { label: "STR", full: "Strength", tagline: "Body & Power", color: "var(--str)" },
-  agi: { label: "AGI", full: "Agility", tagline: "Craft & Flow", color: "var(--agi)" },
-  int: { label: "INT", full: "Intellect", tagline: "Logic & Lore", color: "var(--int)" },
-  vit: { label: "VIT", full: "Vitality", tagline: "Spirit & Rest", color: "var(--vit)" },
-  cha: { label: "CHA", full: "Charisma", tagline: "Influence", color: "var(--cha)" },
+interface AttrMeta {
+  label: string;
+  full: string;
+  tagline: string;
+  color: string;
+}
+
+/** Text fields are read in the current UI language (English: STR / Strength / Body & Power). */
+function attrMeta(a: Attribute): AttrMeta {
+  return {
+    color: `var(--${a})`,
+    get label() {
+      return tNow(`attr.${a}.short` as MessageKey);
+    },
+    get full() {
+      return tNow(`attr.${a}.full` as MessageKey);
+    },
+    get tagline() {
+      return tNow(`attr.${a}.tagline` as MessageKey);
+    },
+  };
+}
+
+export const ATTR_META: Record<Attribute, AttrMeta> = {
+  str: attrMeta("str"),
+  agi: attrMeta("agi"),
+  int: attrMeta("int"),
+  vit: attrMeta("vit"),
+  cha: attrMeta("cha"),
 };
 
 export interface Hero {

@@ -2,16 +2,18 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "@tanstack/react-router";
 import { Modal } from "./Modal";
+import { useT } from "@/lib/i18n/react";
+import type { MessageKey } from "@/lib/i18n";
 
-const ROUTES: Array<{ to: string; label: string; hint: string }> = [
-  { to: "/", label: "Dashboard", hint: "Hero overview" },
-  { to: "/quests", label: "Quest Log", hint: "Manage quests" },
-  { to: "/habits", label: "Habits", hint: "Daily checklist" },
-  { to: "/library", label: "Library", hint: "Books" },
-  { to: "/shop", label: "Shop", hint: "Spend coins" },
-  { to: "/timer", label: "Focus Timer", hint: "Start session" },
-  { to: "/trophies", label: "Trophy Wall", hint: "Achievements" },
-];
+const ROUTES = [
+  { to: "/", id: "dashboard" },
+  { to: "/quests", id: "quests" },
+  { to: "/habits", id: "habits" },
+  { to: "/library", id: "library" },
+  { to: "/shop", id: "shop" },
+  { to: "/timer", id: "timer" },
+  { to: "/trophies", id: "trophies" },
+] as const;
 
 export function CommandPalette({
   open,
@@ -23,8 +25,14 @@ export function CommandPalette({
   const [q, setQ] = useState("");
   const [idx, setIdx] = useState(0);
   const nav = useNavigate();
+  const { t } = useT();
 
-  const filtered = ROUTES.filter(
+  const routes = ROUTES.map((r) => ({
+    to: r.to,
+    label: t(`nav.${r.id}` as MessageKey),
+    hint: t(`cmd.hint.${r.id}` as MessageKey),
+  }));
+  const filtered = routes.filter(
     (r) => r.label.toLowerCase().includes(q.toLowerCase()) || r.to.includes(q.toLowerCase()),
   );
 
@@ -68,7 +76,7 @@ export function CommandPalette({
     <Modal
       open
       onClose={() => onOpenChange(false)}
-      label="Command palette"
+      label={t("cmd.label")}
       overlayClassName="fixed inset-0 z-[200] bg-black/75 backdrop-blur-md flex items-start justify-center pt-[15vh] px-4 animate-fade-in"
       className="w-full max-w-md bg-dota-panel border-2 border-dota-gold/50 rounded-lg shadow-[0_0_60px_-10px_var(--dota-gold)] animate-scale-in outline-none"
     >
@@ -80,7 +88,7 @@ export function CommandPalette({
             setQ(e.target.value);
             setIdx(0);
           }}
-          placeholder="Go to…"
+          placeholder={t("cmd.placeholder")}
           className="w-full bg-transparent border-b border-dota-border px-4 py-3 text-sm text-foreground focus:outline-none"
         />
         <ul className="max-h-72 overflow-y-auto py-1">
@@ -107,8 +115,8 @@ export function CommandPalette({
           )}
         </ul>
         <div className="border-t border-dota-border px-4 py-2 text-[10px] text-muted-foreground flex justify-between">
-          <span>↑↓ to navigate</span>
-          <span>Enter to select · Esc to close</span>
+          <span>{t("cmd.navigate")}</span>
+          <span>{t("cmd.select")}</span>
         </div>
       </div>
     </Modal>,

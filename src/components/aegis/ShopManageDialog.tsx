@@ -18,6 +18,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useT } from "@/lib/i18n/react";
+import type { MessageKey } from "@/lib/i18n";
 
 const TIERS: CoinTier[] = ["gold", "silver", "bronze"];
 
@@ -27,6 +29,8 @@ interface Props {
 }
 
 export function ShopManageDialog({ trigger, onToast }: Props) {
+  const { t } = useT();
+  const coin = (c: CoinTier) => t(`coin.${c}` as MessageKey);
   const [open, setOpen] = useState(false);
 
   // Add reward state
@@ -41,20 +45,20 @@ export function ShopManageDialog({ trigger, onToast }: Props) {
       <DialogContent className="max-w-2xl bg-dota-panel border-dota-border">
         <DialogHeader>
           <DialogTitle className="font-display uppercase tracking-widest text-dota-gold text-sm">
-            Manage Shop
+            {t("shop.manage")}
           </DialogTitle>
         </DialogHeader>
 
         <Tabs defaultValue="add" className="mt-2">
           <TabsList className="grid grid-cols-2 w-full">
             <TabsTrigger value="add" className="uppercase tracking-widest text-xs font-display">
-              Add Reward
+              {t("shopm.addReward")}
             </TabsTrigger>
             <TabsTrigger
               value="exchange"
               className="uppercase tracking-widest text-xs font-display"
             >
-              Coin Exchange
+              {t("shopm.exchange")}
             </TabsTrigger>
           </TabsList>
 
@@ -69,7 +73,7 @@ export function ShopManageDialog({ trigger, onToast }: Props) {
                   costAmount: Math.max(1, amount),
                   description: desc.trim() || undefined,
                 });
-                onToast(`Added: ${name.trim()}`);
+                onToast(t("shopm.added", { name: name.trim() }));
                 setName("");
                 setDesc("");
                 setAmount(1);
@@ -79,7 +83,7 @@ export function ShopManageDialog({ trigger, onToast }: Props) {
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Reward name"
+                placeholder={t("shopm.namePh")}
                 className="md:col-span-6 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
               />
               <Select value={tier} onValueChange={(v) => setTier(v as CoinTier)}>
@@ -87,9 +91,9 @@ export function ShopManageDialog({ trigger, onToast }: Props) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {TIERS.map((t) => (
-                    <SelectItem key={t} value={t} className="uppercase">
-                      {t}
+                  {TIERS.map((c) => (
+                    <SelectItem key={c} value={c} className="uppercase">
+                      {coin(c)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -100,18 +104,18 @@ export function ShopManageDialog({ trigger, onToast }: Props) {
                 value={amount}
                 onChange={(e) => setAmount(clampInt(e.target.value, 1, 1000000, 1))}
                 className="md:col-span-2 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
-                placeholder="Cost"
+                placeholder={t("shopm.costPh")}
               />
               <button
                 type="submit"
                 className="md:col-span-2 text-xs uppercase tracking-widest py-2 font-display bg-dota-gold/10 hover:bg-dota-gold/20 border border-dota-gold/40 text-dota-gold rounded transition-colors"
               >
-                + Add
+                {t("dlg.add")}
               </button>
               <input
                 value={desc}
                 onChange={(e) => setDesc(e.target.value)}
-                placeholder="Description (optional)"
+                placeholder={t("shopm.descPh")}
                 className="md:col-span-6 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
               />
             </form>
@@ -119,8 +123,9 @@ export function ShopManageDialog({ trigger, onToast }: Props) {
 
           <TabsContent value="exchange" className="pt-4">
             <p className="text-[11px] text-stone-400 italic mb-4">
-              {BRONZE_PER_SILVER} bronze = 1 silver · {SILVER_PER_GOLD} silver = 1 gold ·{" "}
-              {BRONZE_PER_GOLD} bronze = 1 gold
+              {t("shopm.rate", { a: BRONZE_PER_SILVER, from: coin("bronze"), to: coin("silver") })}{" "}
+              · {t("shopm.rate", { a: SILVER_PER_GOLD, from: coin("silver"), to: coin("gold") })} ·{" "}
+              {t("shopm.rate", { a: BRONZE_PER_GOLD, from: coin("bronze"), to: coin("gold") })}
             </p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {(
@@ -131,7 +136,7 @@ export function ShopManageDialog({ trigger, onToast }: Props) {
                     amount: BRONZE_PER_SILVER,
                     fromColor: "text-amber-700",
                     toColor: "text-stone-300",
-                    label: `${BRONZE_PER_SILVER} Bronze → 1 Silver`,
+                    b: 1,
                   },
                   {
                     from: "silver",
@@ -139,7 +144,7 @@ export function ShopManageDialog({ trigger, onToast }: Props) {
                     amount: SILVER_PER_GOLD,
                     fromColor: "text-stone-300",
                     toColor: "text-dota-gold",
-                    label: `${SILVER_PER_GOLD} Silver → 1 Gold`,
+                    b: 1,
                   },
                   {
                     from: "gold",
@@ -147,7 +152,7 @@ export function ShopManageDialog({ trigger, onToast }: Props) {
                     amount: 1,
                     fromColor: "text-dota-gold",
                     toColor: "text-amber-700",
-                    label: `1 Gold → ${BRONZE_PER_GOLD} Bronze`,
+                    b: BRONZE_PER_GOLD,
                   },
                 ] as const
               ).map((swap) => (
@@ -156,18 +161,31 @@ export function ShopManageDialog({ trigger, onToast }: Props) {
                   type="button"
                   onClick={() => {
                     const r = aegis.exchange(swap.from, swap.to, swap.amount);
-                    if (!r.ok) onToast(r.reason ?? "Exchange failed");
-                    else onToast(`Exchanged ${swap.amount} ${swap.from} → ${r.gained} ${swap.to}`);
+                    if (!r.ok) onToast(r.reason ?? t("shopm.exchangeFailed"));
+                    else
+                      onToast(
+                        t("shopm.exchanged", {
+                          n: swap.amount,
+                          from: coin(swap.from),
+                          gained: r.gained,
+                          to: coin(swap.to),
+                        }),
+                      );
                   }}
                   className="group flex flex-col gap-1 items-center text-center px-4 py-4 border border-dota-border rounded bg-dota-bg hover:bg-dota-gold/5 hover:border-dota-gold/40 transition-colors"
                 >
                   <span className="flex items-center gap-2 text-sm font-display uppercase tracking-widest">
-                    <span className={swap.fromColor}>{swap.from}</span>
+                    <span className={swap.fromColor}>{coin(swap.from)}</span>
                     <span className="text-stone-400">→</span>
-                    <span className={swap.toColor}>{swap.to}</span>
+                    <span className={swap.toColor}>{coin(swap.to)}</span>
                   </span>
                   <span className="text-[11px] text-stone-400 group-hover:text-stone-300 transition-colors">
-                    {swap.label}
+                    {t("shopm.swap", {
+                      a: swap.amount,
+                      from: coin(swap.from),
+                      b: swap.b,
+                      to: coin(swap.to),
+                    })}
                   </span>
                 </button>
               ))}

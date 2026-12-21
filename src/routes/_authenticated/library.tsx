@@ -18,6 +18,7 @@ import {
   arrayMove,
 } from "@dnd-kit/sortable";
 import { SortableItem, useSortSensors } from "@/components/aegis/Sortable";
+import { useT } from "@/lib/i18n/react";
 
 export const Route = createFileRoute("/_authenticated/library")({
   head: () => ({
@@ -32,6 +33,7 @@ export const Route = createFileRoute("/_authenticated/library")({
 const MAX_COVER_BYTES = 500_000;
 
 function LibraryPage() {
+  const { t } = useT();
   const state = useAegis();
   const [editingBook, setEditingBook] = useState<Book | null>(null);
   const [adding, setAdding] = useState(false);
@@ -58,16 +60,14 @@ function LibraryPage() {
     <div className="p-4 sm:p-6 lg:p-10 flex flex-col gap-6 max-w-7xl">
       <header className="flex items-end justify-between flex-wrap gap-3">
         <div>
-          <h1 className="font-display text-3xl text-white tracking-wider">Library</h1>
-          <p className="text-sm text-stone-400 mt-1 italic">
-            1 page = 1 XP · finish a tome to earn a trophy.
-          </p>
+          <h1 className="font-display text-3xl text-white tracking-wider">{t("nav.library")}</h1>
+          <p className="text-sm text-stone-400 mt-1 italic">{t("lib.subtitle")}</p>
         </div>
         <button
           onClick={() => setAdding(true)}
           className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded transition-colors"
         >
-          + Add Tome
+          {t("lib.add")}
         </button>
       </header>
 
@@ -79,9 +79,7 @@ function LibraryPage() {
           <ViewToggle mode={view} onChange={setView} />
         </div>
         {library.length === 0 ? (
-          <p className="text-sm text-stone-400 italic">
-            The shelves are empty. Add a tome to begin.
-          </p>
+          <p className="text-sm text-stone-400 italic">{t("lib.empty")}</p>
         ) : (
           <DndContext
             sensors={sensors}
@@ -132,6 +130,7 @@ function BookCard({
   variant: "list" | "grid";
   onEdit: () => void;
 }) {
+  const { t } = useT();
   const [pages, setPages] = useState(10);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const coverInputRef = useRef<HTMLInputElement>(null);
@@ -164,8 +163,8 @@ function BookCard({
           onClick={() => coverInputRef.current?.click()}
           className="block rounded overflow-hidden border border-dota-border hover:border-dota-gold/60 transition-colors bg-dota-bg/60"
           style={{ width: "4rem", height: "5.5rem" }}
-          title="Change cover"
-          aria-label="Change cover"
+          title={t("lib.changeCover")}
+          aria-label={t("lib.changeCover")}
         >
           <img
             src={book.coverUrl || defaultBook}
@@ -200,7 +199,7 @@ function BookCard({
                 rel="noreferrer"
                 className="inline-block mt-1 text-[10px] uppercase tracking-widest text-dota-gold hover:underline"
               >
-                ↗ Open link
+                {t("lib.openLink")}
               </a>
             ) : null}
           </div>
@@ -208,16 +207,16 @@ function BookCard({
             <button
               onClick={onEdit}
               className="aegis-icon-btn aegis-icon-btn-hover"
-              aria-label="Edit book"
-              title="Edit"
+              aria-label={t("lib.editBook")}
+              title={t("common.edit")}
             >
               ✎
             </button>
             <button
               onClick={() => setConfirmingDelete(true)}
               className="aegis-icon-btn aegis-icon-btn-hover aegis-icon-btn-danger"
-              aria-label="Delete book"
-              title="Delete"
+              aria-label={t("lib.deleteBook")}
+              title={t("common.delete")}
             >
               ✕
             </button>
@@ -232,9 +231,12 @@ function BookCard({
         </div>
         <p className="text-xs text-stone-400 flex justify-between">
           <span>
-            {book.pagesRead} / {book.totalPages} pages
+            {t("lib.pages", { read: book.pagesRead, total: book.totalPages })}
             {(book.xpPerPage ?? 1) !== 1 ? (
-              <span className="text-stone-400"> · {book.xpPerPage} XP/page</span>
+              <span className="text-stone-400">
+                {" · "}
+                {t("lib.xpPage", { n: book.xpPerPage ?? 1 })}
+              </span>
             ) : null}
           </span>
           <span style={{ color: meta.color }}>{meta.label}</span>
@@ -242,7 +244,7 @@ function BookCard({
 
         {done ? (
           <p className="text-xs text-dota-gold font-display uppercase tracking-widest text-center py-2 border border-dota-gold/30 rounded">
-            ★ Tome Finished
+            {t("lib.finished")}
           </p>
         ) : (
           <div className="flex gap-2">
@@ -257,15 +259,15 @@ function BookCard({
               onClick={() => aegis.logPages(book.id, pages)}
               className="flex-1 text-[11px] uppercase tracking-widest font-display bg-dota-gold/10 hover:bg-dota-gold/20 border border-dota-gold/40 text-dota-gold rounded transition-colors"
             >
-              + Log Pages
+              {t("lib.logPages")}
             </button>
           </div>
         )}
       </div>
       <ConfirmDelete
         open={confirmingDelete}
-        title="Delete this tome?"
-        description={`"${book.title}" and its progress will be removed.`}
+        title={t("lib.deleteTitle")}
+        description={t("lib.deleteDesc", { name: book.title })}
         onConfirm={() => aegis.deleteBook(book.id)}
         onClose={() => setConfirmingDelete(false)}
       />

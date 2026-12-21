@@ -9,8 +9,10 @@ import { DeadlinePicker } from "./DeadlinePicker";
 import { DndContext, closestCenter, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { SortableItem, useSortSensors } from "./Sortable";
+import { useT } from "@/lib/i18n/react";
 
 export function GoalsPanel() {
+  const { t } = useT();
   const state = useAegis();
   const [adding, setAdding] = useState(false);
   const [title, setTitle] = useState("");
@@ -48,10 +50,10 @@ export function GoalsPanel() {
   return (
     <section className="bg-dota-panel/50 border border-dota-border p-6 rounded-lg">
       <div className="flex justify-between items-center mb-4">
-        <h3 className="font-display text-lg text-foreground">Long Term</h3>
+        <h3 className="font-display text-lg text-foreground">{t("goals.title")}</h3>
         <button
           onClick={() => setAdding((a) => !a)}
-          aria-label={adding ? "Cancel new goal" : "Add goal"}
+          aria-label={adding ? t("goals.cancelNew") : t("goals.add")}
           aria-expanded={adding}
           className="size-6 aegis-touch rounded border border-dota-gold/50 text-dota-gold flex items-center justify-center hover:bg-dota-gold/10 transition-colors"
         >
@@ -82,7 +84,7 @@ export function GoalsPanel() {
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Goal title"
+            placeholder={t("goals.titlePh")}
             className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
             autoFocus
           />
@@ -92,13 +94,13 @@ export function GoalsPanel() {
               value={target}
               onChange={(e) => setTarget(clampInt(e.target.value, 1, 1000000000, 1))}
               className="flex-1 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
-              placeholder="Target"
+              placeholder={t("goals.target")}
             />
             <input
               value={unit}
               onChange={(e) => setUnit(e.target.value)}
               className="w-20 bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
-              placeholder="unit"
+              placeholder={t("goals.unitPh")}
             />
           </div>
           <DeadlinePicker value={dueDate} onChange={setDueDate} />
@@ -106,7 +108,7 @@ export function GoalsPanel() {
             type="submit"
             className="text-[10px] uppercase tracking-widest py-2 bg-dota-gold/10 hover:bg-dota-gold/20 border border-dota-gold/40 text-dota-gold rounded"
           >
-            Forge Goal
+            {t("goals.create")}
           </button>
         </form>
       ) : null}
@@ -115,9 +117,7 @@ export function GoalsPanel() {
         <SortableContext items={sorted.map((g) => g.id)} strategy={verticalListSortingStrategy}>
           <ul className="flex flex-col gap-7">
             {sorted.length === 0 ? (
-              <li className="text-xs text-muted-foreground italic py-2">
-                No objectives. Set one to begin.
-              </li>
+              <li className="text-xs text-muted-foreground italic py-2">{t("goals.empty")}</li>
             ) : null}
 
             {sorted.map((g) => {
@@ -149,8 +149,8 @@ export function GoalsPanel() {
                               }}
                               onPointerDown={(e) => e.stopPropagation()}
                               className="size-4 grid place-items-center text-stone-400 hover:text-dota-gold transition-colors leading-none"
-                              aria-label={isOpen ? "Collapse sub-quests" : "Expand sub-quests"}
-                              title={isOpen ? "Collapse" : "Expand"}
+                              aria-label={isOpen ? t("goals.collapse") : t("goals.expand")}
+                              title={isOpen ? t("goals.collapse") : t("goals.expand")}
                             >
                               <span
                                 className={`inline-block text-[10px] transition-transform ${isOpen ? "rotate-90" : ""}`}
@@ -186,14 +186,14 @@ export function GoalsPanel() {
                         <button
                           onClick={() => aegis.bumpGoal(g.id, 1)}
                           className="size-6 aegis-touch text-xs rounded border border-dota-gold/40 text-dota-gold hover:bg-dota-gold/10"
-                          aria-label="Increment"
+                          aria-label={t("goals.increment")}
                         >
                           +
                         </button>
                         <button
                           onClick={() => aegis.bumpGoal(g.id, -1)}
                           className="size-6 aegis-touch text-xs rounded border border-stone-700 text-muted-foreground hover:bg-stone-800/40"
-                          aria-label="Decrement"
+                          aria-label={t("goals.decrement")}
                         >
                           −
                         </button>
@@ -201,8 +201,8 @@ export function GoalsPanel() {
                           onClick={() => setEditingGoal(g)}
                           className="aegis-icon-btn aegis-icon-btn-hover size-7 text-xs"
                           style={{ width: "1.75rem", height: "1.75rem" }}
-                          aria-label="Edit goal"
-                          title="Edit"
+                          aria-label={t("goals.editGoal")}
+                          title={t("common.edit")}
                         >
                           ✎
                         </button>
@@ -210,8 +210,8 @@ export function GoalsPanel() {
                           onClick={() => setDeletingGoal(g)}
                           className="aegis-icon-btn aegis-icon-btn-hover aegis-icon-btn-danger size-7 text-xs"
                           style={{ width: "1.75rem", height: "1.75rem" }}
-                          aria-label="Delete goal"
-                          title="Delete"
+                          aria-label={t("goals.deleteGoal")}
+                          title={t("common.delete")}
                         >
                           ✕
                         </button>
@@ -249,8 +249,10 @@ export function GoalsPanel() {
       </DndContext>
       <ConfirmDelete
         open={!!deletingGoal}
-        title="Delete this goal?"
-        description={deletingGoal ? `"${deletingGoal.title}" will be removed.` : undefined}
+        title={t("goals.deleteTitle")}
+        description={
+          deletingGoal ? t("common.willBeRemoved", { name: deletingGoal.title }) : undefined
+        }
         onConfirm={() => deletingGoal && aegis.deleteGoal(deletingGoal.id)}
         onClose={() => setDeletingGoal(null)}
       />

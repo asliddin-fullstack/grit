@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { onLevelUp } from "@/lib/aegis/store";
 import { rankForLevel } from "@/lib/aegis/leveling";
+import { useT } from "@/lib/i18n/react";
 
 export function LevelUpOverlay() {
+  const { t } = useT();
   // Chained level-ups queue up and show one after another.
   const [queue, setQueue] = useState<Array<{ newLevel: number }>>([]);
   const info = queue[0] ?? null;
@@ -75,14 +77,14 @@ export function LevelUpOverlay() {
         </div>
         <div className="text-center relative z-10 animate-fade-in">
           <p className="font-display text-xs uppercase tracking-[0.5em] text-dota-gold/80">
-            Level Up
+            {t("levelUp.title")}
           </p>
           <h2 className="font-display text-7xl text-dota-gold mt-3 drop-shadow-[0_0_30px_var(--dota-gold)]">
             {info.newLevel}
           </h2>
           <p className="text-base text-foreground mt-2 tracking-wide">{rank.name}</p>
           <p className="text-[10px] uppercase tracking-widest text-dota-gold/70 mt-3">
-            +1 Gold awarded
+            {t("levelUp.gold")}
           </p>
         </div>
       </div>

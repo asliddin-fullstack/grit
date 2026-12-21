@@ -19,6 +19,7 @@ import {
 
 import { clampInt } from "@/lib/num";
 import { isSafeUrl } from "@/lib/url";
+import { useT } from "@/lib/i18n/react";
 
 export function AddBookDialog({
   open,
@@ -27,6 +28,7 @@ export function AddBookDialog({
   open: boolean;
   onOpenChange: (o: boolean) => void;
 }) {
+  const { t: tr } = useT();
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
   const [pages, setPages] = useState(300);
@@ -57,7 +59,7 @@ export function AddBookDialog({
       <DialogContent className="bg-dota-panel border-dota-border">
         <DialogHeader>
           <DialogTitle className="font-display uppercase tracking-widest text-dota-gold text-sm">
-            Add Tome
+            {tr("dlg.addTome")}
           </DialogTitle>
         </DialogHeader>
         <form
@@ -82,13 +84,13 @@ export function AddBookDialog({
             autoFocus
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Title"
+            placeholder={tr("dlg.title")}
             className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm"
           />
           <input
             value={author}
             onChange={(e) => setAuthor(e.target.value)}
-            placeholder="Author (optional)"
+            placeholder={tr("dlg.authorOpt")}
             className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm"
           />
           <div className="grid grid-cols-2 gap-3">
@@ -97,7 +99,7 @@ export function AddBookDialog({
               min={1}
               value={pages}
               onChange={(e) => setPages(clampInt(e.target.value, 1, 100000, 1))}
-              placeholder="Pages"
+              placeholder={tr("dlg.pages")}
               className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm"
             />
             <Select value={attribute} onValueChange={(v) => setAttribute(v as Attribute)}>
@@ -116,7 +118,7 @@ export function AddBookDialog({
           <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1">
               <span className="text-[10px] uppercase tracking-widest text-stone-400">
-                XP per page
+                {tr("dlg.xpPerPage")}
               </span>
               <input
                 type="number"
@@ -132,13 +134,13 @@ export function AddBookDialog({
           <input
             value={coverUrl}
             onChange={(e) => setCoverUrl(e.target.value)}
-            placeholder="Cover URL (optional)"
+            placeholder={tr("dlg.coverOpt")}
             className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm"
           />
           <input
             value={bookUrl}
             onChange={(e) => setBookUrl(e.target.value)}
-            placeholder="Book link (optional)"
+            placeholder={tr("dlg.linkOpt")}
             className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm"
           />
           <DialogFooter>
@@ -150,13 +152,13 @@ export function AddBookDialog({
               }}
               className="px-3 py-2 text-xs uppercase tracking-widest text-stone-400 hover:text-stone-200"
             >
-              Cancel
+              {tr("common.cancel")}
             </button>
             <button
               type="submit"
               className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded"
             >
-              + Shelve
+              {tr("dlg.shelve")}
             </button>
           </DialogFooter>
         </form>

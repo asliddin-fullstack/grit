@@ -26,6 +26,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useT } from "@/lib/i18n/react";
+import type { MessageKey } from "@/lib/i18n";
 
 const TIERS: CoinTier[] = ["gold", "silver", "bronze"];
 
@@ -38,6 +40,7 @@ export function HabitEditDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t: tr } = useT();
   const [name, setName] = useState("");
   const [attribute, setAttribute] = useState<Attribute>("vit");
   const [xpPerCheck, setXpPerCheck] = useState(5);
@@ -75,7 +78,7 @@ export function HabitEditDialog({
       <DialogContent className="bg-dota-panel border-dota-border">
         <DialogHeader>
           <DialogTitle className="font-display uppercase tracking-widest text-dota-gold text-sm">
-            Edit Habit
+            {tr("dlg.editHabit")}
           </DialogTitle>
         </DialogHeader>
         <form
@@ -95,7 +98,9 @@ export function HabitEditDialog({
           className="flex flex-col gap-3"
         >
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-400">Name</span>
+            <span className="text-[10px] uppercase tracking-widest text-stone-400">
+              {tr("dlg.name")}
+            </span>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -105,7 +110,7 @@ export function HabitEditDialog({
           <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1">
               <span className="text-[10px] uppercase tracking-widest text-stone-400">
-                Attribute
+                {tr("dlg.attribute")}
               </span>
               <Select value={attribute} onValueChange={(v) => setAttribute(v as Attribute)}>
                 <SelectTrigger>
@@ -122,7 +127,7 @@ export function HabitEditDialog({
             </label>
             <label className="flex flex-col gap-1">
               <span className="text-[10px] uppercase tracking-widest text-stone-400">
-                XP per check
+                {tr("dlg.xpPerCheck")}
               </span>
               <input
                 type="number"
@@ -134,7 +139,9 @@ export function HabitEditDialog({
             </label>
           </div>
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-400">Tags</span>
+            <span className="text-[10px] uppercase tracking-widest text-stone-400">
+              {tr("dlg.tags")}
+            </span>
             <input
               value={tagsInput}
               onChange={(e) => setTagsInput(e.target.value)}
@@ -143,7 +150,7 @@ export function HabitEditDialog({
           </label>
           <div className="flex flex-col gap-1">
             <span className="text-[10px] uppercase tracking-widest text-stone-400">
-              Coin reward {coinTouched ? "" : "(auto)"}
+              {tr("dlg.coinReward")} {coinTouched ? "" : tr("dlg.auto")}
             </span>
             <div className="flex gap-2">
               <Select
@@ -159,7 +166,7 @@ export function HabitEditDialog({
                 <SelectContent>
                   {TIERS.map((t) => (
                     <SelectItem key={t} value={t} className="uppercase">
-                      {t}
+                      {tr(`coin.${t}` as MessageKey)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -179,9 +186,9 @@ export function HabitEditDialog({
                   type="button"
                   onClick={() => setCoinTouched(false)}
                   className="text-[10px] uppercase tracking-widest px-2 border border-dota-border rounded text-stone-400 hover:text-dota-gold"
-                  title="Reset to auto (1 bronze per 10 XP)"
+                  title={tr("dlg.resetAuto")}
                 >
-                  auto
+                  {tr("dlg.autoBtn")}
                 </button>
               ) : null}
             </div>
@@ -193,13 +200,13 @@ export function HabitEditDialog({
               onClick={() => onOpenChange(false)}
               className="px-3 py-2 text-xs uppercase tracking-widest text-stone-400 hover:text-stone-200"
             >
-              Cancel
+              {tr("common.cancel")}
             </button>
             <button
               type="submit"
               className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded"
             >
-              Save
+              {tr("common.save")}
             </button>
           </DialogFooter>
         </form>

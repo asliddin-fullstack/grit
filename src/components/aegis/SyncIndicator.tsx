@@ -1,24 +1,24 @@
 import { useSyncStatus, type SyncStatus } from "@/lib/aegis/cloud";
 
-const META: Record<SyncStatus, { label: string; dot: string; text: string }> = {
-  saved: { label: "All changes saved", dot: "bg-emerald-500/70", text: "Saved" },
-  saving: { label: "Saving changes…", dot: "bg-dota-gold animate-pulse", text: "Saving…" },
-  offline: {
-    label: "Offline: changes are kept on this device and will sync when you reconnect",
-    dot: "bg-amber-500",
-    text: "Offline",
-  },
-  error: {
-    label: "Sync error: changes are kept on this device, retrying",
-    dot: "bg-red-500",
-    text: "Sync error",
-  },
+import { useT } from "@/lib/i18n/react";
+import type { MessageKey } from "@/lib/i18n";
+
+const DOT: Record<SyncStatus, string> = {
+  saved: "bg-emerald-500/70",
+  saving: "bg-dota-gold animate-pulse",
+  offline: "bg-amber-500",
+  error: "bg-red-500",
 };
 
 /** Small cloud-sync status: a dot plus a short label (always announced to screen readers). */
 export function SyncIndicator({ compact = false }: { compact?: boolean }) {
   const status = useSyncStatus();
-  const meta = META[status];
+  const { t } = useT();
+  const meta = {
+    dot: DOT[status],
+    label: t(`sync.${status}.label` as MessageKey),
+    text: t(`sync.${status}.text` as MessageKey),
+  };
   return (
     <div
       role="status"

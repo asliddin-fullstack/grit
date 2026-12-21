@@ -20,6 +20,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useT } from "@/lib/i18n/react";
+import type { MessageKey } from "@/lib/i18n";
 
 const TIERS: CoinTier[] = ["gold", "silver", "bronze"];
 
@@ -30,6 +32,7 @@ export function AddHabitDialog({
   open: boolean;
   onOpenChange: (o: boolean) => void;
 }) {
+  const { t: tr } = useT();
   const [name, setName] = useState("");
   const [attribute, setAttribute] = useState<Attribute>("vit");
   const [xpPerCheck, setXpPerCheck] = useState(5);
@@ -65,7 +68,7 @@ export function AddHabitDialog({
       <DialogContent className="bg-dota-panel border-dota-border">
         <DialogHeader>
           <DialogTitle className="font-display uppercase tracking-widest text-dota-gold text-sm">
-            Add Habit
+            {tr("dlg.addHabit")}
           </DialogTitle>
         </DialogHeader>
         <form
@@ -88,7 +91,7 @@ export function AddHabitDialog({
             autoFocus
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Meditate 10 minutes"
+            placeholder={tr("dlg.habitPh")}
             className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm"
           />
           <div className="grid grid-cols-2 gap-3">
@@ -109,7 +112,7 @@ export function AddHabitDialog({
               min={1}
               value={xpPerCheck}
               onChange={(e) => setXpPerCheck(clampInt(e.target.value, 1, 1000000, 1))}
-              placeholder="XP / check"
+              placeholder={tr("dlg.xpPerCheckPh")}
               className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm"
             />
           </div>
@@ -127,7 +130,7 @@ export function AddHabitDialog({
               <SelectContent>
                 {TIERS.map((t) => (
                   <SelectItem key={t} value={t} className="uppercase">
-                    {t}
+                    {tr(`coin.${t}` as MessageKey)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -146,7 +149,7 @@ export function AddHabitDialog({
           <input
             value={tagsInput}
             onChange={(e) => setTagsInput(e.target.value)}
-            placeholder="Tags"
+            placeholder={tr("dlg.tags")}
             className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm"
           />
           <div className="flex gap-1 flex-wrap">
@@ -181,13 +184,13 @@ export function AddHabitDialog({
               }}
               className="px-3 py-2 text-xs uppercase tracking-widest text-stone-400 hover:text-stone-200"
             >
-              Cancel
+              {tr("common.cancel")}
             </button>
             <button
               type="submit"
               className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded"
             >
-              + Add
+              {tr("dlg.add")}
             </button>
           </DialogFooter>
         </form>

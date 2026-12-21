@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useT } from "@/lib/i18n/react";
 import { clampInt } from "@/lib/num";
 import { aegis } from "@/lib/aegis/store";
 import type { Goal } from "@/lib/aegis/types";
@@ -25,6 +26,7 @@ export function GoalEditDialog({
   const [target, setTarget] = useState(100);
   const [unit, setUnit] = useState("%");
   const [dueDate, setDueDate] = useState("");
+  const { t: tr } = useT();
 
   useEffect(() => {
     if (!goal) return;
@@ -42,7 +44,7 @@ export function GoalEditDialog({
       <DialogContent className="bg-dota-panel border-dota-border">
         <DialogHeader>
           <DialogTitle className="font-display uppercase tracking-widest text-dota-gold text-sm">
-            Edit Long-Term Goal
+            {tr("goals.editTitle")}
           </DialogTitle>
         </DialogHeader>
         <form
@@ -62,7 +64,9 @@ export function GoalEditDialog({
           className="flex flex-col gap-3"
         >
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-400">Title</span>
+            <span className="text-[10px] uppercase tracking-widest text-stone-400">
+              {tr("goals.fieldTitle")}
+            </span>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -71,7 +75,9 @@ export function GoalEditDialog({
           </label>
           <div className="grid grid-cols-3 gap-3">
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-widest text-stone-400">Current</span>
+              <span className="text-[10px] uppercase tracking-widest text-stone-400">
+                {tr("goals.current")}
+              </span>
               <input
                 type="number"
                 value={current}
@@ -80,7 +86,9 @@ export function GoalEditDialog({
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-widest text-stone-400">Target</span>
+              <span className="text-[10px] uppercase tracking-widest text-stone-400">
+                {tr("goals.target")}
+              </span>
               <input
                 type="number"
                 min={1}
@@ -90,7 +98,9 @@ export function GoalEditDialog({
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-widest text-stone-400">Unit</span>
+              <span className="text-[10px] uppercase tracking-widest text-stone-400">
+                {tr("goals.unit")}
+              </span>
               <input
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
@@ -105,13 +115,13 @@ export function GoalEditDialog({
               onClick={() => onOpenChange(false)}
               className="px-3 py-2 text-xs uppercase tracking-widest text-stone-400 hover:text-stone-200"
             >
-              Cancel
+              {tr("common.cancel")}
             </button>
             <button
               type="submit"
               className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded"
             >
-              Save
+              {tr("common.save")}
             </button>
           </DialogFooter>
         </form>

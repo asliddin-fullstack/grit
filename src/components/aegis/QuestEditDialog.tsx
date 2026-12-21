@@ -26,6 +26,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useT } from "@/lib/i18n/react";
+import type { MessageKey } from "@/lib/i18n";
 
 const TIERS: CoinTier[] = ["gold", "silver", "bronze"];
 
@@ -38,6 +40,7 @@ export function QuestEditDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t: tr } = useT();
   const state = useAegis();
   const [title, setTitle] = useState("");
   const [attribute, setAttribute] = useState<Attribute>("int");
@@ -79,7 +82,8 @@ export function QuestEditDialog({
       <DialogContent className="bg-dota-panel border-dota-border">
         <DialogHeader>
           <DialogTitle className="font-display uppercase tracking-widest text-dota-gold text-sm">
-            Edit Quest {isCompleted ? <span className="text-stone-400">(completed)</span> : null}
+            {tr("dlg.editQuest")}{" "}
+            {isCompleted ? <span className="text-stone-400">{tr("dlg.completed")}</span> : null}
           </DialogTitle>
         </DialogHeader>
         <form
@@ -104,7 +108,9 @@ export function QuestEditDialog({
           className="flex flex-col gap-3"
         >
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-400">Title</span>
+            <span className="text-[10px] uppercase tracking-widest text-stone-400">
+              {tr("dlg.title")}
+            </span>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -114,7 +120,7 @@ export function QuestEditDialog({
           <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1">
               <span className="text-[10px] uppercase tracking-widest text-stone-400">
-                Attribute
+                {tr("dlg.attribute")}
               </span>
               <Select
                 value={attribute}
@@ -135,7 +141,7 @@ export function QuestEditDialog({
             </label>
             <label className="flex flex-col gap-1">
               <span className="text-[10px] uppercase tracking-widest text-stone-400">
-                Minutes (= XP)
+                {tr("dlg.minutesXp")}
               </span>
               <input
                 type="number"
@@ -148,7 +154,9 @@ export function QuestEditDialog({
             </label>
           </div>
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-widest text-stone-400">Tags</span>
+            <span className="text-[10px] uppercase tracking-widest text-stone-400">
+              {tr("dlg.tags")}
+            </span>
             <input
               value={tagsInput}
               onChange={(e) => setTagsInput(e.target.value)}
@@ -157,7 +165,7 @@ export function QuestEditDialog({
           </label>
           <div className="flex flex-col gap-1">
             <span className="text-[10px] uppercase tracking-widest text-stone-400">
-              Coin reward {coinTouched ? "" : "(auto)"}
+              {tr("dlg.coinReward")} {coinTouched ? "" : tr("dlg.auto")}
             </span>
             <div className="flex gap-2">
               <Select
@@ -174,7 +182,7 @@ export function QuestEditDialog({
                 <SelectContent>
                   {TIERS.map((t) => (
                     <SelectItem key={t} value={t} className="uppercase">
-                      {t}
+                      {tr(`coin.${t}` as MessageKey)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -195,26 +203,26 @@ export function QuestEditDialog({
                   type="button"
                   onClick={() => setCoinTouched(false)}
                   className="text-[10px] uppercase tracking-widest px-2 border border-dota-border rounded text-stone-400 hover:text-dota-gold"
-                  title="Reset to auto (1 bronze per 10 XP)"
+                  title={tr("dlg.resetAuto")}
                 >
-                  auto
+                  {tr("dlg.autoBtn")}
                 </button>
               ) : null}
             </div>
           </div>
           <label className="flex flex-col gap-1">
             <span className="text-[10px] uppercase tracking-widest text-stone-400">
-              Linked goal
+              {tr("dlg.linkedGoal")}
             </span>
             <Select
               value={goalId === "" ? "__none__" : goalId}
               onValueChange={(v) => setGoalId(v === "__none__" ? "" : v)}
             >
               <SelectTrigger>
-                <SelectValue placeholder="No linked goal" />
+                <SelectValue placeholder={tr("dlg.noGoal")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="__none__">No linked goal</SelectItem>
+                <SelectItem value="__none__">{tr("dlg.noGoal")}</SelectItem>
                 {state.goals.map((g) => (
                   <SelectItem key={g.id} value={g.id}>
                     ↳ {g.title}
@@ -225,9 +233,7 @@ export function QuestEditDialog({
           </label>
           <DeadlinePicker value={dueDate} onChange={setDueDate} />
           {isCompleted ? (
-            <p className="text-[10px] text-stone-400 italic">
-              XP and coin rewards are locked — this quest was already claimed.
-            </p>
+            <p className="text-[10px] text-stone-400 italic">{tr("dlg.rewardsLocked")}</p>
           ) : null}
           <DialogFooter>
             <button
@@ -235,13 +241,13 @@ export function QuestEditDialog({
               onClick={() => onOpenChange(false)}
               className="px-3 py-2 text-xs uppercase tracking-widest text-stone-400 hover:text-stone-200"
             >
-              Cancel
+              {tr("common.cancel")}
             </button>
             <button
               type="submit"
               className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded"
             >
-              Save
+              {tr("common.save")}
             </button>
           </DialogFooter>
         </form>

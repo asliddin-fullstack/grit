@@ -20,6 +20,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useT } from "@/lib/i18n/react";
+import type { MessageKey } from "@/lib/i18n";
 
 const TIERS: CoinTier[] = ["gold", "silver", "bronze"];
 
@@ -30,6 +32,7 @@ export function AddQuestDialog({
   open: boolean;
   onOpenChange: (o: boolean) => void;
 }) {
+  const { t: tr } = useT();
   const state = useAegis();
   const [title, setTitle] = useState("");
   const [attribute, setAttribute] = useState<Attribute>("int");
@@ -71,7 +74,7 @@ export function AddQuestDialog({
       <DialogContent className="bg-dota-panel border-dota-border">
         <DialogHeader>
           <DialogTitle className="font-display uppercase tracking-widest text-dota-gold text-sm">
-            Forge New Quest
+            {tr("dlg.newQuest")}
           </DialogTitle>
         </DialogHeader>
         <form
@@ -97,7 +100,7 @@ export function AddQuestDialog({
             autoFocus
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Quest title"
+            placeholder={tr("dlg.questPh")}
             className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm focus:outline-none focus:border-dota-gold"
           />
           <div className="grid grid-cols-2 gap-3">
@@ -118,7 +121,7 @@ export function AddQuestDialog({
               min={1}
               value={minutes}
               onChange={(e) => setMinutes(clampInt(e.target.value, 1, 1000000, 1))}
-              placeholder="Minutes"
+              placeholder={tr("dlg.minutes")}
               className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm"
             />
           </div>
@@ -136,7 +139,7 @@ export function AddQuestDialog({
               <SelectContent>
                 {TIERS.map((t) => (
                   <SelectItem key={t} value={t} className="uppercase">
-                    {t}
+                    {tr(`coin.${t}` as MessageKey)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -155,7 +158,7 @@ export function AddQuestDialog({
           <input
             value={tagsInput}
             onChange={(e) => setTagsInput(e.target.value)}
-            placeholder="Tags"
+            placeholder={tr("dlg.tags")}
             className="bg-dota-bg border border-dota-border rounded px-3 py-2 text-sm"
           />
           <div className="flex gap-1 flex-wrap">
@@ -185,10 +188,10 @@ export function AddQuestDialog({
             onValueChange={(v) => setGoalId(v === "__none__" ? "" : v)}
           >
             <SelectTrigger>
-              <SelectValue placeholder="No linked goal" />
+              <SelectValue placeholder={tr("dlg.noGoal")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="__none__">No linked goal</SelectItem>
+              <SelectItem value="__none__">{tr("dlg.noGoal")}</SelectItem>
               {state.goals.map((g) => (
                 <SelectItem key={g.id} value={g.id}>
                   ↳ {g.title}
@@ -207,13 +210,13 @@ export function AddQuestDialog({
               }}
               className="px-3 py-2 text-xs uppercase tracking-widest text-stone-400 hover:text-stone-200"
             >
-              Cancel
+              {tr("common.cancel")}
             </button>
             <button
               type="submit"
               className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded"
             >
-              + Forge
+              {tr("dlg.forge")}
             </button>
           </DialogFooter>
         </form>

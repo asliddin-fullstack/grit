@@ -9,6 +9,7 @@ import { tagStyle } from "@/lib/aegis/tags";
 import { DndContext, closestCenter, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { SortableItem, useSortSensors } from "@/components/aegis/Sortable";
+import { useT } from "@/lib/i18n/react";
 
 export const Route = createFileRoute("/_authenticated/quests")({
   head: () => ({
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/_authenticated/quests")({
 const FILTER_KEY = "aegis.quests.tagFilter";
 
 function QuestsPage() {
+  const { t } = useT();
   const state = useAegis();
   const [view, setView] = useViewMode("aegis.quests.view", "list");
   const [addOpen, setAddOpen] = useState(false);
@@ -87,16 +89,14 @@ function QuestsPage() {
     <div className="p-4 sm:p-6 lg:p-10 flex flex-col gap-8 max-w-7xl">
       <header className="flex items-end justify-between flex-wrap gap-3">
         <div>
-          <h1 className="font-display text-3xl text-white tracking-wider">Quest Log</h1>
-          <p className="text-sm text-stone-400 mt-1 italic">
-            Define the work. Bank the XP. The grind is the reward.
-          </p>
+          <h1 className="font-display text-3xl text-white tracking-wider">{t("nav.quests")}</h1>
+          <p className="text-sm text-stone-400 mt-1 italic">{t("quests.subtitle")}</p>
         </div>
         <button
           onClick={() => setAddOpen(true)}
           className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded transition-colors"
         >
-          + Add Quest
+          {t("quests.add")}
         </button>
       </header>
 
@@ -105,7 +105,9 @@ function QuestsPage() {
       <div className="flex flex-col gap-8 min-w-0">
         {allTags.length > 0 ? (
           <section className="flex flex-wrap gap-2 items-center">
-            <span className="text-[10px] uppercase tracking-widest text-stone-400">Filter:</span>
+            <span className="text-[10px] uppercase tracking-widest text-stone-400">
+              {t("quests.filter")}
+            </span>
             {allTags.map((t) => {
               const on = effectiveTags.includes(t);
               return (
@@ -125,7 +127,7 @@ function QuestsPage() {
                 onClick={() => setActiveTags([])}
                 className="text-[10px] text-stone-400 underline"
               >
-                clear
+                {t("quests.clear")}
               </button>
             ) : null}
           </section>
@@ -134,12 +136,12 @@ function QuestsPage() {
         <section className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-sm uppercase tracking-widest text-stone-400">
-              Active — {active.length}
+              {t("quests.active", { n: active.length })}
             </h2>
             <ViewToggle mode={view} onChange={setView} />
           </div>
           {active.length === 0 ? (
-            <p className="text-sm text-stone-400 italic">All quests cleared. Define the next.</p>
+            <p className="text-sm text-stone-400 italic">{t("quests.empty")}</p>
           ) : view === "grid" ? (
             <DndContext
               sensors={sensors}
@@ -200,7 +202,7 @@ function QuestsPage() {
         {completed.length > 0 ? (
           <section className="flex flex-col gap-3">
             <h2 className="font-display text-sm uppercase tracking-widest text-stone-400">
-              Completed — {completed.length}
+              {t("quests.completed", { n: completed.length })}
             </h2>
             {view === "grid" ? (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 auto-rows-fr">

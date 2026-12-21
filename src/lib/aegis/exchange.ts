@@ -1,4 +1,5 @@
 import type { CoinReward, CoinTier } from "./types";
+import { tNow, type MessageKey } from "@/lib/i18n";
 
 /**
  * Auto-calculated coin reward: 1 bronze coin per 10 XP.
@@ -36,16 +37,23 @@ export function exchange(
   to: CoinTier,
   amount: number,
 ): { ok: true; coins: Record<CoinTier, number>; gained: number } | { ok: false; reason: string } {
-  if (from === to) return { ok: false, reason: "Same coin type" };
-  if (amount <= 0) return { ok: false, reason: "Amount must be positive" };
-  if (coins[from] < amount) return { ok: false, reason: `Not enough ${from}` };
+  if (from === to) return { ok: false, reason: tNow("err.sameCoin") };
+  if (amount <= 0) return { ok: false, reason: tNow("err.amountPositive") };
+  if (coins[from] < amount)
+    return {
+      ok: false,
+      reason: tNow("err.notEnough", { tier: tNow(`coin.${from}` as MessageKey) }),
+    };
 
   const totalBronze = amount * COIN_BRONZE[from];
   const gained = Math.floor(totalBronze / COIN_BRONZE[to]);
   if (gained <= 0) {
     return {
       ok: false,
-      reason: `Need at least ${Math.ceil(COIN_BRONZE[to] / COIN_BRONZE[from])} ${from}`,
+      reason: tNow("err.needAtLeast", {
+        n: Math.ceil(COIN_BRONZE[to] / COIN_BRONZE[from]),
+        tier: tNow(`coin.${from}` as MessageKey),
+      }),
     };
   }
   // Leftover bronze cannot be returned (lossy upward exchange) — but for

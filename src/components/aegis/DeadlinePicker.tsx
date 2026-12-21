@@ -7,6 +7,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { clampInt } from "@/lib/num";
+import { useT } from "@/lib/i18n/react";
 import { dueDateFromRelative, relativeFromDueDate, type DeadlineUnit } from "@/lib/aegis/deadline";
 
 // An empty value means no deadline, so the relative input starts at 0 (not a phantom 7 days).
@@ -17,12 +18,13 @@ function seedFrom(value: string): { n: number; unit: DeadlineUnit } {
 export function DeadlinePicker({
   value,
   onChange,
-  label = "How long until done?",
+  label,
 }: {
   value: string; // dueDate ISO YYYY-MM-DD or ""
   onChange: (v: string) => void;
   label?: string;
 }) {
+  const { t } = useT();
   const [mode, setMode] = useState<"relative" | "exact">("relative");
   const init = seedFrom(value);
   const [n, setN] = useState<number>(init.n);
@@ -47,7 +49,9 @@ export function DeadlinePicker({
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-center justify-between">
-        <span className="text-[10px] uppercase tracking-widest text-stone-400">{label}</span>
+        <span className="text-[10px] uppercase tracking-widest text-stone-400">
+          {label ?? t("deadline.label")}
+        </span>
         <div className="flex gap-1 text-[10px] uppercase tracking-widest">
           <button
             type="button"
@@ -58,7 +62,7 @@ export function DeadlinePicker({
                 : "border-dota-border text-stone-400 hover:text-stone-300"
             }`}
           >
-            Relative
+            {t("deadline.relative")}
           </button>
           <button
             type="button"
@@ -69,7 +73,7 @@ export function DeadlinePicker({
                 : "border-dota-border text-stone-400 hover:text-stone-300"
             }`}
           >
-            Exact date
+            {t("deadline.exact")}
           </button>
           {value ? (
             <button
@@ -77,7 +81,7 @@ export function DeadlinePicker({
               onClick={() => onChange("")}
               className="px-2 py-0.5 rounded border border-dota-border text-stone-400 hover:text-dota-gold"
             >
-              Clear
+              {t("common.clear")}
             </button>
           ) : null}
         </div>
@@ -111,10 +115,10 @@ export function DeadlinePicker({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="days" className="uppercase">
-                  Days
+                  {t("deadline.days")}
                 </SelectItem>
                 <SelectItem value="months" className="uppercase">
-                  Months
+                  {t("deadline.months")}
                 </SelectItem>
               </SelectContent>
             </Select>
@@ -124,7 +128,7 @@ export function DeadlinePicker({
               → {dueDateFromRelative(n, unit)}
             </span>
           ) : (
-            <span className="text-[10px] text-stone-500 italic">No deadline</span>
+            <span className="text-[10px] text-stone-500 italic">{t("deadline.none")}</span>
           )}
         </div>
       ) : (

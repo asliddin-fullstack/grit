@@ -19,7 +19,7 @@ async function openSettings(page: Page, tab?: string) {
 }
 
 async function rename(page: Page, name: string) {
-  const dialog = await openSettings(page, "profile");
+  const dialog = await openSettings(page, "Profile");
   await dialog.getByRole("textbox", { name: "Hero name" }).fill(name);
   // Saving closes the dialog.
   await dialog.getByRole("button", { name: "Save profile" }).click();
@@ -33,7 +33,7 @@ test("profile name is saved", async ({ signedIn: page, backend }) => {
 });
 
 test("theme and font apply to the document and sync", async ({ signedIn: page, backend }) => {
-  const dialog = await openSettings(page, "appearance");
+  const dialog = await openSettings(page, "Appearance");
   await dialog.getByRole("button", { name: "parchment" }).click();
   await dialog.getByRole("button", { name: /^Inter Modern sans/ }).click();
   const html = page.locator("html");
@@ -49,7 +49,7 @@ test("switching to Russian changes the app at once and syncs", async ({
   signedIn: page,
   backend,
 }) => {
-  const dialog = await openSettings(page, "language");
+  const dialog = await openSettings(page, "Language");
   await dialog.getByRole("radio", { name: /Русский/ }).click();
   await expect(page.getByRole("link", { name: "ПРИВЫЧКИ" }).first()).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");

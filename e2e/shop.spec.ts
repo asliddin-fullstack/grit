@@ -53,10 +53,10 @@ test("add a reward and exchange coins in Manage Shop", async ({ page, backend })
   await expect(page.getByText("Added: Game hour")).toBeVisible();
 
   await dialog.getByRole("tab", { name: "Coin Exchange" }).click();
-  await dialog.getByRole("button", { name: /12 Bronze → 1 Silver/ }).click();
+  await dialog.getByRole("button", { name: /12 bronze → 1 silver/i }).click();
   await expect(page.getByText("Exchanged 12 bronze → 1 silver")).toBeVisible();
   // Not enough silver for gold: refused with a reason, balances untouched.
-  await dialog.getByRole("button", { name: /20 Silver → 1 Gold/ }).click();
+  await dialog.getByRole("button", { name: /20 silver → 1 gold/i }).click();
   await expect(page.getByText("Not enough silver")).toBeVisible();
 
   await expectRemote(

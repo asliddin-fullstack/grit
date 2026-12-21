@@ -4,6 +4,7 @@ import { connectCloud } from "@/lib/aegis/store";
 import { startRollover } from "@/lib/aegis/rollover";
 import { startScheduler } from "@/lib/aegis/scheduler";
 import { BeginnerTour } from "@/components/aegis/BeginnerTour";
+import { tNow } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -36,7 +37,7 @@ export const Route = createFileRoute("/_authenticated")({
   },
   pendingComponent: () => (
     <div className="min-h-[60vh] flex items-center justify-center text-xs uppercase tracking-widest text-muted-foreground font-display">
-      Loading your hero…
+      {tNow("app.loading")}
     </div>
   ),
   component: () => (

@@ -14,6 +14,7 @@ import { QuestCard } from "@/components/aegis/QuestCard";
 import { RankMedal } from "@/components/aegis/RankMedal";
 import { Coin } from "@/components/aegis/Coin";
 import { SettingsDialog, SettingsButton } from "@/components/aegis/SettingsDialog";
+import { dateLocale } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/")({
   head: () => ({
@@ -29,6 +30,7 @@ export const Route = createFileRoute("/_authenticated/")({
 });
 
 function Dashboard() {
+  const { t, lang } = useT();
   const state = useAegis();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const total = totalXp(state.hero);
@@ -49,7 +51,11 @@ function Dashboard() {
         <div className="relative shrink-0">
           <div className="size-24 sm:size-32 rounded-lg overflow-hidden border-2 border-dota-gold/50 shadow-2xl relative z-10 bg-stone-900 grid place-items-center">
             {isImageSrc(state.hero.avatar) ? (
-              <img src={state.hero.avatar} alt="avatar" className="size-full object-cover" />
+              <img
+                src={state.hero.avatar}
+                alt={t("settings.avatar")}
+                className="size-full object-cover"
+              />
             ) : state.hero.avatar ? (
               <span className="text-6xl">{state.hero.avatar}</span>
             ) : (
@@ -69,14 +75,18 @@ function Dashboard() {
               {state.hero.name}
             </h2>
             <span className="text-dota-gold/70 text-xs sm:text-sm font-medium uppercase tracking-[0.2em]">
-              Level {lvl.level} • {rank.name}
+              {t("dash.levelRank", { n: lvl.level, rank: rank.name })}
             </span>
           </div>
           <div className="mt-4 max-w-xl">
             <div className="flex flex-wrap justify-between gap-x-3 text-[10px] mb-1 px-1">
-              <span className="text-stone-400">EXPERIENCE POINTS</span>
+              <span className="text-stone-400">{t("dash.xp")}</span>
               <span className="text-dota-gold italic tabular-nums">
-                {total.toLocaleString()} total • {lvl.into}/{lvl.need} to next
+                {t("dash.xpProgress", {
+                  total: total.toLocaleString(dateLocale(lang)),
+                  into: lvl.into,
+                  need: lvl.need,
+                })}
               </span>
             </div>
             <div className="h-3 bg-stone-900 border border-stone-800 p-0.5 rounded-sm">
@@ -99,7 +109,7 @@ function Dashboard() {
           <TodayHabits />
           <section className="flex flex-col gap-4">
             <div className="flex justify-between items-end border-b border-dota-border pb-2">
-              <h3 className="font-display text-xl tracking-wider text-white">Quest Log</h3>
+              <h3 className="font-display text-xl tracking-wider text-white">{t("nav.quests")}</h3>
               <Link
                 to="/quests"
                 className="text-xs text-stone-400 hover:text-dota-gold italic transition-colors py-2"
@@ -109,9 +119,7 @@ function Dashboard() {
             </div>
             <div className="flex flex-col gap-3">
               {activeQuests.length === 0 ? (
-                <p className="text-sm text-stone-400 italic p-4">
-                  No active quests. Forge one in the Quest Log.
-                </p>
+                <p className="text-sm text-stone-400 italic p-4">{t("dash.noQuests")}</p>
               ) : (
                 activeQuests.map((q) => <QuestCard key={q.id} quest={q} />)
               )}

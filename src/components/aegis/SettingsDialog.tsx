@@ -8,7 +8,8 @@ import { deleteAccount } from "@/lib/aegis/cloud";
 import { isImageSrc, uploadImageFile } from "@/lib/aegis/images";
 import { Modal } from "./Modal";
 import { LanguageSection } from "./LanguageSection";
-import { useT } from "@/lib/i18n/react";
+import { fill, useT } from "@/lib/i18n/react";
+import type { MessageKey } from "@/lib/i18n";
 import {
   DARK_THEMES,
   FONT_OPTIONS,
@@ -37,6 +38,13 @@ const EMOJIS = [
 ];
 
 type Tab = "profile" | "appearance" | "audio" | "language";
+
+const TAB_LABEL: Record<Tab, MessageKey> = {
+  profile: "settings.tab.profile",
+  appearance: "settings.tab.appearance",
+  audio: "settings.tab.audio",
+  language: "settings.tab.language",
+};
 
 export function SettingsDialog({
   open,
@@ -98,33 +106,33 @@ export function SettingsDialog({
     try {
       setAvatar(await uploadImageFile(f, 256, 0.7));
     } catch {
-      toast.error("Could not read that image");
+      toast.error(tr("settings.badImage"));
     } finally {
       setUploading(false);
     }
   }
 
   function saveProfile() {
-    aegis.setHero({ name: name.trim() || "Hero", avatar });
+    aegis.setHero({ name: name.trim() || tr("settings.heroDefault"), avatar });
   }
 
   return (
     <Modal
       open
       onClose={onClose}
-      label="Settings"
+      label={tr("settings.title")}
       overlayClassName="fixed inset-0 z-[55] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
       className="bg-dota-panel border-2 border-dota-gold/60 rounded-lg shadow-[0_0_40px_-10px_#C2A676] w-full max-w-2xl my-8 overflow-hidden outline-none"
     >
       <div>
         <header className="flex items-center justify-between border-b border-dota-border px-5 py-3">
           <h3 className="font-display text-lg text-dota-gold uppercase tracking-widest">
-            Settings
+            {tr("settings.title")}
           </h3>
           <button
             onClick={onClose}
             className="aegis-touch grid place-items-center text-stone-400 hover:text-stone-200 text-lg leading-none"
-            aria-label="Close"
+            aria-label={tr("common.close")}
           >
             ✕
           </button>
@@ -141,7 +149,7 @@ export function SettingsDialog({
                   : "text-stone-400 hover:text-stone-200"
               }`}
             >
-              {t}
+              {tr(TAB_LABEL[t])}
             </button>
           ))}
         </nav>
@@ -155,7 +163,7 @@ export function SettingsDialog({
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-[10px] uppercase tracking-widest text-stone-400">
-                    Signed in as
+                    {tr("settings.signedInAs")}
                   </p>
                   <p className="text-sm text-foreground/80 truncate">{accountEmail ?? "…"}</p>
                 </div>
@@ -164,7 +172,7 @@ export function SettingsDialog({
                   onClick={handleSignOut}
                   className="shrink-0 px-3 py-2 text-[11px] uppercase tracking-widest font-display border border-dota-border rounded text-stone-400 hover:text-dota-gold hover:border-dota-gold/50 transition-colors"
                 >
-                  Sign out
+                  {tr("settings.signOut")}
                 </button>
               </div>
               <button
@@ -180,24 +188,26 @@ export function SettingsDialog({
               <div className="p-3 border border-red-900/50 rounded-lg flex items-center gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="text-[10px] uppercase tracking-widest text-red-400/80">
-                    Danger zone
+                    {tr("settings.danger")}
                   </p>
-                  <p className="text-xs text-stone-400">
-                    Permanently delete your account, hero and uploaded images.
-                  </p>
+                  <p className="text-xs text-stone-400">{tr("settings.dangerHint")}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setDeleteOpen(true)}
                   className="shrink-0 px-3 py-2 text-[11px] uppercase tracking-widest font-display border border-red-900/60 rounded text-red-400 hover:bg-red-950/40 transition-colors"
                 >
-                  Delete account
+                  {tr("settings.deleteAccount")}
                 </button>
               </div>
               <div className="flex items-center gap-4 sm:gap-5">
                 <div className="size-20 rounded-lg border-2 border-dota-gold/60 bg-dota-bg flex items-center justify-center overflow-hidden shrink-0">
                   {isImageSrc(avatar) ? (
-                    <img src={avatar} alt="avatar" className="size-full object-cover" />
+                    <img
+                      src={avatar}
+                      alt={tr("settings.avatar")}
+                      className="size-full object-cover"
+                    />
                   ) : (
                     <span className="text-4xl">{avatar || "🛡️"}</span>
                   )}
@@ -207,16 +217,18 @@ export function SettingsDialog({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     className="aegis-input"
-                    aria-label="Hero name"
+                    aria-label={tr("settings.heroName")}
                     placeholder=" "
                     maxLength={60}
                   />
-                  <span className="aegis-label">Hero name</span>
+                  <span className="aegis-label">{tr("settings.heroName")}</span>
                 </div>
               </div>
 
               <div>
-                <p className="text-[10px] uppercase tracking-widest text-stone-400 mb-2">Avatar</p>
+                <p className="text-[10px] uppercase tracking-widest text-stone-400 mb-2">
+                  {tr("settings.avatar")}
+                </p>
                 <div className="grid grid-cols-6 sm:grid-cols-8 gap-1.5">
                   {EMOJIS.map((e) => (
                     <button
@@ -238,14 +250,14 @@ export function SettingsDialog({
                     disabled={uploading}
                     className="text-[10px] uppercase tracking-widest py-2 px-3 bg-dota-panel-light hover:bg-dota-border border border-dota-border rounded"
                   >
-                    {uploading ? "Uploading…" : "⬆ Upload image"}
+                    {uploading ? tr("settings.uploading") : tr("settings.upload")}
                   </button>
                   {avatar ? (
                     <button
                       onClick={() => setAvatar(undefined)}
                       className="text-[10px] uppercase tracking-widest py-2 px-3 text-stone-400 hover:text-red-400 border border-dota-border rounded"
                     >
-                      Clear
+                      {tr("common.clear")}
                     </button>
                   ) : null}
                 </div>
@@ -267,7 +279,7 @@ export function SettingsDialog({
                   }}
                   className="px-5 py-2 text-xs uppercase tracking-widest font-display bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded"
                 >
-                  Save profile
+                  {tr("settings.saveProfile")}
                 </button>
               </div>
             </div>
@@ -275,16 +287,20 @@ export function SettingsDialog({
 
           {tab === "appearance" ? (
             <div className="flex flex-col gap-6">
-              <ThemeGroup label="Dark themes" themes={DARK_THEMES} current={state.settings.theme} />
               <ThemeGroup
-                label="Light themes"
+                label={tr("settings.darkThemes")}
+                themes={DARK_THEMES}
+                current={state.settings.theme}
+              />
+              <ThemeGroup
+                label={tr("settings.lightThemes")}
                 themes={LIGHT_THEMES}
                 current={state.settings.theme}
               />
 
               <div>
                 <p className="text-[10px] uppercase tracking-widest text-muted-foreground mb-3">
-                  Font
+                  {tr("settings.font")}
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                   {FONT_OPTIONS.map((f) => {
@@ -307,7 +323,7 @@ export function SettingsDialog({
                           className="text-xs text-muted-foreground"
                           style={{ fontFamily: "var(--font-body)" }}
                         >
-                          {f.hint} — sample body text.
+                          {tr("settings.fontSample", { hint: tr(`font.${f.id}` as MessageKey) })}
                         </p>
                       </button>
                     );
@@ -320,14 +336,14 @@ export function SettingsDialog({
           {tab === "audio" ? (
             <div className="flex flex-col gap-3">
               <ToggleRow
-                label="Sound effects"
-                hint="Coin clinks and trophy fanfares"
+                label={tr("settings.sound")}
+                hint={tr("settings.soundHint")}
                 value={state.settings.sound}
                 onChange={(v) => aegis.setSettings({ sound: v })}
               />
               <ToggleRow
-                label="Haptic feedback"
-                hint="Subtle vibration on supported devices"
+                label={tr("settings.haptics")}
+                hint={tr("settings.hapticsHint")}
                 value={state.settings.haptics}
                 onChange={(v) => aegis.setSettings({ haptics: v })}
               />
@@ -365,6 +381,7 @@ function DeleteAccountDialog({
 }) {
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
+  const { t } = useT();
 
   useEffect(() => {
     if (open) setTyped("");
@@ -375,11 +392,11 @@ function DeleteAccountDialog({
     setBusy(true);
     try {
       await deleteAccount();
-      toast.success("Your account was deleted");
+      toast.success(t("settings.deleted"));
       await onDeleted();
     } catch (err) {
-      toast.error("Account deletion failed", {
-        description: err instanceof Error ? err.message : "Please try again.",
+      toast.error(t("settings.deleteFailed"), {
+        description: err instanceof Error ? err.message : t("common.tryAgain"),
       });
     } finally {
       setBusy(false);
@@ -392,7 +409,7 @@ function DeleteAccountDialog({
       onClose={() => {
         if (!busy) onCancel();
       }}
-      label="Delete account"
+      label={t("settings.deleteAccount")}
       overlayClassName="fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4"
       className="bg-dota-panel border-2 border-red-900/70 rounded-lg w-full max-w-md p-5 outline-none"
     >
@@ -403,14 +420,15 @@ function DeleteAccountDialog({
         }}
         className="flex flex-col gap-4"
       >
-        <h4 className="font-display text-red-400 uppercase tracking-widest">Delete account</h4>
-        <p className="text-sm text-stone-300">
-          This permanently deletes your account, your hero and every image you uploaded. It cannot
-          be undone.
-        </p>
+        <h4 className="font-display text-red-400 uppercase tracking-widest">
+          {t("settings.deleteAccount")}
+        </h4>
+        <p className="text-sm text-stone-300">{t("settings.deleteWarning")}</p>
         <label className="flex flex-col gap-1 text-xs text-stone-400">
           <span>
-            Type <strong className="text-red-400 font-mono">{DELETE_WORD}</strong> to confirm
+            {fill(t("settings.typeToConfirm"), {
+              word: <strong className="text-red-400 font-mono">{DELETE_WORD}</strong>,
+            })}
           </span>
           <input
             value={typed}
@@ -418,7 +436,7 @@ function DeleteAccountDialog({
             autoComplete="off"
             spellCheck={false}
             disabled={busy}
-            aria-label={`Type ${DELETE_WORD} to confirm`}
+            aria-label={t("settings.typeToConfirm", { word: DELETE_WORD })}
             className="aegis-input font-mono"
           />
         </label>
@@ -429,14 +447,14 @@ function DeleteAccountDialog({
             disabled={busy}
             className="px-4 py-2 text-[11px] uppercase tracking-widest font-display border border-dota-border rounded text-stone-400 hover:text-stone-200"
           >
-            Cancel
+            {t("common.cancel")}
           </button>
           <button
             type="submit"
             disabled={typed !== DELETE_WORD || busy}
             className="px-4 py-2 text-[11px] uppercase tracking-widest font-display border border-red-800 rounded text-red-300 bg-red-950/40 hover:bg-red-900/50 disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            {busy ? "Deleting…" : "Delete forever"}
+            {busy ? t("settings.deleting") : t("settings.deleteForever")}
           </button>
         </div>
       </form>
@@ -510,11 +528,12 @@ function ToggleRow({
 }
 
 export function SettingsButton({ onClick }: { onClick: () => void; sundayDot?: boolean }) {
+  const { t } = useT();
   return (
     <button
       onClick={onClick}
-      title="Settings"
-      aria-label="Settings"
+      title={t("settings.title")}
+      aria-label={t("settings.title")}
       className="relative size-10 rounded-lg border border-dota-border bg-dota-panel/60 hover:bg-dota-panel hover:border-dota-gold/40 grid place-items-center transition-colors"
     >
       <svg

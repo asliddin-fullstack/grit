@@ -91,3 +91,13 @@ export function subscribeLocalLang(fn: () => void): () => void {
 export function tNow(key: MessageKey, vars?: Vars): string {
   return translate(localLang, key, vars);
 }
+
+/** Locale for dates and numbers in the given language (Uzbek in Latin script). */
+export function dateLocale(lang: Lang = localLang): string {
+  return lang === "ru" ? "ru-RU" : lang === "uz" ? "uz-Latn-UZ" : "en-US";
+}
+
+/** "Dec 21" style short date in the current language. */
+export function shortDate(d: Date, lang: Lang = localLang): string {
+  return d.toLocaleDateString(dateLocale(lang), { month: "short", day: "numeric" });
+}
