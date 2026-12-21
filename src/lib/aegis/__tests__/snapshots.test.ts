@@ -8,13 +8,11 @@ const toastMock = vi.hoisted(() => {
   return fn;
 });
 vi.mock("sonner", () => ({ toast: toastMock }));
-const exportVaultMock = vi.hoisted(() => vi.fn(async () => undefined));
-vi.mock("../backup", () => ({ exportVault: exportVaultMock }));
 
 import { computeMonthlySnapshot, computeYearlySnapshot } from "../snapshots";
 import { monthKey } from "../store-keys";
 import { aegis } from "../store";
-import { backupTick, previousMonthKey, previousWeekStart, snapshotTick } from "../scheduler";
+import { previousMonthKey, previousWeekStart, snapshotTick } from "../scheduler";
 import type { AegisState, Quest } from "../types";
 
 function quest(completedAt: number, minutes = 30): Quest {
@@ -44,7 +42,6 @@ beforeEach(() => {
   aegis.resetAll();
   aegis.replaceState({ ...aegis.getState(), quests: [], trophies: [] });
   toastMock.mockClear();
-  exportVaultMock.mockClear();
 });
 
 describe("timezone pin", () => {
@@ -124,27 +121,5 @@ describe("snapshot backfill", () => {
     const s = aegis.getState();
     expect(s.weeklySnapshots.filter((w) => w.weekStart === "2026-11-23")).toHaveLength(1);
     expect(s.monthlySnapshots.filter((m) => m.month === "2026-11")).toHaveLength(1);
-  });
-});
-
-describe("auto-backup reminder", () => {
-  it("shows a persistent toast with a Download action instead of downloading", async () => {
-    aegis.setSettings({ backup: { schedule: "daily", encrypt: false, lastRun: 1 } });
-    await backupTick();
-    expect(exportVaultMock).not.toHaveBeenCalled();
-    expect(toastMock).toHaveBeenCalledTimes(1);
-    const opts = toastMock.mock.calls[0][1] as {
-      duration: number;
-      action: { label: string; onClick: () => void };
-    };
-    expect(opts.duration).toBe(Infinity);
-    expect(opts.action.label).toBe("Download");
-    expect(aegis.getState().settings.backup.lastRun).toBeGreaterThan(1);
-
-    opts.action.onClick();
-    expect(exportVaultMock).toHaveBeenCalledTimes(1);
-
-    await backupTick(); // not due again
-    expect(toastMock).toHaveBeenCalledTimes(1);
   });
 });

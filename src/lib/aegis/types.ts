@@ -172,18 +172,11 @@ export const FONT_OPTIONS: { id: FontName; label: string; hint: string }[] = [
   { id: "display", label: "Bebas + Barlow", hint: "Bold display" },
 ];
 
-export type BackupSchedule = "off" | "daily" | "weekly";
-
 export interface Settings {
   theme: ThemeName;
   font?: FontName;
   sound: boolean;
   haptics: boolean;
-  backup: {
-    schedule: BackupSchedule;
-    lastRun?: number;
-    encrypt: boolean;
-  };
   /** BCP-47 language code (e.g. "en", "es", "fr"). */
   language?: string;
 }
@@ -262,5 +255,4 @@ export const DEFAULT_SETTINGS: Settings = {
   font: "cinzel",
   sound: true,
   haptics: true,
-  backup: { schedule: "off", encrypt: false },
 };

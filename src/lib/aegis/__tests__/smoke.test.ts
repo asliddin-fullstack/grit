@@ -34,3 +34,16 @@ describe("ranks", () => {
     expect(TROPHY_INDEX.get("rank-herald")?.title).toBe("Promoted: Rookie");
   });
 });
+
+describe("old saved state", () => {
+  it("loads old state that still has settings.backup and drops it", () => {
+    const old = {
+      ...aegis.getState(),
+      settings: { ...aegis.getState().settings, backup: { schedule: "daily", encrypt: false } },
+    };
+    aegis.replaceState(old as unknown as Parameters<typeof aegis.replaceState>[0]);
+    const settings = aegis.getState().settings as unknown as Record<string, unknown>;
+    expect("backup" in settings).toBe(false);
+    expect(aegis.getState().settings.theme).toBe(old.settings.theme);
+  });
+});

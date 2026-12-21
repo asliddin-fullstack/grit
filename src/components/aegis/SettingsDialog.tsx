@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { aegis, disconnectCloud, useAegis } from "@/lib/aegis/store";
 import { deleteAccount } from "@/lib/aegis/cloud";
 import { isImageSrc, uploadImageFile } from "@/lib/aegis/images";
-import { DataVault } from "./DataVault";
 import { Modal } from "./Modal";
 import { FaqSection } from "./FaqSection";
 import { LanguageSection } from "./LanguageSection";
@@ -37,7 +36,7 @@ const EMOJIS = [
   "💎",
 ];
 
-type Tab = "profile" | "appearance" | "audio" | "language" | "data" | "faq";
+type Tab = "profile" | "appearance" | "audio" | "language" | "faq";
 
 export function SettingsDialog({
   open,
@@ -59,7 +58,7 @@ export function SettingsDialog({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  // Re-read the hero every time the dialog opens so an imported vault is never overwritten
+  // Re-read the hero every time the dialog opens so a synced update is never overwritten
   // by values captured at first mount.
   useEffect(() => {
     if (!open) return;
@@ -131,7 +130,7 @@ export function SettingsDialog({
         </header>
 
         <nav className="flex flex-wrap border-b border-dota-border bg-dota-bg/40">
-          {(["profile", "appearance", "audio", "language", "data", "faq"] as Tab[]).map((t) => (
+          {(["profile", "appearance", "audio", "language", "faq"] as Tab[]).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
@@ -141,7 +140,7 @@ export function SettingsDialog({
                   : "text-stone-500 hover:text-stone-200"
               }`}
             >
-              {t === "data" ? "Data Vault" : t === "faq" ? "FAQ" : t}
+              {t === "faq" ? "FAQ" : t}
             </button>
           ))}
         </nav>
@@ -325,7 +324,6 @@ export function SettingsDialog({
           ) : null}
 
           {tab === "language" ? <LanguageSection /> : null}
-          {tab === "data" ? <DataVault /> : null}
           {tab === "faq" ? <FaqSection /> : null}
         </div>
       </div>
@@ -398,7 +396,7 @@ function DeleteAccountDialog({
         <h4 className="font-display text-red-400 uppercase tracking-widest">Delete account</h4>
         <p className="text-sm text-stone-300">
           This permanently deletes your account, your hero and every image you uploaded. It cannot
-          be undone. Export a backup from the Data Vault first if you want to keep a copy.
+          be undone.
         </p>
         <label className="flex flex-col gap-1 text-xs text-stone-400">
           <span>

@@ -119,7 +119,6 @@ export function baseState(overrides: Json = {}): Json {
       font: "cinzel",
       sound: false,
       haptics: false,
-      backup: { schedule: "off", encrypt: false },
     },
     dailySnapshots: [],
     monthlySnapshots: [{ month, ...snap }],

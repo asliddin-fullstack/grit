@@ -163,11 +163,10 @@ function ensureShape(parsed: Partial<AegisState>): AegisState {
     training: parsed.training ?? [],
     trophies: parsed.trophies ?? [],
     purchases: parsed.purchases ?? [],
-    settings: {
-      ...DEFAULT_SETTINGS,
-      ...(parsed.settings ?? {}),
-      backup: { ...DEFAULT_SETTINGS.backup, ...((parsed.settings as Settings)?.backup ?? {}) },
-    },
+    // Pre-Grit saves carry a `backup` settings block; manual backups are gone, so drop it.
+    settings: (({ backup: _drop, ...rest }) => ({ ...DEFAULT_SETTINGS, ...rest }))(
+      (parsed.settings ?? {}) as Partial<Settings> & { backup?: unknown },
+    ),
     dailySnapshots: parsed.dailySnapshots ?? [],
     monthlySnapshots: parsed.monthlySnapshots ?? [],
     weeklySnapshots: parsed.weeklySnapshots ?? [],
@@ -315,39 +314,13 @@ export const aegis = {
     });
   },
   setSettings(patch: Partial<Settings>) {
-    const prevSchedule = state.settings.backup.schedule;
-    const nextBackup = { ...state.settings.backup, ...(patch.backup ?? {}) };
-    if (
-      patch.backup?.schedule !== undefined &&
-      prevSchedule === "off" &&
-      patch.backup.schedule !== "off" &&
-      nextBackup.lastRun === undefined
-    ) {
-      nextBackup.lastRun = Date.now();
-    }
-    set({
-      ...state,
-      settings: {
-        ...state.settings,
-        ...patch,
-        backup: nextBackup,
-      },
-    });
+    set({ ...state, settings: { ...state.settings, ...patch } });
   },
   setTheme(theme: ThemeName) {
     aegis.setSettings({ theme });
   },
   setFont(font: FontName) {
     aegis.setSettings({ font });
-  },
-  setBackupRan(at: number) {
-    set({
-      ...state,
-      settings: {
-        ...state.settings,
-        backup: { ...state.settings.backup, lastRun: at },
-      },
-    });
   },
   applyRollover(patch: {
     habits: Habit[];

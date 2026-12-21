@@ -8,7 +8,7 @@ climb the ranks and level up your real-world hero.
 - **Hosting:** Cloudflare Workers (built with Vite + Nitro, `cloudflare-module` preset)
 
 Progress is stored locally and synced to your Supabase account (`hero_state` table) so it follows
-you across devices. You can export / import an (optionally encrypted) vault from Settings.
+you across devices.
 
 ## Local development
 
@@ -47,7 +47,7 @@ or `deploy`. No server-side secrets are needed.
 ## Project layout
 
 - `src/routes/` — file-based routes (`/auth` is public, everything under `_authenticated/` requires sign-in)
-- `src/lib/aegis/` — game state, economy, scheduler, backup/vault
+- `src/lib/aegis/` — game state, economy, scheduler, cloud sync
 - `src/integrations/supabase/` — Supabase client and generated database types
 - `supabase/migrations/` — database schema, RPCs and storage policies
 - `wrangler.jsonc` — Cloudflare Worker name / compatibility settings

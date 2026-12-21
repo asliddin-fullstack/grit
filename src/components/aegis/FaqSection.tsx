@@ -66,7 +66,7 @@ const SECTIONS: { title: string; items: Entry[] }[] = [
     items: [
       {
         q: "Where is my data stored?",
-        a: "Everything is saved to your account in the cloud, so it follows you across devices. Use the Data Vault to export or import a JSON backup — habits, quests and settings are all included.",
+        a: "Everything is saved to your account automatically and follows you across devices.",
       },
       {
         q: "Can I change the language?",

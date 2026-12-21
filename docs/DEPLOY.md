@@ -123,16 +123,6 @@ Sanity check without deploying: `npm run build && npx wrangler deploy --dry-run`
 3. Make sure steps 3 and 4 use exactly this domain (Google authorized origin, Supabase Site URL
    and Redirect URLs).
 
-## 7. Move existing data from the old app
-
-Progress from the old (Lovable-hosted) app lives in a different database, so move it by hand:
-
-1. In the **old** app: Settings → **Data Vault** → **Backup now** (optionally encrypt with a
-   password). A `aegis-vault-<date>.json` file downloads.
-2. In the **new** app: sign in, then Settings → **Data Vault** → **Import vault…** and pick the
-   file (enter the password if you encrypted it).
-3. Your hero is saved to your new account and syncs to other devices from then on.
-
 ## Updating
 
 - Code: `npm run deploy`.
