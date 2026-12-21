@@ -59,6 +59,8 @@ export function attrLevel(hero: Hero, attr: Attribute) {
 }
 
 export interface Rank {
+  /** Stable id used in saved trophy ids (`rank-<key>`); never change it. */
+  key: string;
   name: string;
   min: number;
   max: number;
@@ -66,17 +68,19 @@ export interface Rank {
 }
 
 export const RANKS: Rank[] = [
-  { name: "Herald", min: 1, max: 10, medal: heraldMedal },
-  { name: "Guardian", min: 11, max: 20, medal: guardianMedal },
-  { name: "Crusader", min: 21, max: 30, medal: crusaderMedal },
-  { name: "Archon", min: 31, max: 40, medal: archonMedal },
-  { name: "Legend", min: 41, max: 50, medal: legendMedal },
-  { name: "Ancient", min: 51, max: 60, medal: ancientMedal },
-  { name: "Divine", min: 61, max: 70, medal: divineMedal },
-  { name: "Immortal", min: 71, max: 100, medal: immortalMedal },
+  { key: "herald", name: "Rookie", min: 1, max: 10, medal: heraldMedal },
+  { key: "guardian", name: "Apprentice", min: 11, max: 20, medal: guardianMedal },
+  { key: "crusader", name: "Adept", min: 21, max: 30, medal: crusaderMedal },
+  { key: "archon", name: "Veteran", min: 31, max: 40, medal: archonMedal },
+  { key: "legend", name: "Expert", min: 41, max: 50, medal: legendMedal },
+  { key: "ancient", name: "Master", min: 51, max: 60, medal: ancientMedal },
+  { key: "divine", name: "Grandmaster", min: 61, max: 70, medal: divineMedal },
+  { key: "immortal", name: "Legend", min: 71, max: 100, medal: immortalMedal },
 ];
 
 export function rankForLevel(level: number): Rank {
+  const top = RANKS[RANKS.length - 1];
+  if (level > top.max) return top;
   return RANKS.find((r) => level >= r.min && level <= r.max) ?? RANKS[0];
 }
 

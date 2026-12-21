@@ -49,7 +49,7 @@ function build(): TrophyDef[] {
 
   for (const r of RANKS) {
     out.push({
-      id: `rank-${r.name.toLowerCase()}`,
+      id: `rank-${r.key}`,
       category: "rank",
       title: `Promoted: ${r.name}`,
       criterion: `Reach the rank of ${r.name}`,
