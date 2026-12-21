@@ -83,13 +83,13 @@ flowchart LR
   a trigger bumps the version, so two devices can never silently overwrite each other. Edits
   are cached locally first and retried with backoff when offline. On a real conflict the newer
   server copy wins, and the user is told. The trade-offs are written up in
-  [`src/lib/aegis/cloud.ts`](src/lib/aegis/cloud.ts).
+  [`src/lib/grit/cloud.ts`](src/lib/grit/cloud.ts).
 - **The database enforces security, not the client.** Row-level security limits every row to
   its owner, and user IDs come from `auth.uid()`, never from request parameters. The reminder
   job runs without a service-role key. It calls a `SECURITY DEFINER` function guarded by a
   shared secret, which can only read reminder times, never anyone's progress.
 - **Game logic is pure and unit-tested.** XP curves, coin exchange, daily and weekly
-  rollovers, streaks and trophies are plain functions in [`src/lib/aegis/`](src/lib/aegis).
+  rollovers, streaks and trophies are plain functions in [`src/lib/grit/`](src/lib/grit).
   React only renders them.
 - **Reminders are sent once a day per device.** The cron claims due reminders and marks them
   sent in a single `UPDATE … RETURNING`. Overlapping runs can't double-send, and it respects
@@ -146,8 +146,8 @@ step in **[docs/DEPLOY.md](docs/DEPLOY.md)**.
 ```
 src/
   routes/               file-based routes; everything under _authenticated/ needs sign-in
-  components/aegis/     app components (dialogs, rail, charts, cards)
-  lib/aegis/            game state, economy, rollovers, trophies, cloud sync
+  components/grit/     app components (dialogs, rail, charts, cards)
+  lib/grit/            game state, economy, rollovers, trophies, cloud sync
   lib/i18n/             typed en / ru / uz dictionaries
   lib/push.ts           reminder subscription on the device
   push-cron.ts          Worker cron: sends due reminders

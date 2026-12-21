@@ -1,7 +1,7 @@
 # Supabase CLI config. Only used for local development (`npx supabase start`);
 # the hosted project is linked with `npx supabase link --project-ref <ref>` and
 # configured in the Supabase dashboard (see docs/DEPLOY.md).
-project_id = "aegis-os"
+project_id = "grit"
 
 [api]
 port = 54321

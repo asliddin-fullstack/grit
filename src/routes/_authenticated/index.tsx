@@ -1,19 +1,19 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { useAegis } from "@/lib/aegis/store";
-import { ATTR_META, type Habit } from "@/lib/aegis/types";
-import { openDialog } from "@/lib/aegis/ui-events";
+import { useGrit } from "@/lib/grit/store";
+import { ATTR_META, type Habit } from "@/lib/grit/types";
+import { openDialog } from "@/lib/grit/ui-events";
 import { useTodayKey } from "@/hooks/use-today";
-import { useHabitToggle } from "@/components/aegis/useHabitToggle";
+import { useHabitToggle } from "@/components/grit/useHabitToggle";
 import { useT } from "@/lib/i18n/react";
-import { isImageSrc } from "@/lib/aegis/images";
-import { levelProgress, rankForLevel, totalXp } from "@/lib/aegis/leveling";
-import { StatStar } from "@/components/aegis/StatStar";
-import { CoinPurse } from "@/components/aegis/CoinPurse";
-import { GoalsPanel } from "@/components/aegis/GoalsPanel";
-import { QuestCard } from "@/components/aegis/QuestCard";
-import { RankMedal } from "@/components/aegis/RankMedal";
-import { Coin } from "@/components/aegis/Coin";
+import { isImageSrc } from "@/lib/grit/images";
+import { levelProgress, rankForLevel, totalXp } from "@/lib/grit/leveling";
+import { StatStar } from "@/components/grit/StatStar";
+import { CoinPurse } from "@/components/grit/CoinPurse";
+import { GoalsPanel } from "@/components/grit/GoalsPanel";
+import { QuestCard } from "@/components/grit/QuestCard";
+import { RankMedal } from "@/components/grit/RankMedal";
+import { Coin } from "@/components/grit/Coin";
 import { dateLocale } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/")({
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/_authenticated/")({
 
 function Dashboard() {
   const { t, lang } = useT();
-  const state = useAegis();
+  const state = useGrit();
   const total = totalXp(state.hero);
   const lvl = levelProgress(total);
   const rank = rankForLevel(lvl.level);
@@ -134,7 +134,7 @@ function Dashboard() {
 
 /** Today's habits, unchecked first, checkable right here. */
 function TodayHabits() {
-  const state = useAegis();
+  const state = useGrit();
   const today = useTodayKey();
   const toggle = useHabitToggle();
   const navigate = useNavigate();
@@ -165,7 +165,7 @@ function TodayHabits() {
             if (toggle(h, today, checked)) setPopped(h.id);
           }}
           aria-label={`${checked ? t("habits.uncheck") : t("habits.check")}: ${h.name}`}
-          className={`${popped === h.id && checked ? "aegis-pop " : ""}size-6 aegis-touch shrink-0 rounded border-2 grid place-items-center text-xs transition-colors ${
+          className={`${popped === h.id && checked ? "grit-pop " : ""}size-6 grit-touch shrink-0 rounded border-2 grid place-items-center text-xs transition-colors ${
             checked
               ? "bg-dota-gold/20 border-dota-gold text-dota-gold"
               : "border-stone-500 hover:border-dota-gold/60"

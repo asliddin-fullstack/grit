@@ -1,15 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
-import { aegis, useAegis } from "@/lib/aegis/store";
-import { ATTR_META, type Book } from "@/lib/aegis/types";
+import { grit, useGrit } from "@/lib/grit/store";
+import { ATTR_META, type Book } from "@/lib/grit/types";
 import defaultBook from "@/assets/default-book.png";
-import { ViewToggle, useViewMode } from "@/components/aegis/ViewToggle";
-import { ConfirmDelete } from "@/components/aegis/ConfirmDelete";
+import { ViewToggle, useViewMode } from "@/components/grit/ViewToggle";
+import { ConfirmDelete } from "@/components/grit/ConfirmDelete";
 import { clampInt } from "@/lib/num";
 import { isSafeUrl } from "@/lib/url";
-import { uploadImageFile } from "@/lib/aegis/images";
-import { BookEditDialog } from "@/components/aegis/BookEditDialog";
-import { AddBookDialog } from "@/components/aegis/AddBookDialog";
+import { uploadImageFile } from "@/lib/grit/images";
+import { BookEditDialog } from "@/components/grit/BookEditDialog";
+import { AddBookDialog } from "@/components/grit/AddBookDialog";
 import { DndContext, closestCenter, type DragEndEvent } from "@dnd-kit/core";
 import {
   SortableContext,
@@ -17,7 +17,7 @@ import {
   verticalListSortingStrategy,
   arrayMove,
 } from "@dnd-kit/sortable";
-import { SortableItem, useSortSensors } from "@/components/aegis/Sortable";
+import { SortableItem, useSortSensors } from "@/components/grit/Sortable";
 import { useT } from "@/lib/i18n/react";
 
 export const Route = createFileRoute("/_authenticated/library")({
@@ -34,10 +34,10 @@ const MAX_COVER_BYTES = 500_000;
 
 function LibraryPage() {
   const { t } = useT();
-  const state = useAegis();
+  const state = useGrit();
   const [editingBook, setEditingBook] = useState<Book | null>(null);
   const [adding, setAdding] = useState(false);
-  const [view, setView] = useViewMode("aegis.library.view", "grid");
+  const [view, setView] = useViewMode("grit.library.view", "grid");
   const sensors = useSortSensors(5);
   const library = [...state.library].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
@@ -48,7 +48,7 @@ function LibraryPage() {
     const oldIdx = ids.indexOf(String(active.id));
     const newIdx = ids.indexOf(String(over.id));
     if (oldIdx < 0 || newIdx < 0) return;
-    aegis.reorderBooks(arrayMove(ids, oldIdx, newIdx));
+    grit.reorderBooks(arrayMove(ids, oldIdx, newIdx));
   }
 
   const listCls =
@@ -145,7 +145,7 @@ function BookCard({
     if (!f) return;
     try {
       const url = await uploadImageFile(f, 320, 0.75);
-      aegis.updateBook(book.id, { coverUrl: url });
+      grit.updateBook(book.id, { coverUrl: url });
     } catch {
       /* ignore */
     }
@@ -206,7 +206,7 @@ function BookCard({
           <div className="flex gap-1 shrink-0">
             <button
               onClick={onEdit}
-              className="aegis-icon-btn aegis-icon-btn-hover"
+              className="grit-icon-btn grit-icon-btn-hover"
               aria-label={t("lib.editBook")}
               title={t("common.edit")}
             >
@@ -214,7 +214,7 @@ function BookCard({
             </button>
             <button
               onClick={() => setConfirmingDelete(true)}
-              className="aegis-icon-btn aegis-icon-btn-hover aegis-icon-btn-danger"
+              className="grit-icon-btn grit-icon-btn-hover grit-icon-btn-danger"
               aria-label={t("lib.deleteBook")}
               title={t("common.delete")}
             >
@@ -256,7 +256,7 @@ function BookCard({
               className="bg-dota-bg border border-dota-border rounded px-2 py-1.5 text-sm w-20 focus:outline-none focus:border-dota-gold"
             />
             <button
-              onClick={() => aegis.logPages(book.id, pages)}
+              onClick={() => grit.logPages(book.id, pages)}
               className="flex-1 text-[11px] uppercase tracking-widest font-display bg-dota-gold/10 hover:bg-dota-gold/20 border border-dota-gold/40 text-dota-gold rounded transition-colors"
             >
               {t("lib.logPages")}
@@ -268,7 +268,7 @@ function BookCard({
         open={confirmingDelete}
         title={t("lib.deleteTitle")}
         description={t("lib.deleteDesc", { name: book.title })}
-        onConfirm={() => aegis.deleteBook(book.id)}
+        onConfirm={() => grit.deleteBook(book.id)}
         onClose={() => setConfirmingDelete(false)}
       />
     </div>

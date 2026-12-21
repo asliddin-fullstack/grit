@@ -7,7 +7,7 @@ the Supabase URL and publishable key, inlined at build time.
 Placeholders used below:
 
 - `<ref>` — your Supabase project ref (the `xxxx` in `https://xxxx.supabase.co`)
-- `<domain>` — your production domain, e.g. `aegis.example.com`
+- `<domain>` — your production domain, e.g. `grit.example.com`
 
 Local dev runs on **http://localhost:8080**.
 

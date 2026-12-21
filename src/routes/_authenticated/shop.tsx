@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { CoinPurse } from "@/components/aegis/CoinPurse";
-import { aegis, useAegis } from "@/lib/aegis/store";
-import type { CoinTier } from "@/lib/aegis/types";
-import { COIN_BRONZE } from "@/lib/aegis/exchange";
-import { Coin } from "@/components/aegis/Coin";
-import { ConfirmDelete } from "@/components/aegis/ConfirmDelete";
-import { ShopManageDialog } from "@/components/aegis/ShopManageDialog";
+import { CoinPurse } from "@/components/grit/CoinPurse";
+import { grit, useGrit } from "@/lib/grit/store";
+import type { CoinTier } from "@/lib/grit/types";
+import { COIN_BRONZE } from "@/lib/grit/exchange";
+import { Coin } from "@/components/grit/Coin";
+import { ConfirmDelete } from "@/components/grit/ConfirmDelete";
+import { ShopManageDialog } from "@/components/grit/ShopManageDialog";
 import {
   Select,
   SelectContent,
@@ -39,7 +39,7 @@ type SortDir = "asc" | "desc";
 
 function ShopPage() {
   const { t, lang } = useT();
-  const state = useAegis();
+  const state = useGrit();
   const [deletingItem, setDeletingItem] = useState<{ id: string; name: string } | null>(null);
   const [sortDir, setSortDir] = useState<SortDir>("desc");
 
@@ -125,7 +125,7 @@ function ShopPage() {
                 <h3 className="font-display text-lg text-white break-words min-w-0">{item.name}</h3>
                 <button
                   onClick={() => setDeletingItem({ id: item.id, name: item.name })}
-                  className="aegis-icon-btn aegis-icon-btn-hover aegis-icon-btn-danger !size-7 text-xs shrink-0"
+                  className="grit-icon-btn grit-icon-btn-hover grit-icon-btn-danger !size-7 text-xs shrink-0"
                   aria-label={t("shop.remove")}
                 >
                   ✕
@@ -144,7 +144,7 @@ function ShopPage() {
                 <button
                   disabled={!affordable}
                   onClick={() => {
-                    const r = aegis.buyShopItem(item.id);
+                    const r = grit.buyShopItem(item.id);
                     if (r.ok) toast.success(t("shop.acquired", { name: item.name }));
                     else toast.error(r.reason ?? t("shop.failed"));
                   }}
@@ -178,7 +178,7 @@ function ShopPage() {
         title={t("shop.removeTitle")}
         description={deletingItem ? t("shop.removeDesc", { name: deletingItem.name }) : undefined}
         confirmLabel={t("shop.remove")}
-        onConfirm={() => deletingItem && aegis.deleteShopItem(deletingItem.id)}
+        onConfirm={() => deletingItem && grit.deleteShopItem(deletingItem.id)}
         onClose={() => setDeletingItem(null)}
       />
     </div>
@@ -190,7 +190,7 @@ const HISTORY_SHOWN = 10;
 /** Newest purchases first: what, when, and what it cost. */
 function PurchaseHistory() {
   const { t, lang } = useT();
-  const { purchases } = useAegis();
+  const { purchases } = useGrit();
   const today = new Date();
   const dayLabel = (at: number) => {
     const d = new Date(at);

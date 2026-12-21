@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { todayKey } from "@/lib/aegis/store";
+import { todayKey } from "@/lib/grit/store";
 
 /**
  * Returns the current YYYY-MM-DD local key, re-rendering at midnight

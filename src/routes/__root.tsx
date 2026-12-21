@@ -12,12 +12,12 @@ import { useEffect, type ReactNode } from "react";
 import { Toaster } from "sonner";
 
 import appCss from "../styles.css?url";
-import { SideRail } from "../components/aegis/SideRail";
-import { disconnectCloud, useAegis } from "../lib/aegis/store";
+import { SideRail } from "../components/grit/SideRail";
+import { disconnectCloud, useGrit } from "../lib/grit/store";
 import { supabase } from "../integrations/supabase/client";
 import { useLangSync, useT } from "../lib/i18n/react";
 import { registerServiceWorker, syncReminderLang } from "../lib/push";
-import { LevelUpOverlay } from "../components/aegis/LevelUpOverlay";
+import { LevelUpOverlay } from "../components/grit/LevelUpOverlay";
 
 function NotFoundComponent() {
   const { t } = useT();
@@ -125,7 +125,7 @@ const PUBLIC_PAGES = new Set(["/auth", "/privacy", "/terms"]);
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const state = useAegis();
+  const state = useGrit();
   const router = useRouter();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   // Public pages render without the app shell (side rail / mobile header).

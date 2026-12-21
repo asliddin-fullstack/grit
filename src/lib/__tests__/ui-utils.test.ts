@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { addMonths } from "@/lib/aegis/deadline";
+import { addMonths } from "@/lib/grit/deadline";
 import { clampInt } from "@/lib/num";
 import { isSafeUrl } from "@/lib/url";
-import { longestStreak } from "@/components/aegis/HabitHeatmap";
+import { longestStreak } from "@/components/grit/HabitHeatmap";
 
 const ymd = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 

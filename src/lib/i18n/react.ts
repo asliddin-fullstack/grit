@@ -6,7 +6,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { aegis, useAegis } from "@/lib/aegis/store";
+import { grit, useGrit } from "@/lib/grit/store";
 import {
   getLocalLang,
   normalizeLang,
@@ -21,7 +21,7 @@ const serverLang = (): Lang => "en";
 
 /** The language to show: the account's choice once loaded, else this browser's choice. */
 export function useLang(): Lang {
-  const saved = useAegis().settings.language;
+  const saved = useGrit().settings.language;
   const local = useSyncExternalStore(subscribeLocalLang, getLocalLang, serverLang);
   return saved ? normalizeLang(saved) : local;
 }
@@ -34,14 +34,14 @@ export function useT(): { t: TFunction; lang: Lang } {
 
 /** Signed in: save the choice to the account (synced) and to this browser. */
 export function chooseLang(lang: Lang) {
-  aegis.setSettings({ language: lang });
+  grit.setSettings({ language: lang });
   setLocalLang(lang);
 }
 
 /** Mount once at the root: keeps <html lang> and the browser's copy in step with the shown language. */
 export function useLangSync() {
   const lang = useLang();
-  const saved = useAegis().settings.language;
+  const saved = useGrit().settings.language;
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);

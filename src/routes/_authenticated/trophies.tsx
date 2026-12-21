@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useAegis } from "@/lib/aegis/store";
+import { useGrit } from "@/lib/grit/store";
 import { dateLocale, type MessageKey } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/react";
-import { ATTR_META } from "@/lib/aegis/types";
-import { TROPHIES, type TrophyCategory } from "@/lib/aegis/trophies";
+import { ATTR_META } from "@/lib/grit/types";
+import { TROPHIES, type TrophyCategory } from "@/lib/grit/trophies";
 
 export const Route = createFileRoute("/_authenticated/trophies")({
   head: () => ({
@@ -28,7 +28,7 @@ const CATEGORY_TITLE: Record<TrophyCategory, MessageKey> = {
 };
 
 function TrophyWall() {
-  const state = useAegis();
+  const state = useGrit();
   const unlockedMap = new Map(state.trophies.map((t) => [t.id, t.at]));
   const unlockedCount = state.trophies.length;
   const { t: tr, lang } = useT();

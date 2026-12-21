@@ -1,14 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { aegis, useAegis } from "@/lib/aegis/store";
-import { QuestCard } from "@/components/aegis/QuestCard";
-import { AddQuestDialog } from "@/components/aegis/AddQuestDialog";
-import { ViewToggle, useViewMode } from "@/components/aegis/ViewToggle";
-import { tagStyle } from "@/lib/aegis/tags";
+import { grit, useGrit } from "@/lib/grit/store";
+import { QuestCard } from "@/components/grit/QuestCard";
+import { AddQuestDialog } from "@/components/grit/AddQuestDialog";
+import { ViewToggle, useViewMode } from "@/components/grit/ViewToggle";
+import { tagStyle } from "@/lib/grit/tags";
 
 import { DndContext, closestCenter, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { SortableItem, useSortSensors } from "@/components/aegis/Sortable";
+import { SortableItem, useSortSensors } from "@/components/grit/Sortable";
 import { useT } from "@/lib/i18n/react";
 
 export const Route = createFileRoute("/_authenticated/quests")({
@@ -21,12 +21,12 @@ export const Route = createFileRoute("/_authenticated/quests")({
   component: QuestsPage,
 });
 
-const FILTER_KEY = "aegis.quests.tagFilter";
+const FILTER_KEY = "grit.quests.tagFilter";
 
 function QuestsPage() {
   const { t } = useT();
-  const state = useAegis();
-  const [view, setView] = useViewMode("aegis.quests.view", "list");
+  const state = useGrit();
+  const [view, setView] = useViewMode("grit.quests.view", "list");
   const [addOpen, setAddOpen] = useState(false);
 
   const allTags = useMemo(() => {
@@ -82,7 +82,7 @@ function QuestsPage() {
       ...reordered,
       ...sortedQuests.filter((q) => !ids.includes(q.id)).map((q) => q.id),
     ];
-    aegis.reorderQuests(fullOrder);
+    grit.reorderQuests(fullOrder);
   }
 
   return (

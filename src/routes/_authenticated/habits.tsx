@@ -1,23 +1,23 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { aegis, todayKey, useAegis } from "@/lib/aegis/store";
-import { ATTR_META, type CoinTier, type Habit } from "@/lib/aegis/types";
-import { habitReward } from "@/lib/aegis/rewards";
+import { grit, todayKey, useGrit } from "@/lib/grit/store";
+import { ATTR_META, type CoinTier, type Habit } from "@/lib/grit/types";
+import { habitReward } from "@/lib/grit/rewards";
 import { toast } from "sonner";
-import { tagStyle } from "@/lib/aegis/tags";
-import { Coin } from "@/components/aegis/Coin";
-import { HabitEditDialog } from "@/components/aegis/HabitEditDialog";
-import { AddHabitDialog } from "@/components/aegis/AddHabitDialog";
-import { DueBadge, CreatedBadge } from "@/components/aegis/DueBadge";
-import { HabitHeatmap, longestStreak } from "@/components/aegis/HabitHeatmap";
+import { tagStyle } from "@/lib/grit/tags";
+import { Coin } from "@/components/grit/Coin";
+import { HabitEditDialog } from "@/components/grit/HabitEditDialog";
+import { AddHabitDialog } from "@/components/grit/AddHabitDialog";
+import { DueBadge, CreatedBadge } from "@/components/grit/DueBadge";
+import { HabitHeatmap, longestStreak } from "@/components/grit/HabitHeatmap";
 import { useTodayKey } from "@/hooks/use-today";
 
 import { DndContext, closestCenter, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { ConfirmDelete } from "@/components/aegis/ConfirmDelete";
-import { SortableItem, useSortSensors } from "@/components/aegis/Sortable";
-import { RowMenu } from "@/components/aegis/RowMenu";
-import { useHabitToggle } from "@/components/aegis/useHabitToggle";
+import { ConfirmDelete } from "@/components/grit/ConfirmDelete";
+import { SortableItem, useSortSensors } from "@/components/grit/Sortable";
+import { RowMenu } from "@/components/grit/RowMenu";
+import { useHabitToggle } from "@/components/grit/useHabitToggle";
 import { useT } from "@/lib/i18n/react";
 import { dateLocale } from "@/lib/i18n";
 
@@ -45,7 +45,7 @@ function lastDays(n: number, today: string): string[] {
 
 function HabitsPage() {
   const { t, lang } = useT();
-  const state = useAegis();
+  const state = useGrit();
   const [editing, setEditing] = useState<Habit | null>(null);
   const [addOpen, setAddOpen] = useState(false);
 
@@ -166,7 +166,7 @@ function HabitsList({
   onSelect: (id: string) => void;
 }) {
   const { t } = useT();
-  const state = useAegis();
+  const state = useGrit();
   const sensors = useSortSensors(5);
   const sorted = useMemo(
     () => [...state.habits].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
@@ -179,7 +179,7 @@ function HabitsList({
     const oldIndex = ids.indexOf(String(active.id));
     const newIndex = ids.indexOf(String(over.id));
     if (oldIndex < 0 || newIndex < 0) return;
-    aegis.reorderHabits(arrayMove(ids, oldIndex, newIndex));
+    grit.reorderHabits(arrayMove(ids, oldIndex, newIndex));
   }
   if (sorted.length === 0) {
     return <p className="text-sm text-stone-400 italic">{t("habits.empty")}</p>;
@@ -235,7 +235,7 @@ function HabitRow({
   onEdit: () => void;
 }) {
   const meta = ATTR_META[h.attribute];
-  const state = useAegis();
+  const state = useGrit();
   const reward = habitReward(h);
   const best = useMemo(() => longestStreak(h.id, state.habitLogs), [h.id, state.habitLogs]);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -264,7 +264,7 @@ function HabitRow({
           e.stopPropagation();
           toggle();
         }}
-        className={`${popped && checked ? "aegis-pop " : ""}size-7 aegis-touch shrink-0 rounded border-2 flex items-center justify-center text-sm transition-all ${
+        className={`${popped && checked ? "grit-pop " : ""}size-7 grit-touch shrink-0 rounded border-2 flex items-center justify-center text-sm transition-all ${
           checked
             ? "bg-dota-gold/20 border-dota-gold text-dota-gold"
             : "border-stone-600 hover:border-dota-gold/60"
@@ -319,7 +319,7 @@ function HabitRow({
               title={t(done ? "habits.dayDone" : "habits.dayMissed", { date: d })}
               onClick={(e) => {
                 e.stopPropagation();
-                const r = aegis.toggleHabit(h.id, d);
+                const r = grit.toggleHabit(h.id, d);
                 if (!r.ok && r.reason) toast.error(r.reason);
               }}
               className={`w-5 h-5 rounded-[3px] border transition-colors ${
@@ -353,7 +353,7 @@ function HabitRow({
         open={confirmingDelete}
         title={t("habits.deleteTitle")}
         description={t("habits.deleteDesc", { name: h.name })}
-        onConfirm={() => aegis.deleteHabit(h.id)}
+        onConfirm={() => grit.deleteHabit(h.id)}
         onClose={() => setConfirmingDelete(false)}
       />
     </div>

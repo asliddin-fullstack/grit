@@ -1,9 +1,9 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { connectCloud } from "@/lib/aegis/store";
-import { startRollover } from "@/lib/aegis/rollover";
-import { startScheduler } from "@/lib/aegis/scheduler";
-import { BeginnerTour } from "@/components/aegis/BeginnerTour";
+import { connectCloud } from "@/lib/grit/store";
+import { startRollover } from "@/lib/grit/rollover";
+import { startScheduler } from "@/lib/grit/scheduler";
+import { BeginnerTour } from "@/components/grit/BeginnerTour";
 import { tNow } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated")({
