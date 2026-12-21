@@ -151,7 +151,7 @@ export function SideRail() {
               }}
             />
           </div>
-          <p className="text-[9px] text-stone-500 mt-2 uppercase tracking-wider truncate">
+          <p className="text-[10px] text-stone-500 mt-2 uppercase tracking-wider truncate">
             {state.timer
               ? `Tracking ${ATTR_META[state.timer.attribute].full}`
               : "No active session"}

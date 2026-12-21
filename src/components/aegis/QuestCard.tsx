@@ -49,7 +49,7 @@ export function QuestCard({
       >
         <div className={`min-w-0 flex-1 ${isGrid ? "flex flex-col gap-2" : ""}`}>
           <h4
-            className={`text-sm font-bold ${isGrid ? "line-clamp-2" : "truncate"} ${done ? "line-through text-stone-400" : ""}`}
+            className={`text-sm font-bold line-clamp-2 break-words ${done ? "line-through text-stone-400" : ""}`}
           >
             {quest.title}
           </h4>

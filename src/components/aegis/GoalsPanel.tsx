@@ -51,7 +51,9 @@ export function GoalsPanel() {
         <h3 className="font-display text-lg text-foreground">Long Term</h3>
         <button
           onClick={() => setAdding((a) => !a)}
-          className="size-6 rounded border border-dota-gold/50 text-dota-gold flex items-center justify-center hover:bg-dota-gold/10 transition-colors"
+          aria-label={adding ? "Cancel new goal" : "Add goal"}
+          aria-expanded={adding}
+          className="size-6 aegis-touch rounded border border-dota-gold/50 text-dota-gold flex items-center justify-center hover:bg-dota-gold/10 transition-colors"
         >
           {adding ? "×" : "+"}
         </button>
@@ -183,14 +185,14 @@ export function GoalsPanel() {
                         </div>
                         <button
                           onClick={() => aegis.bumpGoal(g.id, 1)}
-                          className="size-5 text-xs rounded border border-dota-gold/40 text-dota-gold hover:bg-dota-gold/10"
+                          className="size-6 aegis-touch text-xs rounded border border-dota-gold/40 text-dota-gold hover:bg-dota-gold/10"
                           aria-label="Increment"
                         >
                           +
                         </button>
                         <button
                           onClick={() => aegis.bumpGoal(g.id, -1)}
-                          className="size-5 text-xs rounded border border-stone-700 text-muted-foreground hover:bg-stone-800/40"
+                          className="size-6 aegis-touch text-xs rounded border border-stone-700 text-muted-foreground hover:bg-stone-800/40"
                           aria-label="Decrement"
                         >
                           −

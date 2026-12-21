@@ -34,8 +34,8 @@ export function AttributeGrid() {
               />
             </div>
             <div className="flex justify-between items-baseline">
-              <span className="text-[9px] text-stone-500 uppercase">{meta.tagline}</span>
-              <span className="text-[9px] text-stone-600 tabular-nums">
+              <span className="text-[10px] text-stone-500 uppercase">{meta.tagline}</span>
+              <span className="text-[10px] text-stone-600 tabular-nums">
                 {into}/{need}
               </span>
             </div>

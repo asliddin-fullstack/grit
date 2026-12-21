@@ -97,7 +97,7 @@ function Dashboard() {
             <h3 className="font-display text-xl tracking-wider text-white">Quest Log</h3>
             <Link
               to="/quests"
-              className="text-xs text-stone-500 hover:text-dota-gold italic transition-colors"
+              className="text-xs text-stone-500 hover:text-dota-gold italic transition-colors py-2"
             >
               {openQuests.length} Active — Manage →
             </Link>

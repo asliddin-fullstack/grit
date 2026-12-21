@@ -24,7 +24,7 @@ export function SyncIndicator({ compact = false }: { compact?: boolean }) {
       role="status"
       aria-live="polite"
       title={meta.label}
-      className="flex items-center gap-1.5 text-[9px] uppercase tracking-widest text-stone-500"
+      className="flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-stone-500"
     >
       <span aria-hidden="true" className={`inline-block size-1.5 rounded-full ${meta.dot}`} />
       <span className="sr-only">{meta.label}</span>

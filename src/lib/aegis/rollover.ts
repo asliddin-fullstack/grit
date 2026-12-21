@@ -65,9 +65,14 @@ export function runRollover() {
   });
 }
 
+let rolloverStarted = false;
+
+/** Runs the rollover now; the first call also schedules it on tab focus and every 10 minutes. */
 export function startRollover() {
   if (typeof window === "undefined") return;
   runRollover();
+  if (rolloverStarted) return;
+  rolloverStarted = true;
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") runRollover();
   });

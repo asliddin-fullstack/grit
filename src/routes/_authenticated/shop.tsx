@@ -118,7 +118,7 @@ function ShopPage() {
                 <h3 className="font-display text-lg text-white">{item.name}</h3>
                 <button
                   onClick={() => setDeletingItem({ id: item.id, name: item.name })}
-                  className="text-stone-600 hover:text-red-400 text-sm shrink-0"
+                  className="aegis-icon-btn aegis-icon-btn-hover aegis-icon-btn-danger !size-7 text-xs shrink-0"
                   aria-label="Remove"
                 >
                   ✕

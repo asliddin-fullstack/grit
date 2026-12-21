@@ -224,7 +224,7 @@ function TimerPage() {
               }}
               className="px-8 py-3 font-display uppercase tracking-widest text-sm bg-dota-gold/15 hover:bg-dota-gold/25 border border-dota-gold/50 text-dota-gold rounded transition-colors"
             >
-              ▶ Start Match
+              ▶ Start Session
             </button>
           </>
         )}

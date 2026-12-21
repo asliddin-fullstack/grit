@@ -9,7 +9,7 @@ test("add, progress to completion, step back and delete a goal on the dashboard"
   signedIn: page,
   backend,
 }) => {
-  await page.getByRole("button", { name: "+", exact: true }).click();
+  await page.getByRole("button", { name: "Add goal" }).click();
   await page.getByPlaceholder("Goal title").fill("Run 10k");
   await page.getByPlaceholder("Target").fill("2");
   await page.getByPlaceholder("unit").fill("km");

@@ -1,6 +1,8 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { connectCloud } from "@/lib/aegis/store";
+import { startRollover } from "@/lib/aegis/rollover";
+import { startScheduler } from "@/lib/aegis/scheduler";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -25,6 +27,10 @@ export const Route = createFileRoute("/_authenticated")({
     const { data } = await supabase.auth.getUser();
     if (!data.user) throw redirect({ to: "/auth", search: {} });
     await connectCloud(data.user.id);
+    // Daily rollover, snapshots and trophy checks must run on the loaded hero, never on the
+    // empty placeholder state that exists before the cloud copy arrives.
+    startRollover();
+    startScheduler();
     return { user: data.user };
   },
   pendingComponent: () => (

@@ -122,19 +122,19 @@ export function SettingsDialog({
           </h3>
           <button
             onClick={onClose}
-            className="text-stone-500 hover:text-stone-200 text-lg leading-none"
+            className="aegis-touch grid place-items-center text-stone-500 hover:text-stone-200 text-lg leading-none"
             aria-label="Close"
           >
             ✕
           </button>
         </header>
 
-        <nav className="flex flex-wrap border-b border-dota-border bg-dota-bg/40">
+        <nav className="flex overflow-x-auto [scrollbar-width:none] border-b border-dota-border bg-dota-bg/40">
           {(["profile", "appearance", "audio", "language", "faq"] as Tab[]).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
-              className={`flex-1 min-w-[80px] px-3 py-3 text-[11px] uppercase tracking-widest font-display transition-colors ${
+              className={`flex-1 shrink-0 whitespace-nowrap px-2 sm:px-3 py-3 text-[10px] sm:text-[11px] uppercase tracking-wider sm:tracking-widest font-display transition-colors ${
                 tab === t
                   ? "text-dota-gold border-b-2 border-dota-gold bg-dota-panel/50"
                   : "text-stone-500 hover:text-stone-200"

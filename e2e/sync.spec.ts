@@ -56,7 +56,8 @@ test("first sign-in with no row uploads the hero with expected version 0", async
   backend.setRemote(null);
   await seedSession(context, backend);
   await openApp(page, "/");
-  await expect.poll(() => backend.version).toBe(1);
+  // The first upload creates the row; the day rollover may save again right after it.
+  await expect.poll(() => backend.saves().length).toBeGreaterThan(0);
   expect(backend.saves()[0].p_expected_version).toBe(0);
 });
 

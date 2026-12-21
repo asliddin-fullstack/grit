@@ -82,7 +82,7 @@ function TrophyWall() {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <h3
-                      className="font-display text-sm truncate"
+                      className="font-display text-sm line-clamp-2"
                       style={{ color: unlocked ? attrColor : "#78716c" }}
                     >
                       {t.title}

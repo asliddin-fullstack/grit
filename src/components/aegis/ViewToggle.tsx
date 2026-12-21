@@ -26,7 +26,8 @@ export function ViewToggle({
   mode: ViewMode;
   onChange: (m: ViewMode) => void;
 }) {
-  const base = "size-7 flex items-center justify-center rounded border text-xs transition-colors";
+  const base =
+    "size-7 aegis-touch flex items-center justify-center rounded border text-xs transition-colors";
   const on = "bg-dota-gold/15 border-dota-gold/50 text-dota-gold";
   const off = "border-dota-border text-stone-500 hover:text-stone-300";
   return (

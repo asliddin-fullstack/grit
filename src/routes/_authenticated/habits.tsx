@@ -93,7 +93,7 @@ function HabitsPage() {
               <button
                 type="button"
                 onClick={() => setSelectedDate(today)}
-                className="shrink-0 rounded border border-dota-border px-2 py-1 text-[9px] uppercase tracking-widest text-stone-400 transition-colors hover:border-dota-gold/50 hover:text-dota-gold"
+                className="shrink-0 rounded border border-dota-border px-2 py-1 text-[10px] uppercase tracking-widest text-stone-400 transition-colors hover:border-dota-gold/50 hover:text-dota-gold"
               >
                 Today
               </button>
@@ -103,7 +103,7 @@ function HabitsPage() {
             {week.map((d) => (
               <span
                 key={d}
-                className="w-5 text-center text-[9px] uppercase tracking-widest text-stone-600"
+                className="w-5 text-center text-[10px] uppercase tracking-widest text-stone-600"
               >
                 {DAY_INITIALS[new Date(d + "T00:00:00").getDay()]}
               </span>
@@ -253,7 +253,7 @@ function HabitRow({
           const r = aegis.toggleHabit(h.id, selectedDate);
           if (!r.ok && r.reason) toast.error(r.reason);
         }}
-        className={`size-7 shrink-0 rounded border-2 flex items-center justify-center text-sm transition-all ${
+        className={`size-7 aegis-touch shrink-0 rounded border-2 flex items-center justify-center text-sm transition-all ${
           checked
             ? "bg-dota-gold/20 border-dota-gold text-dota-gold"
             : "border-stone-600 hover:border-dota-gold/60"
@@ -271,7 +271,7 @@ function HabitRow({
       >
         <span className="flex items-baseline gap-2 min-w-0">
           <span
-            className={`text-sm truncate ${checked ? "text-stone-400 line-through" : "text-white"}`}
+            className={`text-sm line-clamp-2 break-words ${checked ? "text-stone-400 line-through" : "text-white"}`}
           >
             {h.name}
           </span>
@@ -287,7 +287,7 @@ function HabitRow({
           {h.tags?.map((t) => (
             <span
               key={t}
-              className="text-[9px] uppercase tracking-wider px-1.5 py-px rounded border"
+              className="text-[10px] uppercase tracking-wider px-1.5 py-px rounded border"
               style={tagStyle(t)}
             >
               {t}
@@ -326,7 +326,7 @@ function HabitRow({
         <div className="font-display text-base text-orange-400 leading-none tabular-nums">
           🔥 {h.streak}
         </div>
-        <p className="text-[9px] uppercase tracking-widest text-stone-500 mt-0.5">best {best}</p>
+        <p className="text-[10px] uppercase tracking-widest text-stone-500 mt-0.5">best {best}</p>
       </div>
 
       <div className="flex items-center gap-1 shrink-0">

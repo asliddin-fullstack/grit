@@ -20,12 +20,12 @@ test.describe("idle timer", () => {
     backend,
   }) => {
     await page.getByRole("button", { name: "AGI · Agility" }).click();
-    await page.getByRole("button", { name: "▶ Start Match" }).click();
+    await page.getByRole("button", { name: "▶ Start Session" }).click();
     await expect(page.getByRole("main").getByText("Tracking Agility")).toBeVisible();
     await expectRemote(backend, (s) => st(s).timer?.attribute === "agi");
 
     await page.getByRole("button", { name: "Abandon" }).click();
-    await expect(page.getByRole("button", { name: "▶ Start Match" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "▶ Start Session" })).toBeVisible();
     await expectRemote(backend, (s) => st(s).timer === null);
     expect(st(backend.remoteState()!).hero.xp.agi).toBe(0);
   });

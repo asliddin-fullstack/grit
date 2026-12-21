@@ -15,8 +15,6 @@ import appCss from "../styles.css?url";
 import { SideRail } from "../components/aegis/SideRail";
 import { disconnectCloud, useAegis } from "../lib/aegis/store";
 import { supabase } from "../integrations/supabase/client";
-import { startScheduler } from "../lib/aegis/scheduler";
-import { startRollover } from "../lib/aegis/rollover";
 import { initLanguage } from "../components/aegis/LanguageSection";
 import { LevelUpOverlay } from "../components/aegis/LevelUpOverlay";
 
@@ -138,8 +136,6 @@ function RootComponent() {
   }, [state.settings.theme, state.settings.font]);
 
   useEffect(() => {
-    startRollover();
-    startScheduler();
     initLanguage(state.settings.language);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

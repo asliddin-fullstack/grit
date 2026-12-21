@@ -366,6 +366,17 @@
   line-height: 1;
   transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease,
     box-shadow 0.18s ease, transform 0.18s ease;
+  @media (pointer: coarse) {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+  }
+}
+/* Any small control: at least 40px to tap on touch screens, unchanged with a mouse. */
+@utility aegis-touch {
+  @media (pointer: coarse) {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+  }
 }
 @utility aegis-icon-btn-hover {
   &:hover {

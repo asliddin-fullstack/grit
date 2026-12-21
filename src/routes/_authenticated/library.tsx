@@ -181,7 +181,7 @@ function BookCard({
           className="hidden"
           onChange={onChangeCover}
         />
-        <span className="text-[9px] uppercase tracking-widest text-stone-600">cover</span>
+        <span className="text-[10px] uppercase tracking-widest text-stone-600">cover</span>
       </div>
 
       <div className="flex-1 min-w-0 flex flex-col gap-3">
