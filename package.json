@@ -1,5 +1,16 @@
 {
   "name": "grit",
+  "version": "1.0.0",
+  "description": "Grit: a gamified habit tracker. Level up a real-world hero with every habit you keep.",
+  "license": "MIT",
+  "homepage": "https://grit.uz",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/asliddin-fullstack/grit.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
   "private": true,
   "sideEffects": false,
   "type": "module",

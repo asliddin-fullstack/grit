@@ -9,7 +9,7 @@ export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: 0,
+  retries: process.env.CI ? 1 : 0,
   workers: 4,
   timeout: 30_000,
   expect: { timeout: 10_000 },
@@ -32,6 +32,9 @@ export default defineConfig({
     env: {
       VITE_SUPABASE_URL: E2E_SUPABASE_URL,
       VITE_SUPABASE_PUBLISHABLE_KEY: E2E_PUBLISHABLE_KEY,
+      // Any key works: the tests never reach a real push service.
+      VITE_VAPID_PUBLIC_KEY:
+        "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U",
     },
   },
 });
