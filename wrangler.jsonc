@@ -13,4 +13,8 @@
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
+  // Serve the app on the apex domain; Cloudflare creates the DNS record and certificate.
+  "routes": [{ "pattern": "grit.uz", "custom_domain": true }],
+  // Keep grit.<account>.workers.dev as a backup address (it is in the Google/Supabase allow lists).
+  "workers_dev": true,
 }

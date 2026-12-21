@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -184,6 +184,18 @@ function AuthPage() {
             ) : null}
           </form>
         )}
+
+        <p className="text-[11px] text-muted-foreground">
+          By continuing, you agree to the{" "}
+          <Link to="/terms" className="underline hover:text-dota-gold">
+            Terms of Service
+          </Link>{" "}
+          and{" "}
+          <Link to="/privacy" className="underline hover:text-dota-gold">
+            Privacy Policy
+          </Link>
+          .
+        </p>
       </div>
     </div>
   );

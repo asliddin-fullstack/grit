@@ -122,12 +122,15 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+const PUBLIC_PAGES = new Set(["/auth", "/privacy", "/terms"]);
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const state = useAegis();
   const router = useRouter();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const onAuthPage = pathname === "/auth";
+  // Public pages render without the app shell (side rail / mobile header).
+  const bare = PUBLIC_PAGES.has(pathname);
 
   useEffect(() => {
     document.documentElement.dataset.theme = state.settings.theme;
@@ -159,9 +162,9 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <div className="min-h-screen flex bg-dota-bg text-foreground">
-        {onAuthPage ? null : <SideRail />}
+        {bare ? null : <SideRail />}
         <main
-          className={`flex-1 min-w-0 [&>*]:mx-auto [&>*]:w-full ${onAuthPage ? "" : "pt-14 lg:pt-0"}`}
+          className={`flex-1 min-w-0 [&>*]:mx-auto [&>*]:w-full ${bare ? "" : "pt-14 lg:pt-0"}`}
         >
           <Outlet />
         </main>
