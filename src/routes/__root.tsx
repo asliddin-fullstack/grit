@@ -18,6 +18,7 @@ import { supabase } from "../integrations/supabase/client";
 import { useLangSync, useT } from "../lib/i18n/react";
 import { registerServiceWorker, syncReminderLang } from "../lib/push";
 import { LevelUpOverlay } from "../components/grit/LevelUpOverlay";
+import { fontOrDefault, themeOrDefault } from "../lib/grit/types";
 
 function NotFoundComponent() {
   const { t } = useT();
@@ -97,7 +98,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;600;700&family=Karla:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&family=Bebas+Neue&family=Oswald:wght@500;700&family=Barlow:wght@400;500;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&family=Playfair+Display:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap",
       },
     ],
   }),
@@ -132,8 +133,8 @@ function RootComponent() {
   const bare = PUBLIC_PAGES.has(pathname);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = state.settings.theme;
-    document.documentElement.dataset.font = state.settings.font ?? "cinzel";
+    document.documentElement.dataset.theme = themeOrDefault(state.settings.theme);
+    document.documentElement.dataset.font = fontOrDefault(state.settings.font);
   }, [state.settings.theme, state.settings.font]);
 
   useLangSync();

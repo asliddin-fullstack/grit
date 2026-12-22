@@ -59,21 +59,18 @@
   --font-heading: "Inter", system-ui, sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
 }
-[data-font="serif"] {
-  --font-heading: "Cormorant Garamond", serif;
-  --font-body: "Karla", "Inter", system-ui, sans-serif;
-}
-[data-font="mono"] {
-  --font-heading: "JetBrains Mono", monospace;
+[data-font="editorial"] {
+  --font-heading: "Playfair Display", Georgia, serif;
   --font-body: "Inter", system-ui, sans-serif;
 }
-[data-font="display"] {
-  --font-heading: "Bebas Neue", "Oswald", sans-serif;
-  --font-body: "Barlow", "Inter", system-ui, sans-serif;
+[data-font="geometric"] {
+  --font-heading: "Manrope", system-ui, sans-serif;
+  --font-body: "Manrope", system-ui, sans-serif;
 }
 
 :root,
 [data-theme="stone"] {
+  color-scheme: dark;
   --radius: 0.375rem;
 
   --grit-bg: #0b0e11;
@@ -147,19 +144,6 @@
   --cha: #f472b6;
 }
 
-[data-theme="ember"] {
-  --grit-bg: #140806;
-  --grit-panel: #261210;
-  --grit-panel-light: #361a16;
-  --grit-border: #5c2a22;
-  --grit-gold: #f5a25d;
-  --str: #ef4444;
-  --agi: #fbbf24;
-  --int: #fb923c;
-  --vit: #f87171;
-  --cha: #fde68a;
-}
-
 [data-theme="aurora"] {
   --grit-bg: #06121a;
   --grit-panel: #0d2230;
@@ -173,155 +157,166 @@
   --cha: #f0abfc;
 }
 
-[data-theme="parchment"] {
-  --grit-bg: #f4ecd8;
-  --grit-panel: #ede0c2;
-  --grit-panel-light: #e3d3a8;
-  --grit-border: #8a6b3d;
-  --grit-gold: #5a3a0a;
-  --str: #991b1b;
-  --agi: #14532d;
-  --int: #1e3a8a;
-  --vit: #6b21a8;
-  --cha: #155e75;
+[data-theme="paper"] {
+  color-scheme: light;
+  --grit-bg: #f6f5f2;
+  --grit-panel: #ffffff;
+  --grit-panel-light: #efede8;
+  --grit-border: #d9d5cc;
+  --grit-gold: #8a6516;
+  --str: #c0392b;
+  --agi: #1e8a4c;
+  --int: #2563eb;
+  --vit: #7c3aed;
+  --cha: #0e7490;
 
   --background: var(--grit-bg);
-  --foreground: oklch(0.2 0.04 60);
+  --foreground: oklch(0.22 0.01 280);
   --card: var(--grit-panel);
-  --card-foreground: oklch(0.2 0.04 60);
+  --card-foreground: oklch(0.22 0.01 280);
   --popover: var(--grit-panel);
-  --popover-foreground: oklch(0.2 0.04 60);
-  --muted-foreground: oklch(0.35 0.04 60);
-  --primary: var(--grit-gold);
-  --primary-foreground: oklch(0.97 0.02 80);
+  --popover-foreground: oklch(0.22 0.01 280);
+  --secondary: var(--grit-panel-light);
+  --secondary-foreground: oklch(0.22 0.01 280);
+  --muted: var(--grit-panel-light);
+  --muted-foreground: oklch(0.48 0.01 280);
+  --accent: var(--grit-panel-light);
   --accent-foreground: var(--grit-gold);
+  --primary: var(--grit-gold);
+  --primary-foreground: #ffffff;
   --border: var(--grit-border);
+  --input: var(--grit-border);
+  --ring: var(--grit-gold);
 
-  /* Light theme: flip the grey scale (and white) so text meant to be light-on-dark stays
+  /* Light theme: flip the grey scale (and white) so text written light-on-dark stays
      readable dark-on-light. */
-  --color-white: #1c1408;
-  --color-stone-50: #1c1917;
-  --color-stone-100: #292524;
-  --color-stone-200: #33291c;
-  --color-stone-300: #44382a;
-  --color-stone-400: #5c4d3a;
-  --color-stone-500: #6f5f49;
-  --color-stone-600: #a8977a;
-  --color-stone-700: #c9b892;
-  --color-stone-800: #ddcca6;
-  --color-stone-900: #e8dbbb;
-  --color-stone-950: #f0e6cc;
+  --color-white: #17161a;
+  --color-stone-50: #1c1b1f;
+  --color-stone-100: #252429;
+  --color-stone-200: #2f2d33;
+  --color-stone-300: #3f3c44;
+  --color-stone-400: #57535d;
+  --color-stone-500: #6b6772;
+  --color-stone-600: #a19ca5;
+  --color-stone-700: #cfcbd1;
+  --color-stone-800: #e5e2e6;
+  --color-stone-900: #efede8;
+  --color-stone-950: #f6f5f2;
 }
 
-[data-theme="void"] {
-  --grit-bg: #020202;
-  --grit-panel: #0a0a0a;
-  --grit-panel-light: #141414;
-  --grit-border: #1f2937;
-  --grit-gold: #4ade80;
-  --str: #ef4444;
-  --agi: #4ade80;
-  --int: #22d3ee;
-  --vit: #a855f7;
-  --cha: #f472b6;
-}
-
-[data-theme="crimson"] {
-  --grit-bg: #100507;
-  --grit-panel: #1f0a0e;
-  --grit-panel-light: #2c1015;
-  --grit-border: #5a1f29;
-  --grit-gold: #d4a24a;
-  --str: #ef4444;
-  --agi: #fb923c;
-  --int: #f59e0b;
-  --vit: #be123c;
-  --cha: #fb7185;
-}
-
-[data-theme="arcane"] {
-  --grit-bg: #060d12;
-  --grit-panel: #0d1a24;
-  --grit-panel-light: #142736;
-  --grit-border: #1f3f5c;
-  --grit-gold: #a78bfa;
-  --str: #f472b6;
-  --agi: #22d3ee;
-  --int: #818cf8;
-  --vit: #c084fc;
-  --cha: #67e8f9;
-}
-
-[data-theme="frost"] {
-  --grit-bg: #0a1018;
-  --grit-panel: #131c2a;
-  --grit-panel-light: #1d2a3d;
-  --grit-border: #355072;
-  --grit-gold: #bae6fd;
-  --str: #f87171;
-  --agi: #5eead4;
-  --int: #93c5fd;
-  --vit: #c4b5fd;
-  --cha: #e0f2fe;
-}
-
-[data-theme="cyber"] {
-  --grit-bg: #07060d;
-  --grit-panel: #110d1a;
-  --grit-panel-light: #1c1530;
-  --grit-border: #3a1e5c;
-  --grit-gold: #f0abfc;
-  --str: #f43f5e;
-  --agi: #4ade80;
-  --int: #22d3ee;
-  --vit: #a78bfa;
-  --cha: #f0abfc;
-}
-
-[data-theme="sepulcher"] {
-  --grit-bg: #f1ece2;
-  --grit-panel: #e6dccb;
-  --grit-panel-light: #d8ccb6;
-  --grit-border: #6b4a38;
-  --grit-gold: #7a1414;
-  --str: #7a1414;
-  --agi: #3f6b0c;
-  --int: #163481;
-  --vit: #4f1086;
-  --cha: #0c4a5e;
+[data-theme="parchment"] {
+  color-scheme: light;
+  --grit-bg: #f3ead6;
+  --grit-panel: #fbf5e7;
+  --grit-panel-light: #eadfc4;
+  --grit-border: #cdb88c;
+  --grit-gold: #7a4f12;
+  --str: #a12a1f;
+  --agi: #2f6b1f;
+  --int: #1f4f9a;
+  --vit: #6b2fa0;
+  --cha: #13677a;
 
   --background: var(--grit-bg);
-  --foreground: oklch(0.18 0.03 30);
+  --foreground: oklch(0.24 0.04 70);
   --card: var(--grit-panel);
-  --card-foreground: oklch(0.18 0.03 30);
+  --card-foreground: oklch(0.24 0.04 70);
   --popover: var(--grit-panel);
-  --popover-foreground: oklch(0.18 0.03 30);
-  --muted-foreground: oklch(0.32 0.03 30);
+  --popover-foreground: oklch(0.24 0.04 70);
+  --secondary: var(--grit-panel-light);
+  --secondary-foreground: oklch(0.24 0.04 70);
+  --muted: var(--grit-panel-light);
+  --muted-foreground: oklch(0.46 0.04 70);
+  --accent: var(--grit-panel-light);
+  --accent-foreground: var(--grit-gold);
   --primary: var(--grit-gold);
-  --primary-foreground: oklch(0.98 0.02 60);
+  --primary-foreground: #ffffff;
+  --border: var(--grit-border);
+  --input: var(--grit-border);
+  --ring: var(--grit-gold);
+
+  /* Light theme: flip the grey scale (and white) so text written light-on-dark stays
+     readable dark-on-light. */
+  --color-white: #1f160a;
+  --color-stone-50: #21180c;
+  --color-stone-100: #2b2112;
+  --color-stone-200: #382b18;
+  --color-stone-300: #4a3a22;
+  --color-stone-400: #5f4c30;
+  --color-stone-500: #75603f;
+  --color-stone-600: #a89574;
+  --color-stone-700: #cdbd98;
+  --color-stone-800: #e2d5b5;
+  --color-stone-900: #eadfc4;
+  --color-stone-950: #f3ead6;
 }
 
-[data-theme="solar"] {
-  --grit-bg: #fff7e6;
-  --grit-panel: #ffe9bf;
-  --grit-panel-light: #f7d999;
-  --grit-border: #92671b;
-  --grit-gold: #8a3e07;
-  --str: #991b1b;
-  --agi: #14532d;
-  --int: #1e3a8a;
-  --vit: #5b21b6;
-  --cha: #9a3412;
+[data-theme="mist"] {
+  color-scheme: light;
+  --grit-bg: #eef2f6;
+  --grit-panel: #ffffff;
+  --grit-panel-light: #e3e9f0;
+  --grit-border: #c7d1dc;
+  --grit-gold: #0f6f8a;
+  --str: #c0392b;
+  --agi: #15803d;
+  --int: #1d4ed8;
+  --vit: #7c3aed;
+  --cha: #0e7490;
 
   --background: var(--grit-bg);
-  --foreground: oklch(0.22 0.05 60);
+  --foreground: oklch(0.24 0.02 250);
   --card: var(--grit-panel);
-  --card-foreground: oklch(0.22 0.05 60);
+  --card-foreground: oklch(0.24 0.02 250);
   --popover: var(--grit-panel);
-  --popover-foreground: oklch(0.22 0.05 60);
-  --muted-foreground: oklch(0.35 0.05 60);
+  --popover-foreground: oklch(0.24 0.02 250);
+  --secondary: var(--grit-panel-light);
+  --secondary-foreground: oklch(0.24 0.02 250);
+  --muted: var(--grit-panel-light);
+  --muted-foreground: oklch(0.48 0.02 250);
+  --accent: var(--grit-panel-light);
+  --accent-foreground: var(--grit-gold);
   --primary: var(--grit-gold);
-  --primary-foreground: oklch(0.98 0.02 70);
+  --primary-foreground: #ffffff;
+  --border: var(--grit-border);
+  --input: var(--grit-border);
+  --ring: var(--grit-gold);
+
+  /* Light theme: flip the grey scale (and white) so text written light-on-dark stays
+     readable dark-on-light. */
+  --color-white: #0f1720;
+  --color-stone-50: #121a24;
+  --color-stone-100: #18222e;
+  --color-stone-200: #202c3a;
+  --color-stone-300: #2d3b4c;
+  --color-stone-400: #43546a;
+  --color-stone-500: #58697f;
+  --color-stone-600: #93a2b4;
+  --color-stone-700: #c3cdd8;
+  --color-stone-800: #dbe2ea;
+  --color-stone-900: #e3e9f0;
+  --color-stone-950: #eef2f6;
+}
+
+/* Light themes: the warm accents used for deadlines, coins, warnings and quest tiers are tuned
+   for dark backgrounds. Swap them for deeper shades so they stay readable on light ones. */
+[data-theme="paper"],
+[data-theme="parchment"],
+[data-theme="mist"] {
+  --color-amber-200: #92400e;
+  --color-amber-300: #92400e;
+  --color-amber-400: #b45309;
+  --color-amber-950: #fef3c7;
+  --color-red-300: #991b1b;
+  --color-red-400: #b91c1c;
+  --color-red-900: #fca5a5;
+  --color-red-950: #fee2e2;
+  --color-orange-400: #c2410c;
+  --color-orange-900: #fed7aa;
+  --color-yellow-500: #a16207;
+  --color-yellow-900: #fde68a;
+  --color-emerald-400: #047857;
+  --color-green-400: #15803d;
 }
 
 @layer base {

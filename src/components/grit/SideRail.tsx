@@ -25,7 +25,6 @@ import { SettingsDialog } from "./SettingsDialog";
 import { TimerDialog } from "./TimerDialog";
 import type { MessageKey } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/react";
-import { LanguageSwitch } from "./LanguageSwitch";
 import { RowMenu } from "./RowMenu";
 
 const nav: Array<{ to: string; label: MessageKey; Icon: typeof House }> = [
@@ -146,7 +145,7 @@ export function SideRail() {
               <h1 className="font-display text-2xl font-bold tracking-widest text-grit-gold">
                 Grit
               </h1>
-              <p className="mt-1 truncate whitespace-nowrap text-[11px] text-stone-400">
+              <p className="mt-1 truncate whitespace-nowrap text-[13px] text-stone-300">
                 {t("app.tagline")}
               </p>
             </>
@@ -160,7 +159,6 @@ export function SideRail() {
           }
         >
           <SyncIndicator compact={small} />
-          <LanguageSwitch />
         </div>
       </div>
 
@@ -241,14 +239,17 @@ export function SideRail() {
           onClick={() => setCompact(!compact)}
           aria-label={compact ? t("rail.expand") : t("rail.collapse")}
           title={compact ? t("rail.expand") : t("rail.collapse")}
-          className={`flex items-center min-h-9 rounded text-stone-500 hover:text-grit-gold ${
-            compact ? "justify-center" : "justify-end px-2"
+          className={`flex items-center gap-3 min-h-9 rounded text-sm text-stone-500 hover:text-grit-gold ${
+            compact ? "justify-center" : "px-3"
           }`}
         >
           {compact ? (
             <PanelLeftOpen className="size-4" aria-hidden />
           ) : (
-            <PanelLeftClose className="size-4" aria-hidden />
+            <>
+              <PanelLeftClose className="size-4 shrink-0" aria-hidden />
+              <span>{t("rail.collapse")}</span>
+            </>
           )}
         </button>
       </nav>
@@ -262,7 +263,6 @@ export function SideRail() {
         </Link>
         <div className="shrink-0 flex items-center gap-2">
           <SyncIndicator compact />
-          <LanguageSwitch />
           <button
             type="button"
             onClick={() => openDialog("timer")}

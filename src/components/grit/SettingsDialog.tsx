@@ -8,42 +8,25 @@ import { deleteAccount } from "@/lib/grit/cloud";
 import { isImageSrc, uploadImageFile } from "@/lib/grit/images";
 import { Modal } from "./Modal";
 import { RemindersSection } from "./RemindersSection";
-import { fill, useT } from "@/lib/i18n/react";
-import type { MessageKey } from "@/lib/i18n";
+import { chooseLang, fill, useT } from "@/lib/i18n/react";
+import { LANGS, type MessageKey } from "@/lib/i18n";
 import {
   DARK_THEMES,
   FONT_OPTIONS,
   LIGHT_THEMES,
-  type FontName,
+  fontOrDefault,
+  themeOrDefault,
   type ThemeName,
 } from "@/lib/grit/types";
 
-const EMOJIS = [
-  "🛡️",
-  "⚔️",
-  "🏹",
-  "🔥",
-  "❄️",
-  "🌙",
-  "☀️",
-  "🐉",
-  "🦊",
-  "🦉",
-  "⚒️",
-  "📖",
-  "🧪",
-  "🪄",
-  "🌲",
-  "💎",
-];
+const EMOJIS = ["🛡️", "⚔️", "🏹", "🔥", "🐉", "🦉", "📖", "🌙"];
 
-type Tab = "profile" | "appearance" | "audio" | "reminders";
+type Tab = "profile" | "appearance" | "alerts";
 
 const TAB_LABEL: Record<Tab, MessageKey> = {
   profile: "settings.tab.profile",
   appearance: "settings.tab.appearance",
-  audio: "settings.tab.audio",
-  reminders: "settings.tab.reminders",
+  alerts: "settings.tab.alerts",
 };
 
 export function SettingsDialog({
@@ -65,7 +48,9 @@ export function SettingsDialog({
   const [deleteOpen, setDeleteOpen] = useState(false);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { t: tr } = useT();
+  const { t: tr, lang } = useT();
+  const theme = themeOrDefault(state.settings.theme);
+  const profileDirty = name !== state.hero.name || avatar !== state.hero.avatar;
 
   // Re-read the hero every time the dialog opens so a synced update is never overwritten
   // by values captured at first mount.
@@ -138,12 +123,13 @@ export function SettingsDialog({
           </button>
         </header>
 
-        <nav className="flex overflow-x-auto [scrollbar-width:none] border-b border-grit-border bg-grit-bg/40">
-          {(["profile", "appearance", "audio", "reminders"] as Tab[]).map((t) => (
+        <nav className="flex border-b border-grit-border bg-grit-bg/40">
+          {(["profile", "appearance", "alerts"] as Tab[]).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
-              className={`flex-1 shrink-0 whitespace-nowrap px-2 sm:px-3 py-3 text-[11px] uppercase tracking-wider sm:tracking-widest font-display transition-colors ${
+              aria-pressed={tab === t}
+              className={`flex-1 min-w-0 px-2 py-3 text-xs sm:text-sm transition-colors ${
                 tab === t
                   ? "text-grit-gold border-b-2 border-grit-gold bg-grit-panel/50"
                   : "text-stone-400 hover:text-stone-200"
@@ -156,201 +142,230 @@ export function SettingsDialog({
 
         <div className="p-4 sm:p-6 max-h-[70vh] overflow-y-auto">
           {tab === "profile" ? (
-            <div className="flex flex-col gap-5">
-              <div className="p-3 bg-grit-bg/40 border border-grit-border rounded-lg flex items-center gap-3">
-                <div className="size-9 shrink-0 rounded-full bg-grit-gold/15 border border-grit-gold/40 grid place-items-center text-grit-gold text-sm font-display">
-                  {(accountEmail ?? "?").slice(0, 1).toUpperCase()}
+            <div className="flex flex-col gap-7">
+              <Section title={tr("settings.hero")}>
+                <div className="flex items-start gap-4">
+                  <div className="size-20 rounded-lg border-2 border-grit-gold/60 bg-grit-bg grid place-items-center overflow-hidden shrink-0">
+                    {isImageSrc(avatar) ? (
+                      <img
+                        src={avatar}
+                        alt={tr("settings.avatar")}
+                        className="size-full object-cover"
+                      />
+                    ) : avatar ? (
+                      <span className="text-4xl">{avatar}</span>
+                    ) : (
+                      <span className="font-display text-3xl text-grit-gold">
+                        {(name || "?").slice(0, 1).toUpperCase()}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0 flex flex-col gap-3">
+                    <div className="grit-field">
+                      <input
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        className="grit-input"
+                        aria-label={tr("settings.heroName")}
+                        placeholder=" "
+                        maxLength={60}
+                      />
+                      <span className="grit-label">{tr("settings.heroName")}</span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {EMOJIS.map((e) => (
+                        <button
+                          key={e}
+                          type="button"
+                          onClick={() => setAvatar(e)}
+                          aria-pressed={avatar === e}
+                          className={`size-9 rounded text-lg grid place-items-center border transition-colors ${
+                            avatar === e
+                              ? "border-grit-gold bg-grit-gold/15"
+                              : "border-grit-border hover:border-grit-gold/50"
+                          }`}
+                        >
+                          {e}
+                        </button>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() => fileRef.current?.click()}
+                        disabled={uploading}
+                        className="h-9 px-3 text-xs rounded border border-grit-border text-stone-300 hover:text-grit-gold hover:border-grit-gold/50"
+                      >
+                        {uploading ? tr("settings.uploading") : tr("settings.upload")}
+                      </button>
+                      {avatar ? (
+                        <button
+                          type="button"
+                          onClick={() => setAvatar(undefined)}
+                          className="h-9 px-2 text-xs text-stone-400 hover:text-red-400"
+                        >
+                          {tr("settings.removePhoto")}
+                        </button>
+                      ) : null}
+                    </div>
+                    <input
+                      ref={fileRef}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={onFile}
+                    />
+                  </div>
                 </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[11px] uppercase tracking-widest text-stone-400">
-                    {tr("settings.signedInAs")}
+                <div className="flex justify-end">
+                  <button
+                    disabled={uploading || !profileDirty}
+                    onClick={() => {
+                      saveProfile();
+                      onClose();
+                    }}
+                    className="min-h-10 px-5 text-xs uppercase tracking-widest font-display bg-grit-gold/15 hover:bg-grit-gold/25 border border-grit-gold/50 text-grit-gold rounded disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    {tr("settings.saveProfile")}
+                  </button>
+                </div>
+              </Section>
+
+              <Section title={tr("lang.choose")}>
+                <div
+                  role="radiogroup"
+                  aria-label={tr("lang.choose")}
+                  className="grid grid-cols-3 gap-2"
+                >
+                  {LANGS.map((l) => (
+                    <button
+                      key={l.code}
+                      type="button"
+                      role="radio"
+                      aria-checked={lang === l.code}
+                      onClick={() => chooseLang(l.code)}
+                      className={`min-h-10 px-2 rounded border text-sm transition-colors ${
+                        lang === l.code
+                          ? "border-grit-gold bg-grit-gold/10 text-grit-gold"
+                          : "border-grit-border text-stone-300 hover:border-grit-gold/50"
+                      }`}
+                    >
+                      {l.label}
+                    </button>
+                  ))}
+                </div>
+              </Section>
+
+              <Section title={tr("settings.account")}>
+                <div className="flex items-center gap-3">
+                  <p className="flex-1 min-w-0 truncate text-sm text-stone-300">
+                    {accountEmail ?? "…"}
                   </p>
-                  <p className="text-sm text-foreground/80 truncate">{accountEmail ?? "…"}</p>
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="shrink-0 min-h-10 px-4 text-xs uppercase tracking-widest font-display border border-grit-border rounded text-stone-300 hover:text-grit-gold hover:border-grit-gold/50 transition-colors"
+                  >
+                    {tr("settings.signOut")}
+                  </button>
                 </div>
                 <button
                   type="button"
-                  onClick={handleSignOut}
-                  className="shrink-0 px-3 py-2 text-[11px] uppercase tracking-widest font-display border border-grit-border rounded text-stone-400 hover:text-grit-gold hover:border-grit-gold/50 transition-colors"
+                  onClick={() => {
+                    grit.setSettings({ tourSeen: false });
+                    onClose();
+                  }}
+                  className="self-start text-sm text-stone-400 underline-offset-4 hover:text-grit-gold hover:underline"
                 >
-                  {tr("settings.signOut")}
+                  {tr("settings.showTour")}
                 </button>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  grit.setSettings({ tourSeen: false });
-                  onClose();
-                }}
-                className="self-start min-h-10 px-3 text-xs uppercase tracking-widest font-display border border-grit-border rounded text-stone-300 hover:text-grit-gold hover:border-grit-gold/50"
-              >
-                {tr("settings.showTour")}
-              </button>
-              <div className="p-3 border border-red-900/50 rounded-lg flex items-center gap-3">
+              </Section>
+
+              <section className="mt-2 p-4 border border-red-900/50 rounded-lg flex flex-col sm:flex-row sm:items-center gap-3">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] uppercase tracking-widest text-red-400/80">
-                    {tr("settings.danger")}
-                  </p>
-                  <p className="text-xs text-stone-400">{tr("settings.dangerHint")}</p>
+                  <h4 className="text-sm text-red-400">{tr("settings.danger")}</h4>
+                  <p className="text-xs text-stone-400 mt-0.5">{tr("settings.dangerHint")}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setDeleteOpen(true)}
-                  className="shrink-0 px-3 py-2 text-[11px] uppercase tracking-widest font-display border border-red-900/60 rounded text-red-400 hover:bg-red-950/40 transition-colors"
+                  className="shrink-0 min-h-10 px-4 text-xs uppercase tracking-widest font-display border border-red-900/60 rounded text-red-400 hover:bg-red-950/40 transition-colors"
                 >
                   {tr("settings.deleteAccount")}
                 </button>
-              </div>
-              <div className="flex items-center gap-4 sm:gap-5">
-                <div className="size-20 rounded-lg border-2 border-grit-gold/60 bg-grit-bg flex items-center justify-center overflow-hidden shrink-0">
-                  {isImageSrc(avatar) ? (
-                    <img
-                      src={avatar}
-                      alt={tr("settings.avatar")}
-                      className="size-full object-cover"
-                    />
-                  ) : (
-                    <span className="text-4xl">{avatar || "🛡️"}</span>
-                  )}
-                </div>
-                <div className="flex-1 grit-field">
-                  <input
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="grit-input"
-                    aria-label={tr("settings.heroName")}
-                    placeholder=" "
-                    maxLength={60}
-                  />
-                  <span className="grit-label">{tr("settings.heroName")}</span>
-                </div>
-              </div>
-
-              <div>
-                <p className="text-[11px] uppercase tracking-widest text-stone-400 mb-2">
-                  {tr("settings.avatar")}
-                </p>
-                <div className="grid grid-cols-6 sm:grid-cols-8 gap-1.5">
-                  {EMOJIS.map((e) => (
-                    <button
-                      key={e}
-                      onClick={() => setAvatar(e)}
-                      className={`size-9 sm:size-10 rounded text-xl flex items-center justify-center border transition-colors ${
-                        avatar === e
-                          ? "border-grit-gold bg-grit-gold/15"
-                          : "border-grit-border hover:border-grit-gold/50"
-                      }`}
-                    >
-                      {e}
-                    </button>
-                  ))}
-                </div>
-                <div className="flex gap-2 mt-3">
-                  <button
-                    onClick={() => fileRef.current?.click()}
-                    disabled={uploading}
-                    className="text-[11px] uppercase tracking-widest py-2 px-3 bg-grit-panel-light hover:bg-grit-border border border-grit-border rounded"
-                  >
-                    {uploading ? tr("settings.uploading") : tr("settings.upload")}
-                  </button>
-                  {avatar ? (
-                    <button
-                      onClick={() => setAvatar(undefined)}
-                      className="text-[11px] uppercase tracking-widest py-2 px-3 text-stone-400 hover:text-red-400 border border-grit-border rounded"
-                    >
-                      {tr("common.clear")}
-                    </button>
-                  ) : null}
-                </div>
-                <input
-                  ref={fileRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={onFile}
-                />
-              </div>
-
-              <div className="flex justify-end">
-                <button
-                  disabled={uploading}
-                  onClick={() => {
-                    saveProfile();
-                    onClose();
-                  }}
-                  className="px-5 py-2 text-xs uppercase tracking-widest font-display bg-grit-gold/15 hover:bg-grit-gold/25 border border-grit-gold/50 text-grit-gold rounded"
-                >
-                  {tr("settings.saveProfile")}
-                </button>
-              </div>
+              </section>
             </div>
           ) : null}
 
           {tab === "appearance" ? (
-            <div className="flex flex-col gap-6">
-              <ThemeGroup
-                label={tr("settings.darkThemes")}
-                themes={DARK_THEMES}
-                current={state.settings.theme}
-              />
-              <ThemeGroup
-                label={tr("settings.lightThemes")}
-                themes={LIGHT_THEMES}
-                current={state.settings.theme}
-              />
-
-              <div>
-                <p className="text-[11px] uppercase tracking-widest text-muted-foreground mb-3">
-                  {tr("settings.font")}
-                </p>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <div className="flex flex-col gap-7">
+              <Section title={tr("settings.theme")}>
+                <ThemeGroup label={tr("settings.dark")} themes={DARK_THEMES} current={theme} />
+                <ThemeGroup label={tr("settings.light")} themes={LIGHT_THEMES} current={theme} />
+              </Section>
+              <Section title={tr("settings.font")}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {FONT_OPTIONS.map((f) => {
-                    const on = (state.settings.font ?? "cinzel") === f.id;
+                    const on = fontOrDefault(state.settings.font) === f.id;
                     return (
                       <button
                         key={f.id}
-                        onClick={() => grit.setFont(f.id as FontName)}
+                        type="button"
+                        onClick={() => grit.setFont(f.id)}
                         data-font={f.id}
-                        className={`p-3 rounded border text-left transition-all ${
+                        aria-pressed={on}
+                        className={`p-3 rounded border text-left flex items-center gap-3 transition-colors ${
                           on
                             ? "border-grit-gold bg-grit-gold/10"
                             : "border-grit-border hover:border-grit-gold/40"
                         }`}
                       >
-                        <p className="text-base" style={{ fontFamily: "var(--font-heading)" }}>
-                          {f.label}
-                        </p>
-                        <p
-                          className="text-xs text-muted-foreground"
-                          style={{ fontFamily: "var(--font-body)" }}
+                        <span
+                          className="w-10 shrink-0 text-center text-2xl leading-none text-grit-gold"
+                          style={{ fontFamily: "var(--font-heading)" }}
+                          aria-hidden
                         >
-                          {tr("settings.fontSample", { hint: tr(`font.${f.id}` as MessageKey) })}
-                        </p>
+                          Aa
+                        </span>
+                        <span className="min-w-0">
+                          <span
+                            className="block text-sm text-stone-100"
+                            style={{ fontFamily: "var(--font-heading)" }}
+                          >
+                            {f.label}
+                          </span>
+                          <span
+                            className="block text-xs text-stone-400"
+                            style={{ fontFamily: "var(--font-body)" }}
+                          >
+                            {tr(`font.${f.id}` as MessageKey)}
+                          </span>
+                        </span>
                       </button>
                     );
                   })}
                 </div>
-              </div>
+              </Section>
             </div>
           ) : null}
 
-          {tab === "audio" ? (
-            <div className="flex flex-col gap-3">
-              <ToggleRow
-                label={tr("settings.sound")}
-                hint={tr("settings.soundHint")}
-                value={state.settings.sound}
-                onChange={(v) => grit.setSettings({ sound: v })}
-              />
-              <ToggleRow
-                label={tr("settings.haptics")}
-                hint={tr("settings.hapticsHint")}
-                value={state.settings.haptics}
-                onChange={(v) => grit.setSettings({ haptics: v })}
-              />
+          {tab === "alerts" ? (
+            <div className="flex flex-col gap-7">
+              <RemindersSection />
+              <Section title={tr("settings.sound.title")}>
+                <ToggleRow
+                  label={tr("settings.sound")}
+                  hint={tr("settings.soundHint")}
+                  value={state.settings.sound}
+                  onChange={(v) => grit.setSettings({ sound: v })}
+                />
+                <ToggleRow
+                  label={tr("settings.haptics")}
+                  hint={tr("settings.hapticsHint")}
+                  value={state.settings.haptics}
+                  onChange={(v) => grit.setSettings({ haptics: v })}
+                />
+              </Section>
             </div>
           ) : null}
-
-          {tab === "reminders" ? <RemindersSection /> : null}
         </div>
       </div>
       <DeleteAccountDialog
@@ -471,32 +486,65 @@ function ThemeGroup({
   themes: ThemeName[];
   current: ThemeName;
 }) {
+  const { t } = useT();
   return (
     <div>
-      <p className="text-[11px] uppercase tracking-widest text-muted-foreground mb-3">{label}</p>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        {themes.map((t) => (
+      <p className="text-xs text-stone-400 mb-2">{label}</p>
+      <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+        {themes.map((th) => (
           <button
-            key={t}
-            onClick={() => grit.setTheme(t)}
-            className={`p-4 rounded border transition-all ${
-              current === t
+            key={th}
+            type="button"
+            onClick={() => grit.setTheme(th)}
+            aria-pressed={current === th}
+            className={`p-1.5 rounded border text-left transition-colors ${
+              current === th
                 ? "border-grit-gold bg-grit-gold/10"
                 : "border-grit-border hover:border-grit-gold/40"
             }`}
           >
-            <div
-              data-theme={t}
-              className="h-10 rounded mb-2"
-              style={{ background: "linear-gradient(135deg, var(--grit-bg), var(--grit-gold))" }}
-            />
-            <p className="text-[11px] uppercase tracking-widest font-display text-foreground">
-              {t}
-            </p>
+            {/* A miniature of the app in this theme: page, panel, accent bar, attribute dots. */}
+            <span
+              data-theme={th}
+              aria-hidden
+              className="block h-14 rounded border p-1.5"
+              style={{ background: "var(--grit-bg)", borderColor: "var(--grit-border)" }}
+            >
+              <span
+                className="flex h-full flex-col justify-between rounded-sm p-1.5"
+                style={{ background: "var(--grit-panel)" }}
+              >
+                <span
+                  className="block h-1.5 w-2/3 rounded-full"
+                  style={{ background: "var(--grit-gold)" }}
+                />
+                <span className="flex gap-1">
+                  {(["str", "agi", "int", "vit", "cha"] as const).map((a) => (
+                    <span
+                      key={a}
+                      className="size-1.5 rounded-full"
+                      style={{ background: `var(--${a})` }}
+                    />
+                  ))}
+                </span>
+              </span>
+            </span>
+            <span className="block mt-1.5 px-0.5 text-xs text-stone-200">
+              {t(`theme.${th}` as MessageKey)}
+            </span>
           </button>
         ))}
       </div>
     </div>
+  );
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-3">
+      <h4 className="font-display text-base text-white">{title}</h4>
+      {children}
+    </section>
   );
 }
 

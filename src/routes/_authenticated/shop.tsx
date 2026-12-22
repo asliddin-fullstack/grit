@@ -55,7 +55,7 @@ function ShopPage() {
   const btn =
     "inline-flex items-center min-h-10 px-4 text-xs uppercase tracking-widest font-display rounded border transition-colors";
   return (
-    <div className="p-4 sm:p-6 lg:p-10 flex flex-col gap-6 max-w-5xl">
+    <div className="p-4 sm:p-6 lg:p-10 flex flex-col gap-6 max-w-6xl">
       <header className="flex flex-col gap-4">
         <div>
           <h1 className="font-display text-3xl text-white tracking-wider">{t("nav.shop")}</h1>
@@ -114,6 +114,11 @@ function ShopPage() {
       ) : null}
 
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {state.shop.length === 0 ? (
+          <p className="col-span-full rounded border border-dashed border-grit-border p-6 text-center text-sm text-stone-400">
+            {t("shop.empty")}
+          </p>
+        ) : null}
         {sortedShop.map((item) => {
           const affordable = state.coins[item.costTier] >= item.costAmount;
           return (
@@ -156,19 +161,6 @@ function ShopPage() {
             </div>
           );
         })}
-        <ShopManageDialog
-          mode="add"
-          onToast={(m) => toast.success(m)}
-          trigger={
-            <button
-              type="button"
-              className="min-h-32 rounded border-2 border-dashed border-grit-border text-sm text-stone-400 hover:text-grit-gold hover:border-grit-gold/50 transition-colors flex flex-col items-center justify-center gap-1 p-5"
-            >
-              <span className="text-2xl leading-none">+</span>
-              <span>{state.shop.length === 0 ? t("shop.empty") : t("shop.newRewardTile")}</span>
-            </button>
-          }
-        />
       </section>
 
       {state.purchases.length > 0 ? <PurchaseHistory /> : null}

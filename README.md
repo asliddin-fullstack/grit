@@ -27,7 +27,7 @@ quest you finish and page you read levels up a real-world hero.
 - **Library** for tracking books page by page, and a **focus timer**.
 - **Daily reminders** as push notifications, even when the app is closed. It **installs** like
   an app on phones and desktops (PWA).
-- **English, Russian and Uzbek**, switchable from anywhere in the app.
+- **English, Russian and Uzbek**, plus 8 themes (5 dark, 3 light) and 4 font pairings.
 - **Sync across devices**, working offline, with Google or email sign-in.
 
 <table>

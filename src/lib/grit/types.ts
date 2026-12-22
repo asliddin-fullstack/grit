@@ -154,45 +154,42 @@ export interface UnlockedTrophy {
 }
 
 export type ThemeName =
-  | "stone"
-  | "obsidian"
-  | "verdant"
-  | "royal"
-  | "ember"
-  | "aurora"
-  | "parchment"
-  | "void"
-  | "crimson"
-  | "arcane"
-  | "frost"
-  | "sepulcher"
-  | "solar"
-  | "cyber";
+  "stone" | "obsidian" | "verdant" | "royal" | "aurora" | "parchment" | "paper" | "mist";
 
-export const LIGHT_THEMES: ThemeName[] = ["parchment", "sepulcher", "solar"];
-export const DARK_THEMES: ThemeName[] = [
-  "stone",
-  "obsidian",
-  "verdant",
-  "royal",
-  "ember",
-  "aurora",
-  "void",
-  "crimson",
-  "arcane",
-  "frost",
-  "cyber",
+export const DARK_THEMES: ThemeName[] = ["stone", "obsidian", "verdant", "royal", "aurora"];
+export const LIGHT_THEMES: ThemeName[] = ["paper", "parchment", "mist"];
+
+/** Themes from older versions, shown as their closest current theme. */
+const OLD_THEMES: Record<string, ThemeName> = {
+  ember: "stone",
+  void: "obsidian",
+  crimson: "stone",
+  arcane: "obsidian",
+  frost: "aurora",
+  cyber: "royal",
+  sepulcher: "parchment",
+  solar: "paper",
+};
+
+export function themeOrDefault(theme: string | undefined): ThemeName {
+  const all: string[] = [...DARK_THEMES, ...LIGHT_THEMES];
+  if (theme && all.includes(theme)) return theme as ThemeName;
+  return (theme && OLD_THEMES[theme]) || "stone";
+}
+
+export type FontName = "cinzel" | "modern" | "editorial" | "geometric";
+
+/** Font pairings. Cinzel has no Cyrillic, so Russian headings fall back to Cormorant Garamond. */
+export const FONT_OPTIONS: { id: FontName; label: string }[] = [
+  { id: "cinzel", label: "Cinzel + Inter" },
+  { id: "modern", label: "Inter" },
+  { id: "editorial", label: "Playfair + Inter" },
+  { id: "geometric", label: "Manrope" },
 ];
 
-export type FontName = "cinzel" | "modern" | "serif" | "mono" | "display";
-
-export const FONT_OPTIONS: { id: FontName; label: string; hint: string }[] = [
-  { id: "cinzel", label: "Cinzel + Inter", hint: "Default heroic" },
-  { id: "modern", label: "Inter", hint: "Modern sans" },
-  { id: "serif", label: "Cormorant + Karla", hint: "Classic serif" },
-  { id: "mono", label: "JetBrains Mono", hint: "Tech mono" },
-  { id: "display", label: "Bebas + Barlow", hint: "Bold display" },
-];
+export function fontOrDefault(font: string | undefined): FontName {
+  return FONT_OPTIONS.some((f) => f.id === font) ? (font as FontName) : "cinzel";
+}
 
 export interface Settings {
   theme: ThemeName;

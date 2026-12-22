@@ -34,8 +34,8 @@ test("profile name is saved", async ({ signedIn: page, backend }) => {
 
 test("theme and font apply to the document and sync", async ({ signedIn: page, backend }) => {
   const dialog = await openSettings(page, "Appearance");
-  await dialog.getByRole("button", { name: "parchment" }).click();
-  await dialog.getByRole("button", { name: /^Inter Modern sans/ }).click();
+  await dialog.getByRole("button", { name: "Parchment" }).click();
+  await dialog.getByRole("button", { name: /^Inter Clean sans/ }).click();
   const html = page.locator("html");
   await expect(html).toHaveAttribute("data-theme", "parchment");
   await expect(html).toHaveAttribute("data-font", "modern");
@@ -49,33 +49,30 @@ test("switching to Russian changes the app at once and syncs", async ({
   signedIn: page,
   backend,
 }) => {
-  await page.getByRole("button", { name: "Language" }).first().click();
-  await page.getByRole("menuitemradio", { name: /Русский/ }).click();
-  await expect(page.getByRole("link", { name: "Привычки" }).first()).toBeVisible();
+  const dialog = await openSettings(page, "Profile");
+  await dialog.getByRole("radio", { name: "Русский" }).click();
+  // The dialog is now titled in Russian, so look it up on the page.
+  await expect(page.getByRole("radio", { name: "Русский" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await expect(page.getByRole("link", { name: "Привычки" }).first()).toBeAttached();
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
   await expectRemote(backend, (s) => (st(s).settings as { language?: string }).language === "ru");
   // This browser remembers it too, so the sign-in page shows Russian after signing out.
   expect(await page.evaluate(() => localStorage.getItem("grit.lang"))).toBe("ru");
 });
 
-test("the language button in the rail switches without opening Settings", async ({
-  signedIn: page,
-  backend,
-}) => {
-  await page.getByRole("button", { name: "Language" }).first().click();
-  await page.getByRole("menuitemradio", { name: /Oʻzbekcha/ }).click();
-  await expect(page.locator("html")).toHaveAttribute("lang", "uz");
-  await expect(page.getByRole("button", { name: "Til" }).first()).toContainText("UZ");
-  await expectRemote(backend, (s) => (st(s).settings as { language?: string }).language === "uz");
-});
-
-test.describe("on a phone", () => {
-  test.use({ viewport: { width: 390, height: 844 } });
-  test("the top bar has the language button", async ({ signedIn: page }) => {
-    await page.getByRole("button", { name: "Language" }).click();
-    await page.getByRole("menuitemradio", { name: /Русский/ }).click();
-    await expect(page.locator("html")).toHaveAttribute("lang", "ru");
-    await expect(page.getByRole("menuitemradio")).toHaveCount(0);
+test.describe("an account saved with a theme Grit no longer offers", () => {
+  test.use({
+    remoteState: baseState({
+      quests: [quest("Kept quest")],
+      settings: { theme: "cyber", font: "mono" },
+    }),
+  });
+  test("shows the closest current theme and the default font", async ({ signedIn: page }) => {
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "royal");
+    await expect(page.locator("html")).toHaveAttribute("data-font", "cinzel");
   });
 });
 
@@ -102,7 +99,7 @@ test("reminders tab offers a daily reminder time", async ({ signedIn: page }) =>
   await page.evaluate(() =>
     Object.defineProperty(Notification, "permission", { get: () => "default" }),
   );
-  const dialog = await openSettings(page, "Reminders");
+  const dialog = await openSettings(page, "Sound & reminders");
   await expect(dialog.getByRole("heading", { name: "Daily reminder" })).toBeVisible();
   await expect(dialog.getByLabel("Remind me at")).toHaveValue("20:00");
   await expect(dialog.getByRole("button", { name: "Turn on" })).toBeEnabled();
@@ -112,6 +109,6 @@ test("blocked notifications explain how to allow them", async ({ signedIn: page 
   await page.evaluate(() =>
     Object.defineProperty(Notification, "permission", { get: () => "denied" }),
   );
-  const dialog = await openSettings(page, "Reminders");
+  const dialog = await openSettings(page, "Sound & reminders");
   await expect(dialog.getByText(/Notifications are blocked for Grit/)).toBeVisible();
 });
