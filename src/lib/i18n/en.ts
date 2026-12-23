@@ -462,9 +462,4 @@ export const en = {
   "font.editorial": "Editorial serif",
   "font.geometric": "Rounded geometric",
   "rail.timerIdle": "Focus timer",
-  "dash.attributes": "Attributes",
-  "dash.stat.streak": "Best streak",
-  "dash.stat.days": { one: "{n} day", other: "{n} days" },
-  "dash.stat.week": "This week",
-  "dash.stat.quests": "Quests (7 days)",
 } satisfies Record<string, Message>;

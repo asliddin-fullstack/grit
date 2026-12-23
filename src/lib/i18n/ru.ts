@@ -479,9 +479,4 @@ export const ru: Messages = {
   "font.editorial": "Журнальный с засечками",
   "font.geometric": "Геометрический",
   "rail.timerIdle": "Таймер фокуса",
-  "dash.attributes": "Атрибуты",
-  "dash.stat.streak": "Лучшая серия",
-  "dash.stat.days": { one: "{n} день", few: "{n} дня", many: "{n} дней", other: "{n} дня" },
-  "dash.stat.week": "За неделю",
-  "dash.stat.quests": "Квесты (7 дней)",
 };

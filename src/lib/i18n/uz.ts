@@ -463,9 +463,4 @@ export const uz: Messages = {
   "font.editorial": "Jurnal uslubi",
   "font.geometric": "Geometrik",
   "rail.timerIdle": "Diqqat taymeri",
-  "dash.attributes": "Xususiyatlar",
-  "dash.stat.streak": "Eng uzun seriya",
-  "dash.stat.days": { other: "{n} kun" },
-  "dash.stat.week": "Shu hafta",
-  "dash.stat.quests": "Vazifalar (7 kun)",
 };
