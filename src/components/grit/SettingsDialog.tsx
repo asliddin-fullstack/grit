@@ -10,6 +10,7 @@ import { Modal } from "./Modal";
 import { RemindersSection } from "./RemindersSection";
 import { chooseLang, fill, useT } from "@/lib/i18n/react";
 import { LANGS, type MessageKey } from "@/lib/i18n";
+import { ConnectedApps } from "./ConnectedApps";
 import {
   DARK_THEMES,
   FONT_OPTIONS,
@@ -21,12 +22,13 @@ import {
 
 const EMOJIS = ["🛡️", "⚔️", "🏹", "🔥", "🐉", "🦉", "📖", "🌙"];
 
-type Tab = "profile" | "appearance" | "alerts";
+type Tab = "profile" | "appearance" | "alerts" | "apps";
 
 const TAB_LABEL: Record<Tab, MessageKey> = {
   profile: "settings.tab.profile",
   appearance: "settings.tab.appearance",
   alerts: "settings.tab.alerts",
+  apps: "settings.tab.apps",
 };
 
 export function SettingsDialog({
@@ -124,7 +126,7 @@ export function SettingsDialog({
         </header>
 
         <nav className="flex border-b border-grit-border bg-grit-bg/40">
-          {(["profile", "appearance", "alerts"] as Tab[]).map((t) => (
+          {(["profile", "appearance", "alerts", "apps"] as Tab[]).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
@@ -346,6 +348,8 @@ export function SettingsDialog({
               </Section>
             </div>
           ) : null}
+
+          {tab === "apps" ? <ConnectedApps /> : null}
 
           {tab === "alerts" ? (
             <div className="flex flex-col gap-7">

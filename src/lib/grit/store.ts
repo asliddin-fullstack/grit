@@ -14,6 +14,9 @@ import {
   type Quest,
   type Settings,
   type ShopItem,
+  type ImportedWorkout,
+  type Integration,
+  type IntegrationId,
   type ThemeName,
 } from "./types";
 import { autoCoinReward, exchange } from "./exchange";
@@ -36,6 +39,28 @@ export { connectCloud, disconnectCloud };
 
 const KEY = "aegis.os.v2";
 const LEGACY_KEY = "aegis.os.v1";
+
+/** The rewards a new hero's shop starts with (also offered again when the shop is empty). */
+export const STARTER_REWARDS: Omit<ShopItem, "id">[] = [
+  {
+    name: "Premium meal out",
+    costTier: "gold",
+    costAmount: 1,
+    description: "A proper dinner somewhere good.",
+  },
+  {
+    name: "1-hour game session",
+    costTier: "silver",
+    costAmount: 2,
+    description: "Guilt-free play, fully earned.",
+  },
+  {
+    name: "Movie night",
+    costTier: "bronze",
+    costAmount: 5,
+    description: "Snacks, a film, no checking your phone.",
+  },
+];
 
 const initial: GritState = {
   hero: {
@@ -80,29 +105,7 @@ const initial: GritState = {
     { id: id(), title: "Marathon Prep", current: 42, target: 100, unit: "km", order: 1 },
     { id: id(), title: "Financial Freedom", current: 12, target: 100, unit: "%", order: 2 },
   ],
-  shop: [
-    {
-      id: id(),
-      name: "1 Hour of Gaming",
-      costTier: "silver",
-      costAmount: 2,
-      description: "Guilt-free play session.",
-    },
-    {
-      id: id(),
-      name: "YouTube Session",
-      costTier: "bronze",
-      costAmount: 3,
-      description: "30 minutes of doom-scrolling, paid for.",
-    },
-    {
-      id: id(),
-      name: "Premium Meal Out",
-      costTier: "gold",
-      costAmount: 1,
-      description: "Treat yourself.",
-    },
-  ],
+  shop: STARTER_REWARDS.map((r) => ({ id: id(), ...r })),
   timer: null,
   library: [],
   habits: [],
@@ -303,6 +306,11 @@ function awardCoinReward(coins: Record<CoinTier, number>, reward: CoinReward) {
   return { ...coins, [reward.tier]: coins[reward.tier] + reward.amount };
 }
 
+/** XP for one imported workout: 20 for showing up plus 2 per completed set, up to 80. */
+export function workoutXp(sets: number): number {
+  return Math.min(80, 20 + 2 * Math.max(0, Math.floor(sets)));
+}
+
 function nextOrder<T extends { order?: number }>(arr: T[]): number {
   return arr.reduce((m, x) => Math.max(m, x.order ?? 0), -1) + 1;
 }
@@ -326,6 +334,64 @@ export const grit = {
   },
   setSettings(patch: Partial<Settings>) {
     set({ ...state, settings: { ...state.settings, ...patch } });
+  },
+  setIntegration(provider: IntegrationId, value: Integration | null) {
+    const next = { ...(state.settings.integrations ?? {}) };
+    if (value) next[provider] = value;
+    else delete next[provider];
+    set({ ...state, settings: { ...state.settings, integrations: next } });
+  },
+  /**
+   * Reward workouts from a connected app: STR XP (see workoutXp), the usual coins for that
+   * much XP, and a training entry. Workouts already imported are skipped. Returns what was new.
+   */
+  importWorkouts(
+    provider: IntegrationId,
+    workouts: ImportedWorkout[],
+  ): { count: number; xp: number } {
+    const link = state.settings.integrations?.[provider];
+    if (!link) return { count: 0, xp: 0 };
+    const seen = new Set(link.imported);
+    const fresh = workouts.filter((w) => !seen.has(w.id));
+    let xp = 0;
+    let coins = state.coins;
+    const training = [...state.training];
+    for (const w of fresh) {
+      const gain = workoutXp(w.sets);
+      xp += gain;
+      coins = awardCoinReward(coins, autoCoinReward(gain));
+      const at = Date.parse(w.performedAt);
+      training.push({
+        id: id(),
+        name: w.title,
+        attribute: "str",
+        minutes: gain,
+        at: Number.isNaN(at) ? Date.now() : at,
+      });
+    }
+    const imported = [...link.imported, ...fresh.map((w) => w.id)].slice(-500);
+    set({
+      ...state,
+      hero: fresh.length
+        ? { ...state.hero, xp: { ...state.hero.xp, str: state.hero.xp.str + xp } }
+        : state.hero,
+      coins,
+      training,
+      settings: {
+        ...state.settings,
+        integrations: {
+          ...state.settings.integrations,
+          [provider]: {
+            ...link,
+            imported,
+            count: link.count + fresh.length,
+            lastSyncAt: Date.now(),
+          },
+        },
+      },
+    });
+    if (fresh.length) feedback.coinClink(state.settings);
+    return { count: fresh.length, xp };
   },
   setTheme(theme: ThemeName) {
     grit.setSettings({ theme });

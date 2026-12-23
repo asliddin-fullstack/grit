@@ -31,8 +31,8 @@ test.describe("quest log", () => {
     const dialog = page.getByRole("dialog", { name: "Forge New Quest" });
     await dialog.getByPlaceholder("Quest title").fill("Gym session");
     await dialog.getByPlaceholder("Minutes").fill("45");
-    await dialog.getByPlaceholder("Tags").fill("health");
-    await dialog.getByRole("button", { name: "+ Forge" }).click();
+    await dialog.getByLabel("Tags").fill("health");
+    await dialog.getByRole("button", { name: "Add quest" }).click();
     await expect(dialog).toBeHidden();
     await expect(card(page, "Gym session")).toContainText("45m · 45 XP");
     await expect(page.getByText("Active — 3")).toBeVisible();

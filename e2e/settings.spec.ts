@@ -112,3 +112,18 @@ test("blocked notifications explain how to allow them", async ({ signedIn: page 
   const dialog = await openSettings(page, "Sound & reminders");
   await expect(dialog.getByText(/Notifications are blocked for Grit/)).toBeVisible();
 });
+
+test("the connected apps tab asks for a Lyfta key before connecting", async ({
+  signedIn: page,
+}) => {
+  const dialog = await openSettings(page, "Connected apps");
+  await expect(dialog.getByText("Not connected")).toBeVisible();
+  const connect = dialog.getByRole("button", { name: "Connect", exact: true });
+  await expect(connect).toBeDisabled();
+  await dialog.getByLabel("API key").fill("abc123");
+  await expect(connect).toBeEnabled();
+  await expect(dialog.getByRole("link", { name: /Open Lyfta API page/ })).toHaveAttribute(
+    "href",
+    "https://my.lyfta.app/community/api",
+  );
+});

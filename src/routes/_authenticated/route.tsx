@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { connectCloud } from "@/lib/grit/store";
 import { startRollover } from "@/lib/grit/rollover";
 import { startScheduler } from "@/lib/grit/scheduler";
+import { startIntegrationSync } from "@/lib/integrations/sync";
 import { BeginnerTour } from "@/components/grit/BeginnerTour";
 import { tNow } from "@/lib/i18n";
 
@@ -33,6 +34,8 @@ export const Route = createFileRoute("/_authenticated")({
     // empty placeholder state that exists before the cloud copy arrives.
     startRollover();
     startScheduler();
+    // Workouts from connected apps are rewarded on the loaded hero too.
+    startIntegrationSync();
     return { user: data.user };
   },
   pendingComponent: () => (

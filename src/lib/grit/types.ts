@@ -200,6 +200,33 @@ export interface Settings {
   language?: string;
   /** The beginner tour was finished or skipped. */
   tourSeen?: boolean;
+  /** Connected fitness apps, by provider id. */
+  integrations?: Partial<Record<IntegrationId, Integration>>;
+}
+
+export type IntegrationId = "lyfta";
+
+export interface Integration {
+  /** The user's personal API key for that app. Saved with their own Grit account only. */
+  key: string;
+  connectedAt: number;
+  /** Workouts performed before this day (YYYY-MM-DD, UTC) are not imported. */
+  since: string;
+  lastSyncAt?: number;
+  /** Ids of workouts already rewarded, newest last (capped), so a workout pays once. */
+  imported: string[];
+  /** Workouts imported in total. */
+  count: number;
+}
+
+/** A finished workout pulled from a connected app. */
+export interface ImportedWorkout {
+  id: string;
+  title: string;
+  /** When it was performed, as the app reports it. */
+  performedAt: string;
+  /** Completed sets, used to size the reward. */
+  sets: number;
 }
 
 export interface DailySnapshot {

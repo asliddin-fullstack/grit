@@ -51,13 +51,19 @@ export function HabitHeatmap({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  // ~6 week columns * 12px + label column + gap ≈ 104px per month
+  // A month is at most 6 week columns of 12px plus the 14px letter column and a 4px gap
+  // (90px); months sit 20px apart. Arrows and padding take about 64px.
   const monthsPerPage = boxW
-    ? Math.max(1, Math.floor((boxW - 64 + 16) / 104))
+    ? Math.max(1, Math.floor((boxW - 64 + 20) / 110))
     : width < 640
       ? 2
       : 4;
-  const weeksPerPage = width < 640 ? 13 : 26;
+  // Week columns are 12px; the letter column and arrows take about 82px.
+  const weeksPerPage = boxW
+    ? Math.min(53, Math.max(8, Math.floor((boxW - 82) / 12)))
+    : width < 640
+      ? 13
+      : 26;
 
   const cells = useMemo<Cell[]>(() => {
     const now = new Date(today + "T00:00:00");
@@ -139,6 +145,17 @@ export function HabitHeatmap({
   const wEnd = weeks.length - weekPage;
   const wStart = Math.max(0, wEnd - weeksPerPage);
   const visibleWeeks = weeks.slice(wStart, wEnd);
+  // Month names are about three columns wide: label a column only when its month starts
+  // there and the previous label is at least three columns back, and never in the last two.
+  const monthLabelCols = new Set<number>();
+  let lastLabel = -99;
+  visibleWeeks.forEach((col, ci) => {
+    const starts = ci === 0 || visibleWeeks[ci - 1][0].month !== col[0].month;
+    if (starts && ci - lastLabel >= 3 && ci <= visibleWeeks.length - 3) {
+      monthLabelCols.add(ci);
+      lastLabel = ci;
+    }
+  });
 
   const switchMode = () => {
     setMode((m) => (m === "grouped" ? "months" : "grouped"));
@@ -168,7 +185,7 @@ export function HabitHeatmap({
   return (
     <div
       ref={boxRef}
-      className="bg-transparent border border-grit-border/60 rounded-lg p-3 flex flex-col gap-2"
+      className="bg-transparent border border-grit-border/60 rounded-lg p-3 flex flex-col gap-2 overflow-hidden"
     >
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-display text-[11px] uppercase tracking-[0.25em] text-grit-gold/90 whitespace-nowrap truncate">
@@ -190,7 +207,7 @@ export function HabitHeatmap({
             disabled={mStart <= 0}
             onClick={() => setMonthPage((p) => p + monthsPerPage)}
           />
-          <div className="flex-1 flex gap-4 justify-between overflow-hidden">
+          <div className="flex-1 flex gap-5 justify-center">
             {visibleMonths.map((m) => {
               const padded: (Cell | null)[] = [];
               for (let i = 0; i < m.days[0].dayIdx; i++) padded.push(null);
@@ -232,7 +249,7 @@ export function HabitHeatmap({
             disabled={wStart <= 0}
             onClick={() => setWeekPage((p) => p + weeksPerPage)}
           />
-          <div className="flex-1 flex justify-center overflow-x-auto">
+          <div className="flex-1 flex justify-center">
             <div className="flex gap-1">
               <div className="flex flex-col gap-0.5">
                 <span className="h-3" />
@@ -241,8 +258,7 @@ export function HabitHeatmap({
               <div className="flex gap-0.5">
                 {visibleWeeks.map((col, ci) => {
                   const first = col[0];
-                  const prev = visibleWeeks[ci - 1]?.[0];
-                  const showMonth = ci === 0 || (prev && prev.month !== first.month);
+                  const showMonth = monthLabelCols.has(ci);
                   return (
                     <div key={first.date} className="flex flex-col gap-0.5">
                       <span className="h-3 w-2.5 overflow-visible whitespace-nowrap text-[11px] uppercase leading-3 text-muted-foreground/70">
@@ -282,7 +298,7 @@ function Labels() {
   return (
     <div className="flex flex-col gap-0.5 text-[11px] text-muted-foreground/60">
       {dayLabels(lang).map((d, i) => (
-        <span key={i} className={`${CELL} flex items-center justify-end leading-none`}>
+        <span key={i} className="h-2.5 w-3.5 flex items-center justify-end leading-none">
           {d}
         </span>
       ))}

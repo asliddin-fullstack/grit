@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { CoinPurse } from "@/components/grit/CoinPurse";
-import { grit, useGrit } from "@/lib/grit/store";
+import { grit, STARTER_REWARDS, useGrit } from "@/lib/grit/store";
 import type { CoinTier } from "@/lib/grit/types";
 import { COIN_BRONZE } from "@/lib/grit/exchange";
 import { Coin } from "@/components/grit/Coin";
@@ -115,9 +115,25 @@ function ShopPage() {
 
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {state.shop.length === 0 ? (
-          <p className="col-span-full rounded border border-dashed border-grit-border p-6 text-center text-sm text-stone-400">
-            {t("shop.empty")}
-          </p>
+          <div className="col-span-full flex flex-col items-center gap-3 rounded border border-dashed border-grit-border p-6 text-center">
+            <p className="text-sm text-stone-400">{t("shop.empty")}</p>
+            <button
+              type="button"
+              onClick={() =>
+                STARTER_REWARDS.forEach((r, i) => {
+                  const k = (["meal", "game", "movie"] as const)[i];
+                  grit.addShopItem({
+                    ...r,
+                    name: t(`shop.s.${k}`),
+                    description: t(`shop.s.${k}Desc`),
+                  });
+                })
+              }
+              className="min-h-10 px-4 text-xs uppercase tracking-widest font-display border border-grit-gold/50 text-grit-gold rounded hover:bg-grit-gold/10"
+            >
+              {t("shop.starters")}
+            </button>
+          </div>
         ) : null}
         {sortedShop.map((item) => {
           const affordable = state.coins[item.costTier] >= item.costAmount;

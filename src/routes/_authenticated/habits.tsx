@@ -100,17 +100,26 @@ function HabitsPage() {
               </button>
             ) : null}
           </div>
-          <div className="hidden sm:flex items-center gap-[3px] shrink-0 pr-[10.0625rem]">
-            {week.map((d) => (
-              <span
-                key={d}
-                className="w-5 text-center text-[11px] uppercase tracking-widest text-stone-500"
-              >
-                {new Date(d + "T00:00:00").toLocaleDateString(dateLocale(lang), {
-                  weekday: "narrow",
-                })}
-              </span>
-            ))}
+          {/* Same right-hand layout as a habit row (strip, streak, menu, padding), so each
+              letter sits exactly over its day square. */}
+          <div
+            className="hidden sm:flex items-center gap-3 shrink-0 pr-[calc(0.75rem+1px)]"
+            aria-hidden
+          >
+            <div className="flex items-center gap-[3px]">
+              {week.map((d) => (
+                <span
+                  key={d}
+                  className="w-5 text-center text-[11px] font-medium uppercase text-stone-400"
+                >
+                  {new Date(d + "T00:00:00").toLocaleDateString(dateLocale(lang), {
+                    weekday: "narrow",
+                  })}
+                </span>
+              ))}
+            </div>
+            <span className="w-16 shrink-0" />
+            <span className="size-8 shrink-0" />
           </div>
         </div>
         <HabitsList

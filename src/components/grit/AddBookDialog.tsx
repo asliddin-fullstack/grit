@@ -1,25 +1,12 @@
 import { useEffect, useState } from "react";
 import { grit } from "@/lib/grit/store";
-import { ATTRIBUTES, ATTR_META, type Attribute } from "@/lib/grit/types";
+import type { Attribute } from "@/lib/grit/types";
 import { onOpenDialog } from "@/lib/grit/ui-events";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { clampInt } from "@/lib/num";
 import { isSafeUrl } from "@/lib/url";
 import { useT } from "@/lib/i18n/react";
+import { AttributePicker, DialogButtons, Field, INPUT } from "./FormBits";
 
 export function AddBookDialog({
   open,
@@ -28,7 +15,7 @@ export function AddBookDialog({
   open: boolean;
   onOpenChange: (o: boolean) => void;
 }) {
-  const { t: tr } = useT();
+  const { t } = useT();
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
   const [pages, setPages] = useState(300);
@@ -36,17 +23,28 @@ export function AddBookDialog({
   const [coverUrl, setCoverUrl] = useState("");
   const [bookUrl, setBookUrl] = useState("");
   const [xpPerPage, setXpPerPage] = useState(1);
+  const [coverBroken, setCoverBroken] = useState(false);
 
   function reset() {
     setTitle("");
     setAuthor("");
     setPages(300);
+    setAttribute("int");
     setCoverUrl("");
     setBookUrl("");
     setXpPerPage(1);
+    setCoverBroken(false);
+  }
+  function close() {
+    reset();
+    onOpenChange(false);
   }
 
   useEffect(() => onOpenDialog("tome", () => onOpenChange(true)), [onOpenChange]);
+
+  const cover = coverUrl.trim();
+  const showCover = cover && isSafeUrl(cover) && !coverBroken;
+  const totalXp = Math.round(pages * Math.max(0, xpPerPage));
 
   return (
     <Dialog
@@ -56,10 +54,10 @@ export function AddBookDialog({
         onOpenChange(o);
       }}
     >
-      <DialogContent className="bg-grit-panel border-grit-border">
+      <DialogContent className="bg-grit-panel border-grit-border sm:max-w-xl">
         <DialogHeader>
           <DialogTitle className="font-display uppercase tracking-widest text-grit-gold text-sm">
-            {tr("dlg.addTome")}
+            {t("dlg.addTome")}
           </DialogTitle>
         </DialogHeader>
         <form
@@ -71,96 +69,113 @@ export function AddBookDialog({
               author: author.trim() || undefined,
               totalPages: pages,
               attribute,
-              coverUrl: coverUrl.trim() || undefined,
+              coverUrl: cover || undefined,
               url: bookUrl.trim() && isSafeUrl(bookUrl.trim()) ? bookUrl.trim() : undefined,
               xpPerPage: Math.max(0, xpPerPage),
             });
-            reset();
-            onOpenChange(false);
+            close();
           }}
-          className="flex flex-col gap-3"
+          className="flex flex-col gap-4"
         >
-          <input
-            autoFocus
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder={tr("dlg.title")}
-            className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm"
-          />
-          <input
-            value={author}
-            onChange={(e) => setAuthor(e.target.value)}
-            placeholder={tr("dlg.authorOpt")}
-            className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm"
-          />
-          <div className="grid grid-cols-2 gap-3">
-            <input
-              type="number"
-              min={1}
-              value={pages}
-              onChange={(e) => setPages(clampInt(e.target.value, 1, 100000, 1))}
-              placeholder={tr("dlg.pages")}
-              className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm"
-            />
-            <Select value={attribute} onValueChange={(v) => setAttribute(v as Attribute)}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {ATTRIBUTES.map((a) => (
-                  <SelectItem key={a} value={a}>
-                    {ATTR_META[a].full}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <div className="flex gap-4">
+            {/* Cover preview: the image once a working address is pasted, otherwise a plain spine. */}
+            <div
+              aria-hidden
+              className="hidden sm:grid shrink-0 w-24 h-36 rounded border border-grit-border bg-grit-bg overflow-hidden place-items-center text-center p-2 shadow-lg"
+            >
+              {showCover ? (
+                <img
+                  src={cover}
+                  alt=""
+                  className="size-full object-cover"
+                  onError={() => setCoverBroken(true)}
+                />
+              ) : (
+                <span className="font-display text-xs leading-snug text-grit-gold/80 break-words line-clamp-5">
+                  {title.trim() || "📖"}
+                </span>
+              )}
+            </div>
+            <div className="flex-1 min-w-0 flex flex-col gap-3">
+              <Field label={t("dlg.bookTitle")}>
+                <input
+                  autoFocus
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder={t("dlg.bookTitlePh")}
+                  className={INPUT}
+                />
+              </Field>
+              <Field label={t("dlg.author")}>
+                <input
+                  value={author}
+                  onChange={(e) => setAuthor(e.target.value)}
+                  placeholder={t("dlg.authorPh")}
+                  className={INPUT}
+                />
+              </Field>
+            </div>
           </div>
+
           <div className="grid grid-cols-2 gap-3">
-            <label className="flex flex-col gap-1">
-              <span className="text-[11px] uppercase tracking-widest text-stone-400">
-                {tr("dlg.xpPerPage")}
-              </span>
+            <Field label={t("dlg.totalPages")}>
               <input
                 type="number"
+                inputMode="numeric"
+                min={1}
+                value={pages}
+                onChange={(e) => setPages(clampInt(e.target.value, 1, 100000, 1))}
+                className={INPUT}
+              />
+            </Field>
+            <Field label={t("dlg.xpPerPage")} hint={t("dlg.bookReward", { xp: totalXp })}>
+              <input
+                type="number"
+                inputMode="decimal"
                 min={0}
                 step="0.1"
                 value={xpPerPage}
                 onChange={(e) => setXpPerPage(Math.max(0, Number(e.target.value)))}
-                className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm"
+                className={INPUT}
               />
-            </label>
-            <div />
+            </Field>
           </div>
-          <input
-            value={coverUrl}
-            onChange={(e) => setCoverUrl(e.target.value)}
-            placeholder={tr("dlg.coverOpt")}
-            className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm"
+
+          <AttributePicker label={t("dlg.bookAttr")} value={attribute} onChange={setAttribute} />
+
+          <details className="group rounded border border-grit-border/70 px-3 py-2">
+            <summary className="cursor-pointer text-xs font-medium text-stone-300 select-none">
+              {t("dlg.more")}
+            </summary>
+            <div className="mt-3 flex flex-col gap-3">
+              <Field label={t("dlg.cover")}>
+                <input
+                  value={coverUrl}
+                  onChange={(e) => {
+                    setCoverUrl(e.target.value);
+                    setCoverBroken(false);
+                  }}
+                  placeholder={t("dlg.coverPh")}
+                  className={INPUT}
+                />
+              </Field>
+              <Field label={t("dlg.link")}>
+                <input
+                  value={bookUrl}
+                  onChange={(e) => setBookUrl(e.target.value)}
+                  placeholder={t("dlg.linkPh")}
+                  className={INPUT}
+                />
+              </Field>
+            </div>
+          </details>
+
+          <DialogButtons
+            onCancel={close}
+            cancel={t("common.cancel")}
+            submit={t("dlg.addBook")}
+            disabled={!title.trim()}
           />
-          <input
-            value={bookUrl}
-            onChange={(e) => setBookUrl(e.target.value)}
-            placeholder={tr("dlg.linkOpt")}
-            className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm"
-          />
-          <DialogFooter>
-            <button
-              type="button"
-              onClick={() => {
-                reset();
-                onOpenChange(false);
-              }}
-              className="px-3 py-2 text-xs uppercase tracking-widest text-stone-400 hover:text-stone-200"
-            >
-              {tr("common.cancel")}
-            </button>
-            <button
-              type="submit"
-              className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-grit-gold/15 hover:bg-grit-gold/25 border border-grit-gold/50 text-grit-gold rounded"
-            >
-              {tr("dlg.shelve")}
-            </button>
-          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

@@ -26,9 +26,9 @@ test.beforeEach(async ({ signedIn: page }) => {
 test("add a tome", async ({ page, backend }) => {
   await page.getByRole("button", { name: "+ Add Tome" }).click();
   const dialog = page.getByRole("dialog", { name: "Add Tome" });
-  await dialog.getByPlaceholder("Title", { exact: true }).fill("Big atlas");
-  await dialog.getByPlaceholder("Pages").fill("300");
-  await dialog.getByRole("button", { name: "+ Shelve" }).click();
+  await dialog.getByLabel("Title").fill("Big atlas");
+  await dialog.getByLabel("Total pages").fill("300");
+  await dialog.getByRole("button", { name: "Add book" }).click();
   await expect(dialog).toBeHidden();
   await expect(card(page, "Big atlas")).toContainText("0 / 300 pages");
   await expect(page.getByText("Shelves — 2")).toBeVisible();
