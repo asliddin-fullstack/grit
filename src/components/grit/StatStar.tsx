@@ -1,4 +1,4 @@
-import { useId, useState, type PointerEvent } from "react";
+import { useId, useState } from "react";
 import { attrLevel } from "@/lib/grit/leveling";
 import { ATTRIBUTES, ATTR_META, type Hero } from "@/lib/grit/types";
 import { useT } from "@/lib/i18n/react";
@@ -23,7 +23,7 @@ const REST = { x: 18, y: -8 };
  * Five-point chart of the hero's attribute levels. One series, so no legend: each point is
  * labelled with its attribute and level, hover or focus shows the XP detail, and a
  * screen-reader list carries the same numbers. It is drawn tilted in 3D with a raised,
- * glowing shape, and leans toward the pointer (not when the user prefers reduced motion).
+ * glowing shape.
  */
 export function StatStar({ hero, className = "" }: { hero: Hero; className?: string }) {
   const { t } = useT();
@@ -34,26 +34,11 @@ export function StatStar({ hero, className = "" }: { hero: Hero; className?: str
   const shape = stats.map((s, i) => pt(i, Math.max(0.06, s.level / max)));
   const tip = hover === null ? null : stats[hover];
   const id = useId().replace(/:/g, "");
-  const [tilt, setTilt] = useState(REST);
-
-  function lean(e: PointerEvent<HTMLDivElement>) {
-    if (e.pointerType !== "mouse") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    const fx = (e.clientX - r.left) / r.width - 0.5;
-    const fy = (e.clientY - r.top) / r.height - 0.5;
-    setTilt({ x: REST.x - fy * 22, y: fx * 30 });
-  }
-
   return (
-    <div
-      className={`[perspective:700px] ${className}`}
-      onPointerMove={lean}
-      onPointerLeave={() => setTilt(REST)}
-    >
+    <div className={`[perspective:700px] ${className}`}>
       <figure
-        className="relative transition-transform duration-300 ease-out [transform-style:preserve-3d]"
-        style={{ transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)` }}
+        className="relative [transform-style:preserve-3d]"
+        style={{ transform: `rotateX(${REST.x}deg) rotateY(${REST.y}deg)` }}
         aria-label={t("stats.label")}
       >
         <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="w-full h-auto overflow-visible" aria-hidden>

@@ -320,6 +320,18 @@
 }
 
 @layer base {
+  /* The app feels like an app: no accidental text highlighting on taps and drags.
+     Fields stay selectable so people can still edit and copy what they type. */
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  input,
+  textarea,
+  [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
+  }
   * {
     border-color: var(--color-border);
   }

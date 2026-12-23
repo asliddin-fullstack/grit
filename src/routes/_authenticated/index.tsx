@@ -42,7 +42,7 @@ function Dashboard() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-10 flex flex-col gap-8 max-w-6xl relative">
-      <header className="rounded-lg border border-grit-border bg-grit-panel/40 p-4 sm:p-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-6">
+      <header className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-6">
         <div className="flex items-center gap-5 sm:gap-8 flex-1 min-w-0">
           <div className="relative shrink-0">
             <div className="size-16 sm:size-32 rounded-lg overflow-hidden border-2 border-grit-gold/50 shadow-2xl relative z-10 bg-stone-900 grid place-items-center">
