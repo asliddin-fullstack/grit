@@ -1,147 +1,259 @@
-import { useId, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { attrLevel } from "@/lib/grit/leveling";
 import { ATTRIBUTES, ATTR_META, type Hero } from "@/lib/grit/types";
 import { useT } from "@/lib/i18n/react";
 
 const SIZE = 240;
 const C = SIZE / 2;
-const R = 78;
+const R = 78; // ground radius
+const WALL = 12; // height of the gem's sides
+const CROWN = 42; // extra height of the faceted top at the centre
+const PITCH = (38 * Math.PI) / 180; // camera looks down at this angle
+const DIST = 520; // perspective distance
+const SPIN = (2 * Math.PI) / 40_000; // one turn every 40 s
+const LIGHT = norm([-0.6, 0.55, -0.6]); // in camera space: from the upper left, toward the viewer
 
-/** Point on axis i (0 = top, clockwise) at fraction f of the radius. */
-function pt(i: number, f: number): [number, number] {
-  const a = -Math.PI / 2 + (i * 2 * Math.PI) / ATTRIBUTES.length;
-  return [C + Math.cos(a) * R * f, C + Math.sin(a) * R * f];
+type V3 = [number, number, number];
+
+function norm(v: V3): V3 {
+  const l = Math.hypot(...v) || 1;
+  return [v[0] / l, v[1] / l, v[2] / l];
 }
 
-const poly = (pts: [number, number][]) =>
-  pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+/** Ground point on axis i (0 = front, clockwise seen from above) at fraction f of the radius. */
+function ground(i: number, f: number, y = 0): V3 {
+  const a = -Math.PI / 2 + (i * 2 * Math.PI) / ATTRIBUTES.length;
+  return [Math.cos(a) * R * f, y, Math.sin(a) * R * f];
+}
 
-/** Resting tilt, in degrees. The chart leans back like a board on a table. */
-const REST = { x: 18, y: -8 };
+/** Turn by yaw around the vertical axis, tilt toward the camera, and project. */
+function camera(p: V3, yaw: number) {
+  const [x, y, z] = p;
+  const x1 = x * Math.cos(yaw) - z * Math.sin(yaw);
+  const z1 = x * Math.sin(yaw) + z * Math.cos(yaw);
+  const y2 = y * Math.cos(PITCH) + z1 * Math.sin(PITCH);
+  const z2 = -y * Math.sin(PITCH) + z1 * Math.cos(PITCH);
+  const s = DIST / (DIST + z2);
+  return { cam: [x1, y2, z2] as V3, x: C + x1 * s, y: C + 14 - y2 * s, depth: z2 };
+}
+
+const pts = (ps: { x: number; y: number }[]) =>
+  ps.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+
+function reducedMotion() {
+  return (
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
 
 /**
- * Five-point chart of the hero's attribute levels. One series, so no legend: each point is
- * labelled with its attribute and level, hover or focus shows the XP detail, and a
- * screen-reader list carries the same numbers. It is drawn tilted in 3D with a raised,
- * glowing shape.
+ * The hero's five attribute levels as a 3D gem standing on a pentagon board. Each corner
+ * reaches out as far as that attribute's level; the gem has a faceted crown, lit from one side
+ * so the faces catch the light as it turns. It rises when it first appears, turns slowly,
+ * stops while the pointer is over it, and can be spun by dragging. With reduced motion it
+ * stands still. Labels and hit targets carry the numbers for touch, keyboard and screen readers.
  */
 export function StatStar({ hero, className = "" }: { hero: Hero; className?: string }) {
   const { t } = useT();
   const [hover, setHover] = useState<number | null>(null);
+  const [, setFrame] = useState(0);
+  const view = useRef({ yaw: -0.35, grow: 0, vel: 0, held: false, over: false, lastX: 0 });
+
   const stats = ATTRIBUTES.map((a) => ({ a, meta: ATTR_META[a], ...attrLevel(hero, a) }));
-  // Scale to the strongest attribute, rounded up to a multiple of 5 so rings stay stable.
+  // Scale to the strongest attribute, rounded up to a multiple of 5 so the size stays stable.
   const max = Math.max(5, Math.ceil(Math.max(...stats.map((s) => s.level)) / 5) * 5);
-  const shape = stats.map((s, i) => pt(i, Math.max(0.06, s.level / max)));
   const tip = hover === null ? null : stats[hover];
-  const id = useId().replace(/:/g, "");
+
+  useEffect(() => {
+    const v = view.current;
+    if (reducedMotion()) {
+      v.grow = 1;
+      setFrame((n) => n + 1);
+      return;
+    }
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(64, now - last);
+      last = now;
+      v.grow = Math.min(1, v.grow + dt / 1100);
+      if (!v.held) {
+        if (Math.abs(v.vel) > 0.00002) {
+          v.yaw += v.vel * dt;
+          v.vel *= Math.pow(0.995, dt); // drag inertia fades out
+        } else if (!v.over) {
+          v.yaw += SPIN * dt;
+        }
+      }
+      setFrame((n) => (n + 1) % 1_000_000);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  const v = view.current;
+  const g = 1 - Math.pow(1 - v.grow, 3); // ease-out rise
+  const yaw = v.yaw - (1 - g) * 1.2;
+  const f = stats.map((s) => Math.max(0.08, s.level / max) * (0.35 + 0.65 * g));
+  const base = f.map((fi, i) => camera(ground(i, fi), yaw));
+  const top = f.map((fi, i) => camera(ground(i, fi, WALL * g), yaw));
+  const apex = camera([0, (WALL + CROWN) * g, 0], yaw);
+
+  type Face = { key: string; p: ReturnType<typeof camera>[] };
+  const faces: Face[] = [];
+  for (let i = 0; i < stats.length; i++) {
+    const j = (i + 1) % stats.length;
+    faces.push({ key: `w${i}`, p: [base[i], base[j], top[j], top[i]] });
+    faces.push({ key: `c${i}`, p: [top[i], top[j], apex] });
+  }
+  const shaded = faces
+    .map((fc) => {
+      const [a, b, c] = fc.p.map((q) => q.cam);
+      const u: V3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      const w: V3 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      let n = norm([
+        u[1] * w[2] - u[2] * w[1],
+        u[2] * w[0] - u[0] * w[2],
+        u[0] * w[1] - u[1] * w[0],
+      ]);
+      // Point the normal away from the gem's centre so the lighting is consistent.
+      const mid = fc.p.reduce<V3>(
+        (m, q) => [m[0] + q.cam[0], m[1] + q.cam[1], m[2] + q.cam[2]],
+        [0, 0, 0],
+      );
+      const centre = camera([0, (WALL * g) / 2, 0], yaw).cam;
+      const out: V3 = [
+        mid[0] / fc.p.length - centre[0],
+        mid[1] / fc.p.length - centre[1],
+        mid[2] / fc.p.length - centre[2],
+      ];
+      if (n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0) n = [-n[0], -n[1], -n[2]];
+      const facing = n[2] < 0.05; // toward the camera
+      const light = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
+      const depth = fc.p.reduce((d, q) => d + q.depth, 0) / fc.p.length;
+      // Side walls sit in shadow; the crown facets carry the highlights.
+      return { ...fc, facing, light: fc.key[0] === "w" ? light * 0.55 : light, depth };
+    })
+    .filter((fc) => fc.facing)
+    .sort((a, b) => b.depth - a.depth);
+
+  const rings = [0.25, 0.5, 0.75, 1].map((r) => stats.map((_, i) => camera(ground(i, r), yaw)));
+  const labels = stats.map((_, i) => camera(ground(i, 1.32), yaw));
+
+  function down(e: PointerEvent<HTMLDivElement>) {
+    if ((e.target as HTMLElement).closest("button")) return;
+    v.held = true;
+    v.vel = 0;
+    v.lastX = e.clientX;
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+  function move(e: PointerEvent<HTMLDivElement>) {
+    if (!v.held) return;
+    const dx = e.clientX - v.lastX;
+    v.lastX = e.clientX;
+    v.yaw += dx * 0.012;
+    v.vel = (dx * 0.012) / 16;
+    if (reducedMotion()) setFrame((n) => n + 1);
+  }
+  function up() {
+    v.held = false;
+  }
+
   return (
-    <div className={`[perspective:700px] ${className}`}>
-      <figure
-        className="relative [transform-style:preserve-3d]"
-        style={{ transform: `rotateX(${REST.x}deg) rotateY(${REST.y}deg)` }}
-        aria-label={t("stats.label")}
-      >
+    <div
+      className={`touch-pan-y select-none cursor-grab active:cursor-grabbing ${className}`}
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={up}
+      onPointerCancel={up}
+      onPointerEnter={() => (v.over = true)}
+      onPointerLeave={() => (v.over = false)}
+    >
+      <figure className="relative" aria-label={t("stats.label")}>
         <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="w-full h-auto overflow-visible" aria-hidden>
           <defs>
-            <radialGradient id={`${id}-fill`} cx="50%" cy="35%" r="70%">
-              <stop offset="0%" stopColor="var(--grit-gold)" stopOpacity={0.55} />
-              <stop offset="100%" stopColor="var(--grit-gold)" stopOpacity={0.12} />
+            <radialGradient id="gem-floor" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="var(--grit-gold)" stopOpacity={0.28} />
+              <stop offset="100%" stopColor="var(--grit-gold)" stopOpacity={0} />
             </radialGradient>
-            <filter id={`${id}-glow`} x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="4" result="b" />
-              <feMerge>
-                <feMergeNode in="b" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
           </defs>
-          {/* Soft shadow under the board. */}
           <ellipse
             cx={C}
-            cy={C + R + 22}
-            rx={R * 0.9}
-            ry={10}
-            fill="black"
-            opacity={0.35}
-            filter={`url(#${id}-glow)`}
+            cy={C + 14}
+            rx={R * 1.05}
+            ry={R * 1.05 * Math.sin(PITCH)}
+            fill="url(#gem-floor)"
           />
-          {[0.25, 0.5, 0.75, 1].map((f) => (
+          {rings.map((ring, k) => (
             <polygon
-              key={f}
-              points={poly(stats.map((_, i) => pt(i, f)))}
+              key={k}
+              points={pts(ring)}
               fill="none"
               stroke="var(--grit-border)"
               strokeWidth={1}
-              opacity={f === 1 ? 0.9 : 0.5}
+              opacity={k === 3 ? 0.9 : 0.45}
             />
           ))}
-          {stats.map((_, i) => {
-            const [x, y] = pt(i, 1);
-            return (
-              <line
-                key={i}
-                x1={C}
-                y1={C}
-                x2={x}
-                y2={y}
-                stroke="var(--grit-border)"
-                strokeWidth={1}
-                opacity={0.5}
+          {rings[3].map((p, i) => (
+            <line
+              key={i}
+              x1={C}
+              y1={C + 14}
+              x2={p.x}
+              y2={p.y}
+              stroke="var(--grit-border)"
+              opacity={0.45}
+            />
+          ))}
+          {shaded.map((fc) => (
+            <g key={fc.key}>
+              <polygon points={pts(fc.p)} fill="var(--grit-gold)" />
+              <polygon
+                points={pts(fc.p)}
+                fill={fc.light > 0.5 ? "white" : "black"}
+                fillOpacity={
+                  fc.light > 0.5 ? (fc.light - 0.5) * 1.1 : Math.min(0.75, (0.5 - fc.light) * 1.3)
+                }
+                stroke="var(--grit-gold)"
+                strokeOpacity={0.9}
+                strokeWidth={0.8}
+                strokeLinejoin="round"
               />
-            );
-          })}
-          {/* Stacked copies below the shape give it thickness. */}
-          {[5, 4, 3, 2, 1].map((d) => (
-            <polygon
-              key={d}
-              points={poly(shape.map(([x, y]) => [x, y + d * 1.6]))}
-              fill="var(--grit-gold)"
-              fillOpacity={0.08}
-              stroke="var(--grit-gold)"
-              strokeOpacity={0.25 - d * 0.03}
+            </g>
+          ))}
+          {top.map((p, i) => (
+            <circle
+              key={stats[i].a}
+              cx={p.x}
+              cy={p.y}
+              r={hover === i ? 4.5 : 3.2}
+              fill={stats[i].meta.color}
+              stroke="var(--grit-panel)"
               strokeWidth={1.5}
-              strokeLinejoin="round"
             />
           ))}
-          <polygon
-            points={poly(shape)}
-            fill={`url(#${id}-fill)`}
-            stroke="var(--grit-gold)"
-            strokeWidth={2}
-            strokeLinejoin="round"
-            filter={`url(#${id}-glow)`}
-          />
-          {stats.map((s, i) => {
-            const [x, y] = shape[i];
-            const [lx, ly] = pt(i, 1.3);
-            const anchor = Math.abs(lx - C) < 4 ? "middle" : lx > C ? "start" : "end";
+          {labels.map((p, i) => {
+            const s = stats[i];
+            const anchor = Math.abs(p.x - C) < 10 ? "middle" : p.x > C ? "start" : "end";
             return (
-              <g key={s.a}>
-                <circle
-                  cx={x}
-                  cy={y}
-                  r={hover === i ? 6 : 4.5}
-                  fill={s.meta.color}
-                  stroke="var(--grit-panel)"
-                  strokeWidth={2}
-                />
-                <text
-                  x={lx}
-                  y={ly}
-                  textAnchor={anchor}
-                  dominantBaseline="middle"
-                  className="fill-stone-300 text-[16px]"
-                >
-                  <tspan fill={s.meta.color}>● </tspan>
-                  {s.meta.label} <tspan className="fill-stone-100 font-semibold">{s.level}</tspan>
-                </text>
-              </g>
+              <text
+                key={s.a}
+                x={p.x}
+                y={p.y}
+                textAnchor={anchor}
+                dominantBaseline="middle"
+                className="fill-stone-300 text-[13px]"
+              >
+                <tspan fill={s.meta.color}>● </tspan>
+                {s.meta.label} <tspan className="fill-stone-100 font-semibold">{s.level}</tspan>
+              </text>
             );
           })}
         </svg>
-        {/* Hit targets larger than the marks, for hover and keyboard focus. */}
-        {stats.map((s, i) => {
-          const [x, y] = shape[i];
+        {/* Hit targets on the labels, for hover, touch and keyboard focus. */}
+        {labels.map((p, i) => {
+          const s = stats[i];
           return (
             <button
               key={s.a}
@@ -154,10 +266,16 @@ export function StatStar({ hero, className = "" }: { hero: Hero; className?: str
               })}
               onMouseEnter={() => setHover(i)}
               onMouseLeave={() => setHover(null)}
-              onFocus={() => setHover(i)}
-              onBlur={() => setHover(null)}
-              className="absolute size-7 -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline-2 focus-visible:outline-grit-gold"
-              style={{ left: `${(x / SIZE) * 100}%`, top: `${(y / SIZE) * 100}%` }}
+              onFocus={() => {
+                v.over = true;
+                setHover(i);
+              }}
+              onBlur={() => {
+                v.over = false;
+                setHover(null);
+              }}
+              className="absolute size-8 -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline-2 focus-visible:outline-grit-gold"
+              style={{ left: `${(p.x / SIZE) * 100}%`, top: `${(p.y / SIZE) * 100}%` }}
             />
           );
         })}
