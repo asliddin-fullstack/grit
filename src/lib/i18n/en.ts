@@ -524,4 +524,7 @@ export const en = {
   "apps.perWorkout": "+20–80 STR XP per workout",
   "apps.keyPh": "Paste your Lyfta API key",
   "apps.getKey": "Get a key",
+  "dlg.habitName": "Habit name",
+  "dlg.perCheck": "Each check-in gives",
+  "dlg.addHabitBtn": "Add habit",
 } satisfies Record<string, Message>;

@@ -114,7 +114,7 @@ export function AddQuestDialog({
               <span className="text-xs font-medium text-stone-300">{t("dlg.timeLabel")}</span>
               <span className="flex items-center gap-1.5 text-xs text-grit-gold tabular-nums">
                 {t("dlg.xpGain", { xp: minutes })}
-                <Coin tier={coinTier} size={14} amount={Math.max(0, coinAmount)} />
+                {coinAmount > 0 ? <Coin tier={coinTier} size={14} amount={coinAmount} /> : null}
               </span>
             </div>
             <div className="flex gap-1.5">

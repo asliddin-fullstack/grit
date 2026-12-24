@@ -550,4 +550,7 @@ export const ru: Messages = {
   "apps.perWorkout": "+20–80 XP СИЛ за тренировку",
   "apps.keyPh": "Вставьте API-ключ Lyfta",
   "apps.getKey": "Получить ключ",
+  "dlg.habitName": "Название привычки",
+  "dlg.perCheck": "Каждая отметка даёт",
+  "dlg.addHabitBtn": "Добавить привычку",
 };

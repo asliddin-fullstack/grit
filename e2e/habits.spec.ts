@@ -35,7 +35,7 @@ test("add a habit", async ({ page, backend }) => {
   await page.getByRole("button", { name: "+ Add Habit" }).click();
   const dialog = page.getByRole("dialog", { name: "Add Habit" });
   await dialog.getByPlaceholder("e.g. Meditate 10 minutes").fill("Meditate");
-  await dialog.getByRole("button", { name: "+ Add" }).click();
+  await dialog.getByRole("button", { name: "Add habit" }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByRole("group", { name: "Meditate" })).toBeVisible();
   await expectRemote(backend, (s) => st(s).habits.some((h) => h.name === "Meditate"));

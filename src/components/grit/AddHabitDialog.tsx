@@ -1,29 +1,18 @@
 import { useEffect, useState } from "react";
 import { clampInt } from "@/lib/num";
 import { grit } from "@/lib/grit/store";
-import { ATTRIBUTES, ATTR_META, type Attribute, type CoinTier } from "@/lib/grit/types";
+import type { Attribute, CoinTier } from "@/lib/grit/types";
 import { onOpenDialog } from "@/lib/grit/ui-events";
-
 import { autoCoinReward } from "@/lib/grit/exchange";
 import { parseTags, TAG_SUGGESTIONS, tagStyle } from "@/lib/grit/tags";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useT } from "@/lib/i18n/react";
 import type { MessageKey } from "@/lib/i18n";
+import { Coin } from "./Coin";
+import { AttributePicker, DialogButtons, Field, INPUT } from "./FormBits";
 
-const TIERS: CoinTier[] = ["gold", "silver", "bronze"];
+const TIERS: CoinTier[] = ["bronze", "silver", "gold"];
+const QUICK_XP = [5, 10, 15, 25];
 
 export function AddHabitDialog({
   open,
@@ -32,7 +21,7 @@ export function AddHabitDialog({
   open: boolean;
   onOpenChange: (o: boolean) => void;
 }) {
-  const { t: tr } = useT();
+  const { t } = useT();
   const [name, setName] = useState("");
   const [attribute, setAttribute] = useState<Attribute>("vit");
   const [xpPerCheck, setXpPerCheck] = useState(5);
@@ -52,10 +41,16 @@ export function AddHabitDialog({
 
   function reset() {
     setName("");
+    setAttribute("vit");
     setXpPerCheck(5);
     setTagsInput("");
     setCoinTouched(false);
   }
+  function close() {
+    reset();
+    onOpenChange(false);
+  }
+  const tags = parseTags(tagsInput);
 
   return (
     <Dialog
@@ -65,10 +60,10 @@ export function AddHabitDialog({
         onOpenChange(o);
       }}
     >
-      <DialogContent className="bg-grit-panel border-grit-border">
+      <DialogContent className="bg-grit-panel border-grit-border sm:max-w-md max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-display uppercase tracking-widest text-grit-gold text-sm">
-            {tr("dlg.addHabit")}
+            {t("dlg.addHabit")}
           </DialogTitle>
         </DialogHeader>
         <form
@@ -79,120 +74,147 @@ export function AddHabitDialog({
               name: name.trim(),
               attribute,
               xpPerCheck,
-              tags: parseTags(tagsInput),
+              tags,
               coinReward: { tier: coinTier, amount: Math.max(0, coinAmount) },
             });
-            reset();
-            onOpenChange(false);
+            close();
           }}
-          className="flex flex-col gap-3"
+          className="flex flex-col gap-4"
         >
           <input
             autoFocus
+            aria-label={t("dlg.habitName")}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder={tr("dlg.habitPh")}
-            className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm"
+            placeholder={t("dlg.habitPh")}
+            className={`${INPUT} !min-h-12 !text-base`}
           />
-          <div className="grid grid-cols-2 gap-3">
-            <Select value={attribute} onValueChange={(v) => setAttribute(v as Attribute)}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {ATTRIBUTES.map((a) => (
-                  <SelectItem key={a} value={a}>
-                    {ATTR_META[a].full}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <input
-              type="number"
-              min={1}
-              value={xpPerCheck}
-              onChange={(e) => setXpPerCheck(clampInt(e.target.value, 1, 1000000, 1))}
-              placeholder={tr("dlg.xpPerCheckPh")}
-              className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm"
-            />
-          </div>
-          <div className="flex gap-2">
-            <Select
-              value={coinTier}
-              onValueChange={(v) => {
-                setCoinTier(v as CoinTier);
-                setCoinTouched(true);
-              }}
-            >
-              <SelectTrigger className="flex-1 uppercase">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {TIERS.map((t) => (
-                  <SelectItem key={t} value={t} className="uppercase">
-                    {tr(`coin.${t}` as MessageKey)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <input
-              type="number"
-              min={0}
-              value={coinAmount}
-              onChange={(e) => {
-                setCoinAmount(clampInt(e.target.value, 0, 1000000, 0));
-                setCoinTouched(true);
-              }}
-              className="w-20 bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm"
-            />
-          </div>
-          <input
-            value={tagsInput}
-            onChange={(e) => setTagsInput(e.target.value)}
-            placeholder={tr("dlg.tags")}
-            className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm"
-          />
-          <div className="flex gap-1 flex-wrap">
-            {TAG_SUGGESTIONS.map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() =>
-                  setTagsInput((cur) =>
-                    cur
-                      .split(/[,\s]+/)
-                      .map((x) => x.trim())
-                      .includes(t)
-                      ? cur
-                      : `${cur} ${t}`.trim(),
-                  )
-                }
-                className="text-[11px] uppercase tracking-wider px-1.5 py-0.5 rounded border"
-                style={tagStyle(t)}
-              >
-                + {t}
-              </button>
-            ))}
+
+          <AttributePicker label={t("dlg.questAttr")} value={attribute} onChange={setAttribute} />
+
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-stone-300">{t("dlg.perCheck")}</span>
+              <span className="flex items-center gap-1.5 text-xs text-grit-gold tabular-nums">
+                {t("dlg.xpGain", { xp: xpPerCheck })}
+                {coinAmount > 0 ? <Coin tier={coinTier} size={14} amount={coinAmount} /> : null}
+              </span>
+            </div>
+            <div className="flex gap-1.5">
+              {QUICK_XP.map((x) => (
+                <button
+                  key={x}
+                  type="button"
+                  aria-pressed={xpPerCheck === x}
+                  onClick={() => setXpPerCheck(x)}
+                  className={`flex-1 min-h-10 rounded border text-xs tabular-nums transition-colors ${
+                    xpPerCheck === x
+                      ? "border-grit-gold/70 text-grit-gold bg-grit-gold/10"
+                      : "border-grit-border text-stone-400 hover:text-stone-200"
+                  }`}
+                >
+                  {x} XP
+                </button>
+              ))}
+              <input
+                type="number"
+                inputMode="numeric"
+                min={1}
+                aria-label={t("dlg.xpPerCheckPh")}
+                value={xpPerCheck}
+                onChange={(e) => setXpPerCheck(clampInt(e.target.value, 1, 1000000, 1))}
+                className={`${INPUT} !w-20 text-center`}
+              />
+            </div>
           </div>
 
-          <DialogFooter>
-            <button
-              type="button"
-              onClick={() => {
-                reset();
-                onOpenChange(false);
-              }}
-              className="px-3 py-2 text-xs uppercase tracking-widest text-stone-400 hover:text-stone-200"
-            >
-              {tr("common.cancel")}
-            </button>
-            <button
-              type="submit"
-              className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-grit-gold/15 hover:bg-grit-gold/25 border border-grit-gold/50 text-grit-gold rounded"
-            >
-              {tr("dlg.add")}
-            </button>
-          </DialogFooter>
+          <details className="group rounded border border-grit-border/70 open:pb-3">
+            <summary className="cursor-pointer select-none list-none px-3 py-2.5 text-xs text-stone-400 hover:text-stone-200 flex items-center justify-between">
+              {t("dlg.moreOptions")}
+              <span aria-hidden className="transition-transform group-open:rotate-180">
+                ▾
+              </span>
+            </summary>
+            <div className="flex flex-col gap-4 px-3 pt-1">
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-stone-300">{t("dlg.reward")}</span>
+                  {coinTouched ? (
+                    <button
+                      type="button"
+                      onClick={() => setCoinTouched(false)}
+                      className="text-[11px] text-stone-400 underline underline-offset-2 hover:text-grit-gold"
+                    >
+                      {t("dlg.rewardAuto")}
+                    </button>
+                  ) : null}
+                </div>
+                <div className="flex gap-1.5">
+                  {TIERS.map((tier) => (
+                    <button
+                      key={tier}
+                      type="button"
+                      aria-pressed={coinTier === tier}
+                      aria-label={t(`coin.${tier}` as MessageKey)}
+                      title={t(`coin.${tier}` as MessageKey)}
+                      onClick={() => {
+                        setCoinTier(tier);
+                        setCoinTouched(true);
+                      }}
+                      className={`flex-1 min-h-10 grid place-items-center rounded border transition-colors ${
+                        coinTier === tier
+                          ? "border-grit-gold/70 bg-grit-gold/10"
+                          : "border-grit-border opacity-60 hover:opacity-100"
+                      }`}
+                    >
+                      <Coin tier={tier} size={18} />
+                    </button>
+                  ))}
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    aria-label={t("dlg.coinReward")}
+                    value={coinAmount}
+                    onChange={(e) => {
+                      setCoinAmount(clampInt(e.target.value, 0, 1000000, 0));
+                      setCoinTouched(true);
+                    }}
+                    className={`${INPUT} !w-20 text-center`}
+                  />
+                </div>
+              </div>
+
+              <Field label={t("dlg.tags")}>
+                <input
+                  value={tagsInput}
+                  onChange={(e) => setTagsInput(e.target.value)}
+                  placeholder={t("dlg.tagsPh")}
+                  className={INPUT}
+                />
+              </Field>
+              <div className="-mt-2 flex gap-1 flex-wrap">
+                {TAG_SUGGESTIONS.filter((s) => !tags.includes(s)).map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setTagsInput((cur) => `${cur} ${s}`.trim())}
+                    className="text-[11px] uppercase tracking-wider px-2 py-1 rounded border"
+                    style={tagStyle(s)}
+                  >
+                    + {s}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </details>
+
+          <DialogButtons
+            onCancel={close}
+            cancel={t("common.cancel")}
+            submit={t("dlg.addHabitBtn")}
+            disabled={!name.trim()}
+          />
         </form>
       </DialogContent>
     </Dialog>

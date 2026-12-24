@@ -526,4 +526,7 @@ export const uz: Messages = {
   "apps.perWorkout": "Har mashg‘ulotga +20–80 KUCH XP",
   "apps.keyPh": "Lyfta API kalitini qo‘ying",
   "apps.getKey": "Kalit olish",
+  "dlg.habitName": "Odat nomi",
+  "dlg.perCheck": "Har belgilash beradi",
+  "dlg.addHabitBtn": "Odat qo‘shish",
 };
