@@ -3,7 +3,7 @@ import { clampInt } from "@/lib/num";
 import { grit, useGrit } from "@/lib/grit/store";
 import type { Attribute, CoinTier } from "@/lib/grit/types";
 import { autoCoinReward } from "@/lib/grit/exchange";
-import { parseTags, TAG_SUGGESTIONS, tagStyle } from "@/lib/grit/tags";
+import { parseTags } from "@/lib/grit/tags";
 import { onOpenDialog } from "@/lib/grit/ui-events";
 import { DeadlinePicker } from "./DeadlinePicker";
 import { Coin } from "./Coin";
@@ -74,7 +74,7 @@ export function AddQuestDialog({
         onOpenChange(o);
       }}
     >
-      <DialogContent className="bg-grit-panel border-grit-border sm:max-w-xl max-h-[90dvh] overflow-y-auto">
+      <DialogContent className="bg-grit-panel border-grit-border sm:max-w-md max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-display uppercase tracking-widest text-grit-gold text-sm">
             {t("dlg.newQuest")}
@@ -98,150 +98,144 @@ export function AddQuestDialog({
           }}
           className="flex flex-col gap-4"
         >
-          <Field label={t("dlg.questTitle")}>
-            <input
-              autoFocus
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder={t("dlg.questPh")}
-              className={INPUT}
-            />
-          </Field>
+          <input
+            autoFocus
+            aria-label={t("dlg.questTitle")}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder={t("dlg.questPh")}
+            className={`${INPUT} !min-h-12 !text-base`}
+          />
 
           <AttributePicker label={t("dlg.questAttr")} value={attribute} onChange={setAttribute} />
 
-          <Field label={t("dlg.time")}>
-            <div className="flex flex-wrap gap-1.5">
-              <input
-                type="number"
-                inputMode="numeric"
-                min={1}
-                value={minutes}
-                onChange={(e) => setMinutes(clampInt(e.target.value, 1, 1000000, 1))}
-                placeholder={t("dlg.minutes")}
-                className={`${INPUT} !w-24`}
-              />
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-stone-300">{t("dlg.timeLabel")}</span>
+              <span className="flex items-center gap-1.5 text-xs text-grit-gold tabular-nums">
+                {t("dlg.xpGain", { xp: minutes })}
+                <Coin tier={coinTier} size={14} amount={Math.max(0, coinAmount)} />
+              </span>
+            </div>
+            <div className="flex gap-1.5">
               {QUICK_MINUTES.map((m) => (
                 <button
                   key={m}
                   type="button"
                   aria-pressed={minutes === m}
                   onClick={() => setMinutes(m)}
-                  className={`min-h-10 px-3 rounded border text-xs tabular-nums transition-colors ${
+                  className={`flex-1 min-h-10 rounded border text-xs tabular-nums transition-colors ${
                     minutes === m
                       ? "border-grit-gold/70 text-grit-gold bg-grit-gold/10"
                       : "border-grit-border text-stone-400 hover:text-stone-200"
                   }`}
                 >
-                  {m}
-                </button>
-              ))}
-            </div>
-          </Field>
-
-          <div className="flex flex-col gap-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-stone-300">{t("dlg.reward")}</span>
-              {coinTouched ? (
-                <button
-                  type="button"
-                  onClick={() => setCoinTouched(false)}
-                  className="text-[11px] text-stone-400 underline underline-offset-2 hover:text-grit-gold"
-                >
-                  {t("dlg.rewardAuto")}
-                </button>
-              ) : (
-                <span className="text-[11px] text-stone-500">{t("dlg.rewardAuto")}</span>
-              )}
-            </div>
-            <div className="flex gap-1.5">
-              {TIERS.map((tier) => (
-                <button
-                  key={tier}
-                  type="button"
-                  aria-pressed={coinTier === tier}
-                  onClick={() => {
-                    setCoinTier(tier);
-                    setCoinTouched(true);
-                  }}
-                  className={`flex-1 min-h-10 flex items-center justify-center gap-1.5 rounded border text-xs capitalize transition-colors ${
-                    coinTier === tier
-                      ? "border-grit-gold/70 text-grit-gold bg-grit-gold/10"
-                      : "border-grit-border text-stone-400 hover:text-stone-200"
-                  }`}
-                >
-                  <Coin tier={tier} size={16} />
-                  {t(`coin.${tier}` as MessageKey)}
+                  {m}m
                 </button>
               ))}
               <input
                 type="number"
                 inputMode="numeric"
-                min={0}
-                aria-label={t("dlg.coinReward")}
-                value={coinAmount}
-                onChange={(e) => {
-                  setCoinAmount(clampInt(e.target.value, 0, 1000000, 0));
-                  setCoinTouched(true);
-                }}
+                min={1}
+                aria-label={t("dlg.minutes")}
+                value={minutes}
+                onChange={(e) => setMinutes(clampInt(e.target.value, 1, 1000000, 1))}
+                placeholder={t("dlg.minutes")}
                 className={`${INPUT} !w-20 text-center`}
               />
             </div>
           </div>
 
-          <Field label={t("dlg.tags")}>
-            <input
-              value={tagsInput}
-              onChange={(e) => setTagsInput(e.target.value)}
-              placeholder={t("dlg.tagsPh")}
-              className={INPUT}
-            />
-            <div className="flex gap-1 flex-wrap">
-              {TAG_SUGGESTIONS.filter((s) => !tags.includes(s)).map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => setTagsInput((cur) => `${cur} ${s}`.trim())}
-                  className="text-[11px] uppercase tracking-wider px-2 py-1 rounded border"
-                  style={tagStyle(s)}
-                >
-                  + {s}
-                </button>
-              ))}
-            </div>
-          </Field>
-
-          <div className="grid sm:grid-cols-2 gap-3">
-            {state.goals.length > 0 ? (
+          <details className="group rounded border border-grit-border/70 open:pb-3">
+            <summary className="cursor-pointer select-none list-none px-3 py-2.5 text-xs text-stone-400 hover:text-stone-200 flex items-center justify-between">
+              {t("dlg.moreOptions")}
+              <span aria-hidden className="transition-transform group-open:rotate-180">
+                ▾
+              </span>
+            </summary>
+            <div className="flex flex-col gap-4 px-3 pt-1">
               <div className="flex flex-col gap-1.5">
-                <span className="text-xs font-medium text-stone-300">{t("dlg.goal")}</span>
-                <Select
-                  value={goalId === "" ? "__none__" : goalId}
-                  onValueChange={(v) => setGoalId(v === "__none__" ? "" : v)}
-                >
-                  <SelectTrigger className="min-h-10">
-                    <SelectValue placeholder={t("dlg.noGoal")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="__none__">{t("dlg.noGoal")}</SelectItem>
-                    {state.goals.map((g) => (
-                      <SelectItem key={g.id} value={g.id}>
-                        ↳ {g.title}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-stone-300">{t("dlg.reward")}</span>
+                  {coinTouched ? (
+                    <button
+                      type="button"
+                      onClick={() => setCoinTouched(false)}
+                      className="text-[11px] text-stone-400 underline underline-offset-2 hover:text-grit-gold"
+                    >
+                      {t("dlg.rewardAuto")}
+                    </button>
+                  ) : null}
+                </div>
+                <div className="flex gap-1.5">
+                  {TIERS.map((tier) => (
+                    <button
+                      key={tier}
+                      type="button"
+                      aria-pressed={coinTier === tier}
+                      aria-label={t(`coin.${tier}` as MessageKey)}
+                      title={t(`coin.${tier}` as MessageKey)}
+                      onClick={() => {
+                        setCoinTier(tier);
+                        setCoinTouched(true);
+                      }}
+                      className={`flex-1 min-h-10 grid place-items-center rounded border transition-colors ${
+                        coinTier === tier
+                          ? "border-grit-gold/70 bg-grit-gold/10"
+                          : "border-grit-border opacity-60 hover:opacity-100"
+                      }`}
+                    >
+                      <Coin tier={tier} size={18} />
+                    </button>
+                  ))}
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    aria-label={t("dlg.coinReward")}
+                    value={coinAmount}
+                    onChange={(e) => {
+                      setCoinAmount(clampInt(e.target.value, 0, 1000000, 0));
+                      setCoinTouched(true);
+                    }}
+                    className={`${INPUT} !w-20 text-center`}
+                  />
+                </div>
               </div>
-            ) : null}
-            <div className={state.goals.length > 0 ? "" : "sm:col-span-2"}>
+
+              <Field label={t("dlg.tags")}>
+                <input
+                  value={tagsInput}
+                  onChange={(e) => setTagsInput(e.target.value)}
+                  placeholder={t("dlg.tagsPh")}
+                  className={INPUT}
+                />
+              </Field>
+
+              {state.goals.length > 0 ? (
+                <div className="flex flex-col gap-1.5">
+                  <span className="text-xs font-medium text-stone-300">{t("dlg.goal")}</span>
+                  <Select
+                    value={goalId === "" ? "__none__" : goalId}
+                    onValueChange={(v) => setGoalId(v === "__none__" ? "" : v)}
+                  >
+                    <SelectTrigger className="min-h-10">
+                      <SelectValue placeholder={t("dlg.noGoal")} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__none__">{t("dlg.noGoal")}</SelectItem>
+                      {state.goals.map((g) => (
+                        <SelectItem key={g.id} value={g.id}>
+                          ↳ {g.title}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              ) : null}
               <DeadlinePicker value={dueDate} onChange={setDueDate} />
             </div>
-          </div>
-
-          <p className="flex items-center gap-1.5 text-xs text-stone-300 border-t border-grit-border pt-3">
-            {t("dlg.summary", { xp: minutes })}
-            <Coin tier={coinTier} size={14} amount={Math.max(0, coinAmount)} />
-          </p>
+          </details>
 
           <DialogButtons
             onCancel={close}

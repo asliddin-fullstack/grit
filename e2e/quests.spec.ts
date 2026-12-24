@@ -31,6 +31,7 @@ test.describe("quest log", () => {
     const dialog = page.getByRole("dialog", { name: "Forge New Quest" });
     await dialog.getByPlaceholder("Quest title").fill("Gym session");
     await dialog.getByPlaceholder("Minutes").fill("45");
+    await dialog.getByText("More options").click();
     await dialog.getByLabel("Tags").fill("health");
     await dialog.getByRole("button", { name: "Add quest" }).click();
     await expect(dialog).toBeHidden();

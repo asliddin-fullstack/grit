@@ -519,4 +519,11 @@ export const uz: Messages = {
   "apps.err.unavailable":
     "Lyfta bilan bogʻlanib boʻlmadi. Internetni tekshirib, qayta urinib koʻring.",
   "apps.connectedToast": "Lyfta ulandi. Endi yangi mashgʻulotlar Kuch XP beradi.",
+  "dlg.timeLabel": "Vaqt",
+  "dlg.xpGain": "+{xp} XP",
+  "dlg.moreOptions": "Qo‘shimcha sozlamalar",
+  "apps.auto": "O‘zi sinxronlanadi",
+  "apps.perWorkout": "Har mashg‘ulotga +20–80 KUCH XP",
+  "apps.keyPh": "Lyfta API kalitini qo‘ying",
+  "apps.getKey": "Kalit olish",
 };

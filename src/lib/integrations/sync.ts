@@ -4,7 +4,7 @@ import type { IntegrationId } from "@/lib/grit/types";
 import { tNow } from "@/lib/i18n";
 import { fetchLyftaWorkouts, type LyftaResult } from "./lyfta";
 
-const EVERY_MS = 15 * 60_000;
+const EVERY_MS = 5 * 60_000;
 let running: Promise<LyftaResult | null> | null = null;
 let timer: ReturnType<typeof setInterval> | null = null;
 
@@ -38,14 +38,17 @@ export function syncIntegrations(opts: { announce?: boolean } = {}): Promise<Lyf
   return running;
 }
 
-/** Sync now and every 15 minutes while the app is open (and when the tab comes back). */
+/** Sync now, every 5 minutes while the app is open, and whenever it comes back into view or online. */
 export function startIntegrationSync() {
   if (timer || typeof window === "undefined") return;
   void syncIntegrations();
   timer = setInterval(() => void syncIntegrations(), EVERY_MS);
-  document.addEventListener("visibilitychange", () => {
+  const wake = () => {
     if (document.visibilityState === "visible") void syncIntegrations();
-  });
+  };
+  document.addEventListener("visibilitychange", wake);
+  window.addEventListener("focus", wake);
+  window.addEventListener("online", wake);
 }
 
 /** Check a key against the app before saving it. */

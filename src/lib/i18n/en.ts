@@ -517,4 +517,11 @@ export const en = {
   "apps.err.rate-limit": "Lyfta is busy right now. Try again in a minute.",
   "apps.err.unavailable": "Couldn't reach Lyfta. Check your connection and try again.",
   "apps.connectedToast": "Lyfta connected. New workouts will now earn Strength XP.",
+  "dlg.timeLabel": "Time",
+  "dlg.xpGain": "+{xp} XP",
+  "dlg.moreOptions": "More options",
+  "apps.auto": "Syncs on its own",
+  "apps.perWorkout": "+20–80 STR XP per workout",
+  "apps.keyPh": "Paste your Lyfta API key",
+  "apps.getKey": "Get a key",
 } satisfies Record<string, Message>;

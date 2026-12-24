@@ -543,4 +543,11 @@ export const ru: Messages = {
   "apps.err.rate-limit": "Lyfta сейчас перегружен. Попробуйте через минуту.",
   "apps.err.unavailable": "Не удалось связаться с Lyfta. Проверьте интернет и попробуйте снова.",
   "apps.connectedToast": "Lyfta подключён. Новые тренировки будут приносить XP силы.",
+  "dlg.timeLabel": "Время",
+  "dlg.xpGain": "+{xp} XP",
+  "dlg.moreOptions": "Ещё настройки",
+  "apps.auto": "Синхронизируется сам",
+  "apps.perWorkout": "+20–80 XP СИЛ за тренировку",
+  "apps.keyPh": "Вставьте API-ключ Lyfta",
+  "apps.getKey": "Получить ключ",
 };

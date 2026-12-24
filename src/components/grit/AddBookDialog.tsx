@@ -5,6 +5,7 @@ import { onOpenDialog } from "@/lib/grit/ui-events";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { clampInt } from "@/lib/num";
 import { isSafeUrl } from "@/lib/url";
+import defaultBook from "@/assets/default-book.png";
 import { useT } from "@/lib/i18n/react";
 import { AttributePicker, DialogButtons, Field, INPUT } from "./FormBits";
 
@@ -78,10 +79,10 @@ export function AddBookDialog({
           className="flex flex-col gap-4"
         >
           <div className="flex gap-4">
-            {/* Cover preview: the image once a working address is pasted, otherwise a plain spine. */}
+            {/* Cover preview: the image once a working address is pasted, otherwise the default book picture. */}
             <div
               aria-hidden
-              className="hidden sm:grid shrink-0 w-24 h-36 rounded border border-grit-border bg-grit-bg overflow-hidden place-items-center text-center p-2 shadow-lg"
+              className="hidden sm:block shrink-0 w-24 h-36 rounded border border-grit-border bg-grit-bg overflow-hidden shadow-lg"
             >
               {showCover ? (
                 <img
@@ -91,9 +92,7 @@ export function AddBookDialog({
                   onError={() => setCoverBroken(true)}
                 />
               ) : (
-                <span className="font-display text-xs leading-snug text-grit-gold/80 break-words line-clamp-5">
-                  {title.trim() || "📖"}
-                </span>
+                <img src={defaultBook} alt="" className="size-full object-cover" />
               )}
             </div>
             <div className="flex-1 min-w-0 flex flex-col gap-3">

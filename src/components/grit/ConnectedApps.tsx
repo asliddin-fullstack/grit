@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Dumbbell, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { grit, useGrit } from "@/lib/grit/store";
 import { syncIntegrations, testKey } from "@/lib/integrations/sync";
@@ -44,116 +45,99 @@ export function ConnectedApps() {
     setBusy(null);
   }
 
-  const since = link
-    ? new Date(`${link.since}T12:00:00`).toLocaleDateString(dateLocale(lang), {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
+  const lastSync = link?.lastSyncAt
+    ? new Date(link.lastSyncAt).toLocaleTimeString(dateLocale(lang), {
+        hour: "2-digit",
+        minute: "2-digit",
       })
-    : "";
+    : null;
 
   return (
-    <div className="flex flex-col gap-5">
-      <p className="text-sm text-stone-300">{t("apps.intro")}</p>
-
-      <section className="rounded-lg border border-grit-border bg-grit-bg/40 p-4 flex flex-col gap-4">
-        <div className="flex items-center gap-3">
-          <span
-            aria-hidden
-            className="size-10 shrink-0 rounded-lg bg-grit-gold/15 border border-grit-gold/40 grid place-items-center text-lg"
-          >
-            🏋️
-          </span>
-          <div className="flex-1 min-w-0">
-            <h4 className="font-display text-base text-white">{t("apps.lyfta")}</h4>
-            <p className="text-xs text-stone-400">{t("apps.lyftaDesc")}</p>
-          </div>
-          <span
-            className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] border ${
-              link ? "border-emerald-500/50 text-emerald-400" : "border-grit-border text-stone-400"
-            }`}
-          >
-            {link ? t("apps.connected") : t("apps.notConnected")}
-          </span>
-        </div>
-
-        {link ? (
-          <>
-            <p className="text-xs text-stone-300">{t("apps.rule", { date: since })}</p>
+    <section className="rounded-lg border border-grit-border bg-grit-bg/40 p-4 flex flex-col gap-4">
+      <div className="flex items-center gap-3">
+        <span
+          aria-hidden
+          className="size-11 shrink-0 rounded-xl bg-gradient-to-br from-grit-gold/25 to-grit-gold/5 border border-grit-gold/40 grid place-items-center text-grit-gold"
+        >
+          <Dumbbell className="size-5" />
+        </span>
+        <div className="flex-1 min-w-0">
+          <h4 className="font-display text-base text-white leading-tight">{t("apps.lyfta")}</h4>
+          {link ? (
+            <p className="flex items-center gap-1.5 text-xs text-stone-400 truncate">
+              <span aria-hidden className="size-1.5 rounded-full bg-emerald-400 shrink-0" />
+              <span className="sr-only">{t("apps.connected")}. </span>
+              {t("apps.auto")} · {t("apps.stats", { n: link.count })}
+              {lastSync ? ` · ${lastSync}` : ""}
+            </p>
+          ) : (
             <p className="text-xs text-stone-400">
-              {t("apps.stats", { n: link.count })}
-              {link.lastSyncAt
-                ? ` · ${t("apps.lastSync", {
-                    time: new Date(link.lastSyncAt).toLocaleTimeString(dateLocale(lang), {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    }),
-                  })}`
-                : ""}
+              {t("apps.lyftaDesc")} · {t("apps.notConnected")}
             </p>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={syncNow}
-                disabled={busy !== null}
-                className="min-h-10 px-4 text-xs uppercase tracking-widest font-display border border-grit-gold/50 text-grit-gold rounded hover:bg-grit-gold/10 disabled:opacity-50"
-              >
-                {busy === "sync" ? t("apps.syncing") : t("apps.syncNow")}
-              </button>
-              <button
-                type="button"
-                onClick={() => grit.setIntegration("lyfta", null)}
-                className="min-h-10 px-4 text-xs uppercase tracking-widest border border-grit-border text-stone-300 rounded hover:text-red-400 hover:border-red-900/60"
-              >
-                {t("apps.disconnect")}
-              </button>
-            </div>
-          </>
-        ) : (
-          <form
-            className="flex flex-col gap-3"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void connect();
-            }}
-          >
-            <p className="text-xs text-stone-300">
-              {t("apps.howTo")}{" "}
-              <a
-                href={LYFTA_API_PAGE}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-grit-gold underline underline-offset-2"
-              >
-                {t("apps.openPage")} ↗
-              </a>
-            </p>
-            <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium text-stone-300">{t("apps.keyLabel")}</span>
-              <div className="flex gap-2">
-                <input
-                  type="password"
-                  autoComplete="off"
-                  spellCheck={false}
-                  value={key}
-                  onChange={(e) => setKey(e.target.value)}
-                  className={INPUT}
-                />
-                <button
-                  type="submit"
-                  disabled={!key.trim() || busy !== null}
-                  className="shrink-0 min-h-10 px-4 text-xs uppercase tracking-widest font-display bg-grit-gold/15 border border-grit-gold/50 text-grit-gold rounded hover:bg-grit-gold/25 disabled:opacity-40"
-                >
-                  {busy === "connect" ? t("apps.checking") : t("apps.connect")}
-                </button>
-              </div>
-            </label>
-            <p className="text-[11px] text-stone-500">{t("apps.keyNote")}</p>
-          </form>
-        )}
-      </section>
+          )}
+        </div>
+        {link ? (
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={syncNow}
+              disabled={busy !== null}
+              aria-label={t("apps.syncNow")}
+              title={t("apps.syncNow")}
+              className="size-9 grid place-items-center rounded text-stone-400 hover:text-grit-gold hover:bg-grit-gold/10 disabled:opacity-50"
+            >
+              <RefreshCw className={`size-4 ${busy === "sync" ? "animate-spin" : ""}`} />
+            </button>
+            <button
+              type="button"
+              onClick={() => grit.setIntegration("lyfta", null)}
+              className="h-9 px-2.5 text-xs text-stone-400 rounded hover:text-red-400 hover:bg-red-950/30"
+            >
+              {t("apps.disconnect")}
+            </button>
+          </div>
+        ) : null}
+      </div>
 
-      <p className="text-xs text-stone-500">{t("apps.more")}</p>
-    </div>
+      {link ? (
+        <p className="text-xs text-grit-gold/90">{t("apps.perWorkout")}</p>
+      ) : (
+        <form
+          className="flex flex-col gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void connect();
+          }}
+        >
+          <div className="flex gap-2">
+            <input
+              type="password"
+              autoComplete="off"
+              spellCheck={false}
+              aria-label={t("apps.keyLabel")}
+              placeholder={t("apps.keyPh")}
+              value={key}
+              onChange={(e) => setKey(e.target.value)}
+              className={INPUT}
+            />
+            <button
+              type="submit"
+              disabled={!key.trim() || busy !== null}
+              className="shrink-0 min-h-10 px-4 text-xs uppercase tracking-widest font-display bg-grit-gold/15 border border-grit-gold/50 text-grit-gold rounded hover:bg-grit-gold/25 disabled:opacity-40"
+            >
+              {busy === "connect" ? t("apps.checking") : t("apps.connect")}
+            </button>
+          </div>
+          <a
+            href={LYFTA_API_PAGE}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="self-start text-xs text-stone-400 hover:text-grit-gold underline underline-offset-2"
+          >
+            {t("apps.getKey")} ↗
+          </a>
+        </form>
+      )}
+    </section>
   );
 }

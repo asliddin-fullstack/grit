@@ -122,7 +122,7 @@ test("the connected apps tab asks for a Lyfta key before connecting", async ({
   await expect(connect).toBeDisabled();
   await dialog.getByLabel("API key").fill("abc123");
   await expect(connect).toBeEnabled();
-  await expect(dialog.getByRole("link", { name: /Open Lyfta API page/ })).toHaveAttribute(
+  await expect(dialog.getByRole("link", { name: /Get a key/ })).toHaveAttribute(
     "href",
     "https://my.lyfta.app/community/api",
   );
