@@ -20,11 +20,15 @@ quest you finish and page you read levels up a real-world hero.
 - **Habits** with streaks, a weekly strip and a year-long consistency heatmap.
 - **Quests** (one-off tasks) with deadlines, plus long-term goals.
 - **A hero with five attributes** (Strength, Agility, Intellect, Vitality, Charisma). Every
-  habit and quest trains one, shown as a radar chart on the dashboard.
+  habit and quest trains one. The dashboard shows them as an interactive 3D hologram: each
+  attribute is a satellite orbiting a core, a higher level means a wider orbit, and you can
+  drag it to turn and tilt it. New XP and level-ups play out live on it.
 - **Ranks, levels and 60+ trophies** that unlock automatically.
 - **A coin economy**: earn bronze, silver and gold, exchange them, and spend them in a shop of
   rewards you define yourself ("Movie night: 3 silver").
 - **Library** for tracking books page by page, and a **focus timer**.
+- **Connected apps**: link [Lyfta](https://lyfta.app) with your API key, and finished workouts
+  turn into Strength XP automatically (synced every few minutes and whenever you come back).
 - **Daily reminders** as push notifications, even when the app is closed. It **installs** like
   an app on phones and desktops (PWA).
 - **English, Russian and Uzbek**, plus 8 themes (5 dark, 3 light) and 4 font pairings.
@@ -46,6 +50,7 @@ quest you finish and page you read levels up a real-world hero.
 | -------- | ------------------------------------------------------------------------------ |
 | Frontend | React 19, TypeScript (strict), TanStack Start + Router, Tailwind CSS 4         |
 | UI       | Radix primitives (dialogs, selects), dnd-kit (drag to reorder), sonner         |
+| 3D       | three.js with bloom, loaded on demand so the first page stays light            |
 | Backend  | Supabase: Postgres with row-level security, Auth (Google, magic link), Storage |
 | Hosting  | Cloudflare Workers (SSR at the edge, built with Vite + Nitro), cron trigger    |
 | Testing  | Vitest (unit), Playwright (end-to-end against a mocked Supabase)               |
@@ -98,7 +103,13 @@ flowchart LR
   key, the typecheck fails. Plurals use `Intl.PluralRules`, and no machine translation runs at
   runtime.
 - **Accessibility.** The app works by keyboard, dialogs are labelled, and charts have
-  screen-reader labels and hover/focus tooltips.
+  screen-reader labels and hover/focus tooltips. The 3D hologram honours "reduce motion" and
+  falls back to a flat chart where WebGL is missing.
+- **Third-party keys stay private.** The Lyfta key is stored in the user's own row (protected
+  by RLS) and is only forwarded, by a server function, to the fixed Lyfta host. Nothing is
+  kept on the server.
+- **The hologram is cheap to run.** It renders at about 30 fps, pauses when it's scrolled off
+  screen, and three.js ships as a separate chunk that only the dashboard loads.
 
 ## Testing
 
@@ -146,9 +157,10 @@ step in **[docs/DEPLOY.md](docs/DEPLOY.md)**.
 ```
 src/
   routes/               file-based routes; everything under _authenticated/ needs sign-in
-  components/grit/     app components (dialogs, rail, charts, cards)
+  components/grit/     app components (dialogs, rail, charts, cards, 3D attribute HUD)
   lib/grit/            game state, economy, rollovers, trophies, cloud sync
   lib/i18n/             typed en / ru / uz dictionaries
+  lib/integrations/     connected apps (Lyfta) and their background sync
   lib/push.ts           reminder subscription on the device
   push-cron.ts          Worker cron: sends due reminders
 supabase/migrations/    schema, RLS policies, RPCs
