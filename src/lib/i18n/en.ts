@@ -527,4 +527,8 @@ export const en = {
   "dlg.habitName": "Habit name",
   "dlg.perCheck": "Each check-in gives",
   "dlg.addHabitBtn": "Add habit",
+  "hud.live": "Live",
+  "hud.power": "Power",
+  "hud.sub": "XP {pct}%",
+  "hud.detail": "{attr} · {pct}% → LV {n}",
 } satisfies Record<string, Message>;

@@ -8,7 +8,7 @@ import { useHabitToggle } from "@/components/grit/useHabitToggle";
 import { useT } from "@/lib/i18n/react";
 import { isImageSrc } from "@/lib/grit/images";
 import { levelProgress, rankForLevel, totalXp } from "@/lib/grit/leveling";
-import { StatStar } from "@/components/grit/StatStar";
+import { AttributeHud } from "@/components/grit/AttributeHud";
 import { CoinPurse } from "@/components/grit/CoinPurse";
 import { GoalsPanel } from "@/components/grit/GoalsPanel";
 import { QuestCard } from "@/components/grit/QuestCard";
@@ -97,7 +97,10 @@ function Dashboard() {
             </div>
           </div>
         </div>
-        <StatStar hero={state.hero} className="w-64 shrink-0 self-center px-10 -my-2 lg:-my-6" />
+        <AttributeHud
+          hero={state.hero}
+          className="w-full max-w-[460px] lg:w-[420px] shrink-0 self-center -my-2"
+        />
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">

@@ -23,6 +23,8 @@ export default defineConfig({
     viewport: { width: 1280, height: 900 },
     trace: "retain-on-failure",
     acceptDownloads: true,
+    // The HUD bloom renders on the CPU in headless runs; reduced motion keeps it to one frame.
+    reducedMotion: "reduce",
   },
   webServer: {
     command: `npx vite dev --port ${E2E_PORT} --strictPort`,

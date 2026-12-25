@@ -65,6 +65,13 @@ export default defineConfig(({ command, mode }) => {
         "react-dom/client",
         "react/jsx-runtime",
         "react/jsx-dev-runtime",
+        // Loaded lazily by the attribute HUD; pre-bundled so dev does not reload the page.
+        "three",
+        "three/examples/jsm/postprocessing/EffectComposer.js",
+        "three/examples/jsm/postprocessing/RenderPass.js",
+        "three/examples/jsm/postprocessing/UnrealBloomPass.js",
+        "three/examples/jsm/postprocessing/OutputPass.js",
+        "three/examples/jsm/renderers/CSS2DRenderer.js",
       ],
     },
     server: { port: 8080 },

@@ -553,4 +553,8 @@ export const ru: Messages = {
   "dlg.habitName": "Название привычки",
   "dlg.perCheck": "Каждая отметка даёт",
   "dlg.addHabitBtn": "Добавить привычку",
+  "hud.live": "В сети",
+  "hud.power": "Сила",
+  "hud.sub": "Опыт {pct}%",
+  "hud.detail": "{attr} · {pct}% → ур. {n}",
 };
