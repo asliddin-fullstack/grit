@@ -29,8 +29,8 @@ function themeColors() {
 }
 
 /**
- * The hero's five attributes as a holographic HUD (three.js, loaded on demand). Drag to turn it,
- * hover or tap a readout to lock on. When XP or a level comes in, that readout glitches and a
+ * The hero's five attributes as a holographic HUD (three.js, loaded on demand). Drag to turn and tilt
+ * it, hover or tap a readout to lock on. When XP or a level comes in, that readout glitches and a
  * shockwave marks the level-up. Falls back to the flat StatStar where WebGL is missing.
  */
 export function AttributeHud({ hero, className = "" }: { hero: Hero; className?: string }) {
@@ -52,7 +52,6 @@ export function AttributeHud({ hero, className = "" }: { hero: Hero; className?:
         level: s.level,
         pct: s.pct,
         color: color(s.attr),
-        sub: t("hud.sub", { pct }),
         detail: t("hud.detail", { attr: meta.full, pct, n: s.level + 1 }),
         aria: t("stats.point", { attr: meta.full, n: s.level, into: s.into, need: s.need }),
       };
@@ -77,8 +76,6 @@ export function AttributeHud({ hero, className = "" }: { hero: Hero; className?:
           map(s, c.attr),
           sc,
           {
-            title: `Grit // ${t("stats.label")}`,
-            live: t("hud.live"),
             power: t("hud.power"),
             levelUp: t("levelUp.title"),
           },
@@ -124,7 +121,7 @@ export function AttributeHud({ hero, className = "" }: { hero: Hero; className?:
       aria-label={t("stats.label")}
       className={`relative overflow-hidden select-none ${className}`}
       style={{
-        aspectRatio: "540 / 420",
+        aspectRatio: "460 / 360",
         maskImage: EDGE,
         WebkitMaskImage: EDGE,
         maskComposite: "intersect",

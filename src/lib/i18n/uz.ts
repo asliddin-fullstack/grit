@@ -529,8 +529,6 @@ export const uz: Messages = {
   "dlg.habitName": "Odat nomi",
   "dlg.perCheck": "Har belgilash beradi",
   "dlg.addHabitBtn": "Odat qo‘shish",
-  "hud.live": "Jonli",
   "hud.power": "Quvvat",
-  "hud.sub": "XP {pct}%",
   "hud.detail": "{attr} · {pct}% → {n}-daraja",
 };

@@ -1,7 +1,9 @@
 /**
- * The holographic attribute HUD: a three.js scene of glowing lines (projector rings, a radar
- * grid, a scanning sweep) with the hero's five attributes as a lit shape and a readout panel per
- * attribute. Loaded lazily by AttributeHud so three.js stays out of the main bundle.
+ * The holographic attribute HUD, "orbital core" style: a wireframe core on a projector disc with
+ * one tilted orbit per attribute. Each attribute is a glowing satellite; a higher level means a
+ * wider orbit, and the coloured arc trailing it is the XP toward the next level. Readouts sit in
+ * two side columns, tied to their satellites by leader lines. Loaded lazily by AttributeHud so
+ * three.js stays out of the main bundle.
  */
 import * as THREE from "three";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
@@ -16,8 +18,6 @@ export interface SceneStat {
   pct: number;
   /** Hex colour of the attribute. */
   color: string;
-  /** Line under the bar, e.g. "XP 62%". */
-  sub: string;
   /** Line shown while the readout is locked on, e.g. "STRENGTH · 62% → LV 9". */
   detail: string;
   /** Full sentence for screen readers. */
@@ -25,8 +25,6 @@ export interface SceneStat {
 }
 
 export interface SceneText {
-  title: string;
-  live: string;
   power: string;
   levelUp: string;
 }
@@ -41,32 +39,35 @@ export interface HudHandle {
   dispose(): void;
 }
 
-const W = 540;
-const H = 420;
-const R = 100;
-const SH = 18;
+const W = 460;
+const H = 360;
+/** Readout order in the two side columns (indexes into the attribute list). */
+const LEFT = [3, 4, 0];
+const RIGHT = [2, 1];
+const PITCH_MIN = -0.35;
+const PITCH_MAX = 0.6;
 
 const CSS = `
-.gh-stage{position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform-origin:0 0;cursor:grab;touch-action:pan-y;user-select:none}
+.gh-stage{position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform-origin:0 0;cursor:grab;touch-action:none;user-select:none}
 .gh-stage:active{cursor:grabbing}
 .gh-stage canvas{display:block}
 .gh-scan,.gh-vig{position:absolute;inset:0;pointer-events:none;z-index:3}
-.gh-scan{background:repeating-linear-gradient(to bottom,rgba(0,0,0,.14) 0 1px,transparent 1px 3px)}
+.gh-scan{background:repeating-linear-gradient(to bottom,rgba(0,0,0,.12) 0 1px,transparent 1px 3px)}
 .gh-vig{background:radial-gradient(ellipse at center,transparent 55%,var(--grit-bg) 100%)}
-.gh-hud{position:absolute;z-index:4;pointer-events:none;font:11px "Share Tech Mono",ui-monospace,monospace;color:var(--gh);letter-spacing:.14em;text-shadow:0 0 6px var(--gh);opacity:.8;text-transform:uppercase}
-.gh-tl{top:14px;left:16px}.gh-tr{top:14px;right:16px}.gh-bl{bottom:14px;left:16px;opacity:.45}
-.gh-blink{animation:gh-blink 1.2s steps(2) infinite}
-@keyframes gh-blink{50%{opacity:.2}}
-.gh-ro{position:relative;display:block;pointer-events:auto;text-align:left;padding:0;border:0;background:none;cursor:pointer;opacity:0;transition:opacity .3s;font:inherit;color:inherit}
-.gh-ro:focus-visible{outline:2px solid var(--gh);outline-offset:6px}
-.gh-box{display:block;font-family:"Share Tech Mono",ui-monospace,monospace;color:var(--gh);min-width:112px;padding:7px 10px 8px;background:linear-gradient(90deg,color-mix(in srgb,var(--gh) 14%,transparent),color-mix(in srgb,var(--gh) 2%,transparent));border-left:2px solid var(--gh);clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%);transition:background .15s}
-.gh-hd{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
-.gh-k{font-size:13px;letter-spacing:.2em}
-.gh-lv{font-size:22px;color:#fff;text-shadow:0 0 10px var(--gh)}
-.gh-bar{display:block;height:3px;background:color-mix(in srgb,var(--gh) 18%,transparent);margin-top:5px}
+.gh-col{position:absolute;top:0;bottom:0;z-index:5;display:flex;flex-direction:column;justify-content:center;gap:10px;pointer-events:none}
+.gh-col.l{left:6px;align-items:flex-start}.gh-col.r{right:6px;align-items:flex-end}
+.gh-ro{position:relative;display:block;text-align:left;padding:0;border:0;background:none;cursor:pointer;opacity:0;transition:opacity .3s;font:inherit;color:inherit;pointer-events:auto}
+.gh-ro:focus-visible{outline:2px solid var(--gh);outline-offset:5px}
+.gh-box{display:block;font-family:"Share Tech Mono",ui-monospace,monospace;color:var(--gh);min-width:68px;padding:4px 8px 5px;background:linear-gradient(90deg,color-mix(in srgb,var(--gh) 14%,transparent),color-mix(in srgb,var(--gh) 2%,transparent));border-left:2px solid var(--gh);clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%);transition:background .15s}
+.gh-ro.right .gh-box{border-left:0;border-right:2px solid var(--gh);clip-path:polygon(8px 0,100% 0,100% 100%,0 100%,0 8px);background:linear-gradient(270deg,color-mix(in srgb,var(--gh) 14%,transparent),color-mix(in srgb,var(--gh) 2%,transparent))}
+.gh-hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.gh-k{font-size:12px;letter-spacing:.16em}
+.gh-lv{font-size:20px;line-height:1;color:#fff;text-shadow:0 0 10px var(--gh)}
+.gh-bar{display:block;height:3px;background:color-mix(in srgb,var(--gh) 18%,transparent);margin-top:4px}
 .gh-bar i{display:block;height:100%;transition:width .5s}
-.gh-sub{display:block;text-transform:uppercase;font-size:12px;opacity:.7;margin-top:4px;letter-spacing:.1em;white-space:nowrap}
-.gh-lock{position:absolute;inset:-7px;opacity:0;transform:scale(1.3);transition:opacity .18s,transform .18s;pointer-events:none;--c:var(--gh);
+.gh-sub{display:block;font-size:11px;opacity:.75;letter-spacing:.08em;white-space:nowrap;text-transform:uppercase;display:none;margin-top:4px}
+.gh-ro.on .gh-sub{display:block}
+.gh-lock{position:absolute;inset:-6px;opacity:0;transform:scale(1.3);transition:opacity .18s,transform .18s;pointer-events:none;--c:var(--gh);
 background:linear-gradient(var(--c),var(--c)) 0 0/10px 1px,linear-gradient(var(--c),var(--c)) 0 0/1px 10px,linear-gradient(var(--c),var(--c)) 100% 0/10px 1px,linear-gradient(var(--c),var(--c)) 100% 0/1px 10px,linear-gradient(var(--c),var(--c)) 0 100%/10px 1px,linear-gradient(var(--c),var(--c)) 0 100%/1px 10px,linear-gradient(var(--c),var(--c)) 100% 100%/10px 1px,linear-gradient(var(--c),var(--c)) 100% 100%/1px 10px;background-repeat:no-repeat;filter:drop-shadow(0 0 4px var(--gh))}
 .gh-ro.on .gh-box{background:linear-gradient(90deg,color-mix(in srgb,var(--gh) 28%,transparent),color-mix(in srgb,var(--gh) 6%,transparent))}
 .gh-ro.on .gh-lock{opacity:1;transform:scale(1)}
@@ -74,12 +75,11 @@ background:linear-gradient(var(--c),var(--c)) 0 0/10px 1px,linear-gradient(var(-
 @keyframes gh-glitch{20%{transform:translate(-3px,1px) skewX(10deg);filter:hue-rotate(60deg)}40%{transform:translate(3px,-1px);opacity:.5}60%{transform:translate(-1px,0) skewX(-8deg)}80%{transform:translate(1px,1px);opacity:.8}}
 .gh-core{pointer-events:none;text-align:center;font-family:"Share Tech Mono",ui-monospace,monospace;color:var(--gh);opacity:0;transition:opacity .4s;text-transform:uppercase}
 .gh-core small{display:block;font-size:11px;letter-spacing:.3em;opacity:.7}
-.gh-core b{display:block;font-size:32px;font-weight:400;color:#fff;text-shadow:0 0 14px var(--gh)}
-.gh-pop{pointer-events:none;font:15px "Share Tech Mono",ui-monospace,monospace;letter-spacing:.2em;color:#fff;text-shadow:0 0 10px var(--gh),0 0 20px var(--gh);white-space:nowrap;text-transform:uppercase}
+.gh-core b{display:block;font-size:30px;font-weight:400;line-height:1.1;color:#fff;text-shadow:0 0 14px var(--gh)}
+.gh-pop{pointer-events:none;font:14px "Share Tech Mono",ui-monospace,monospace;letter-spacing:.2em;color:#fff;text-shadow:0 0 10px var(--gh),0 0 20px var(--gh);white-space:nowrap;text-transform:uppercase}
+.gh-leaders{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:visible}
 `;
 
-const ang = (i: number) => -Math.PI / 2 + (i * 2 * Math.PI) / 5;
-const dirOf = (i: number) => new THREE.Vector3(Math.cos(ang(i)), 0, -Math.sin(ang(i)));
 const circle = (r: number, y: number, n = 128, a0 = 0, len = Math.PI * 2) =>
   Array.from({ length: n + 1 }, (_, k) => {
     const a = a0 + (k / n) * len;
@@ -115,11 +115,7 @@ export function createHud(
   const stage = document.createElement("div");
   stage.className = "gh-stage";
   stage.style.setProperty("--gh", opts.holo);
-  stage.innerHTML = `<div class="gh-hud gh-tl"></div><div class="gh-hud gh-tr"><span class="gh-blink">●</span> <span></span></div>
-    <div class="gh-hud gh-bl">SYS 0x0000</div><div class="gh-scan"></div><div class="gh-vig"></div>`;
-  (stage.querySelector(".gh-tl") as HTMLElement).textContent = text.title;
-  (stage.querySelector(".gh-tr span:last-child") as HTMLElement).textContent = text.live;
-  const coords = stage.querySelector(".gh-bl") as HTMLElement;
+  stage.innerHTML = `<div class="gh-scan"></div><div class="gh-vig"></div>`;
 
   // Throws when WebGL is unavailable; nothing is attached yet, so the caller can fall back.
   const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -137,8 +133,10 @@ export function createHud(
   });
   stage.appendChild(labels.domElement);
 
+  let fitScale = 1;
   const fit = () => {
-    stage.style.transform = `scale(${host.clientWidth / W})`;
+    fitScale = host.clientWidth / W || 1;
+    stage.style.transform = `scale(${fitScale})`;
   };
   const ro = new ResizeObserver(fit);
   ro.observe(host);
@@ -148,24 +146,29 @@ export function createHud(
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(opts.bg);
   const camera = new THREE.PerspectiveCamera(32, W / H, 1, 3000);
-  camera.position.set(0, 300, 500);
-  camera.lookAt(0, 34, 0);
+  camera.position.set(0, 140, 430);
+  camera.lookAt(0, 52, 0);
+  // The rig turns (yaw) and tilts (pitch) about the core's height, so dragging pivots on the core.
   const rig = new THREE.Group();
+  rig.position.y = 40;
+  const inner = new THREE.Group();
+  inner.position.y = -40;
+  rig.add(inner);
   scene.add(rig);
 
   const mats: GlowMat[] = [];
   const base = new Map<GlowMat, number>();
+  const glow = () => ({
+    color: HOLO,
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
   function lineMat(opacity: number, dashed = false): GlowMat {
-    const common = {
-      color: HOLO,
-      transparent: true,
-      opacity,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    };
     const m = dashed
-      ? new THREE.LineDashedMaterial({ ...common, dashSize: 3, gapSize: 4 })
-      : new THREE.LineBasicMaterial(common);
+      ? new THREE.LineDashedMaterial({ ...glow(), opacity, dashSize: 3, gapSize: 4 })
+      : new THREE.LineBasicMaterial({ ...glow(), opacity });
     mats.push(m);
     base.set(m, opacity);
     return m;
@@ -179,7 +182,7 @@ export function createHud(
       delay = 0,
       dur = 0.8,
       segments = false,
-      parent = rig as THREE.Object3D,
+      parent = inner as THREE.Object3D,
     }: { delay?: number; dur?: number; segments?: boolean; parent?: THREE.Object3D } = {},
   ) {
     const geo = new THREE.BufferGeometry().setFromPoints(points);
@@ -189,165 +192,11 @@ export function createHud(
     draws.push({ obj, n: points.length, delay, dur });
     return obj;
   }
-  const group = () => {
+  const group = (parent: THREE.Object3D = inner) => {
     const g = new THREE.Group();
-    rig.add(g);
+    parent.add(g);
     return g;
   };
-
-  // projector base: rings, ticks, turning arc segments
-  addLine(circle(R + 34, 0), lineMat(0.7), { delay: 0, dur: 1 });
-  addLine(circle(R + 30, 0), lineMat(0.25), { delay: 0.1, dur: 1 });
-  const ticks: THREE.Vector3[] = [];
-  for (let k = 0; k < 90; k++) {
-    const a = (k / 90) * Math.PI * 2;
-    const r0 = R + 38;
-    const r1 = r0 + (k % 9 === 0 ? 9 : 3.5);
-    ticks.push(
-      new THREE.Vector3(Math.cos(a) * r0, 0, Math.sin(a) * r0),
-      new THREE.Vector3(Math.cos(a) * r1, 0, Math.sin(a) * r1),
-    );
-  }
-  const tickRing = group();
-  addLine(ticks, lineMat(0.55), { delay: 0.2, dur: 1, segments: true, parent: tickRing });
-  const arcs = group();
-  for (let k = 0; k < 3; k++)
-    addLine(circle(R + 20, 0.5, 40, (k * Math.PI * 2) / 3, 1.3), lineMat(0.9), {
-      delay: 0.35,
-      dur: 0.7,
-      parent: arcs,
-    });
-  const arcs2 = group();
-  for (let k = 0; k < 6; k++)
-    addLine(circle(R + 46, 0, 12, (k * Math.PI) / 3, 0.32), lineMat(0.6), {
-      delay: 0.45,
-      dur: 0.6,
-      parent: arcs2,
-    });
-
-  // radar grid
-  for (const f of [0.25, 0.5, 0.75, 1])
-    addLine(
-      [0, 1, 2, 3, 4, 0].map((i) =>
-        dirOf(i)
-          .multiplyScalar(R * f)
-          .setY(0.3),
-      ),
-      lineMat(f === 1 ? 0.55 : 0.22, f !== 1),
-      { delay: 0.5 + f * 0.3, dur: 0.6 },
-    );
-  for (let i = 0; i < 5; i++)
-    addLine([new THREE.Vector3(0, 0.3, 0), dirOf(i).multiplyScalar(R).setY(0.3)], lineMat(0.25), {
-      delay: 0.7,
-      dur: 0.5,
-    });
-
-  // layers that fade in: dot lattice, sweep, fill, walls
-  const fades: { m: GlowMat; base: number }[] = [];
-  const glow = () => ({
-    color: HOLO,
-    transparent: true,
-    opacity: 0,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-  });
-  const dots: number[] = [];
-  for (let x = -R - 30; x <= R + 30; x += 11)
-    for (let z = -R - 30; z <= R + 30; z += 11) if (Math.hypot(x, z) < R + 28) dots.push(x, 0, z);
-  const dotMat = new THREE.PointsMaterial({ ...glow(), size: 1.3 });
-  mats.push(dotMat);
-  fades.push({ m: dotMat, base: 0.22 });
-  rig.add(
-    new THREE.Points(
-      new THREE.BufferGeometry().setAttribute(
-        "position",
-        new THREE.Float32BufferAttribute(dots, 3),
-      ),
-      dotMat,
-    ),
-  );
-
-  const sweepTex = texture((g) => {
-    g.translate(128, 128);
-    const cg = g.createConicGradient(0, 0, 0);
-    cg.addColorStop(0, "rgba(255,255,255,.55)");
-    cg.addColorStop(0.09, "rgba(255,255,255,.08)");
-    cg.addColorStop(0.16, "rgba(255,255,255,0)");
-    cg.addColorStop(1, "rgba(255,255,255,0)");
-    g.fillStyle = cg;
-    g.beginPath();
-    g.arc(0, 0, 128, 0, Math.PI * 2);
-    g.fill();
-  });
-  const sweepMat = new THREE.MeshBasicMaterial({
-    ...glow(),
-    map: sweepTex,
-    side: THREE.DoubleSide,
-  });
-  mats.push(sweepMat);
-  fades.push({ m: sweepMat, base: 0.32 });
-  const sweep = new THREE.Mesh(
-    new THREE.PlaneGeometry(2 * (R + 30), 2 * (R + 30)).rotateX(-Math.PI / 2),
-    sweepMat,
-  );
-  sweep.position.y = 0.6;
-  rig.add(sweep);
-
-  // projector beam and floating crown
-  addLine([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 92, 0)], lineMat(0.5, true), {
-    delay: 0.6,
-    dur: 0.6,
-  });
-  const crown = group();
-  crown.position.y = 92;
-  addLine(circle(22, 0, 64), lineMat(0.8), { delay: 0.9, dur: 0.6, parent: crown });
-  const crownTicks: THREE.Vector3[] = [];
-  for (let k = 0; k < 24; k++) {
-    const a = (k / 24) * Math.PI * 2;
-    const r1 = k % 6 ? 27 : 31;
-    crownTicks.push(
-      new THREE.Vector3(Math.cos(a) * 25, 0, Math.sin(a) * 25),
-      new THREE.Vector3(Math.cos(a) * r1, 0, Math.sin(a) * r1),
-    );
-  }
-  addLine(crownTicks, lineMat(0.6), { delay: 1, dur: 0.5, segments: true, parent: crown });
-  const crown2 = group();
-  crown2.position.y = 96;
-  for (let k = 0; k < 4; k++)
-    addLine(circle(13, 0, 16, (k * Math.PI) / 2, 1), lineMat(0.9), {
-      delay: 1.1,
-      dur: 0.4,
-      parent: crown2,
-    });
-
-  /* ---------- data shape ---------- */
-  let stats = initial;
-  let scale = initialScale;
-  const vals = stats.map((s) => s.level);
-  const radiusFor = (v: number) => R * (0.12 + 0.88 * Math.min(1, v / scale));
-  const vert = (i: number) => dirOf(i).multiplyScalar(radiusFor(vals[i])).setY(SH);
-  const buf = (n: number) =>
-    new THREE.BufferGeometry().setAttribute(
-      "position",
-      new THREE.Float32BufferAttribute(new Float32Array(n), 3),
-    );
-  const setPos = (geo: THREE.BufferGeometry, values: number[]) => {
-    const attr = geo.attributes.position as THREE.BufferAttribute;
-    (attr.array as Float32Array).set(values);
-    attr.needsUpdate = true;
-  };
-
-  const outlineMat = lineMat(1);
-  const outline = new THREE.Line(buf(18), outlineMat);
-  const outlineLow = new THREE.Line(buf(18), lineMat(0.35));
-  const fillMat = new THREE.MeshBasicMaterial({ ...glow(), side: THREE.DoubleSide });
-  const wallMat = fillMat.clone();
-  mats.push(fillMat, wallMat);
-  fades.push({ m: fillMat, base: 0.05 }, { m: wallMat, base: 0.03 });
-  const fill = new THREE.Mesh(new THREE.BufferGeometry(), fillMat);
-  const walls = new THREE.Mesh(new THREE.BufferGeometry(), wallMat);
-  rig.add(outline, outlineLow, fill, walls);
-
   const glowTex = texture((g) => {
     const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
     gr.addColorStop(0, "rgba(255,255,255,1)");
@@ -356,28 +205,122 @@ export function createHud(
     g.fillStyle = gr;
     g.fillRect(0, 0, 256, 256);
   });
+  const sprite = (color: THREE.ColorRepresentation) =>
+    new THREE.Sprite(new THREE.SpriteMaterial({ ...glow(), map: glowTex, color }));
 
+  // projector disc: rings, tick marks, turning arcs, beam up to the core
+  addLine(circle(92, 0), lineMat(0.55), { dur: 1 });
+  addLine(circle(87, 0), lineMat(0.2), { delay: 0.1, dur: 1 });
+  const ticks: THREE.Vector3[] = [];
+  for (let j = 0; j < 72; j++) {
+    const a = (j / 72) * Math.PI * 2;
+    const r0 = 96;
+    const r1 = r0 + (j % 6 ? 3 : 8);
+    ticks.push(
+      new THREE.Vector3(Math.cos(a) * r0, 0, Math.sin(a) * r0),
+      new THREE.Vector3(Math.cos(a) * r1, 0, Math.sin(a) * r1),
+    );
+  }
+  const tickRing = group();
+  addLine(ticks, lineMat(0.5), { segments: true, delay: 0.2, dur: 1, parent: tickRing });
+  const floorArcs = group();
+  for (let j = 0; j < 4; j++)
+    addLine(circle(78, 0.5, 30, (j * Math.PI) / 2, 0.9), lineMat(0.8), {
+      delay: 0.3,
+      dur: 0.6,
+      parent: floorArcs,
+    });
+  addLine([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 60, 0)], lineMat(0.5, true), {
+    delay: 0.5,
+    dur: 0.6,
+  });
+
+  // the core: two counter-turning wireframe icosahedra and a soft glow
+  const coreG = group();
+  coreG.position.y = 60;
+  const ico = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(20, 1)),
+    lineMat(0.65),
+  );
+  const ico2 = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(11, 0)),
+    lineMat(0.95),
+  );
+  const coreGlow = sprite(0xfff2d0);
+  coreGlow.scale.setScalar(38);
+  coreG.add(ico, ico2, coreGlow);
+
+  const core = document.createElement("div");
+  core.className = "gh-core";
+  core.innerHTML = `<small></small><b></b>`;
+  (core.querySelector("small") as HTMLElement).textContent = text.power;
+  const powerNum = core.querySelector("b") as HTMLElement;
+  const coreObj = new CSS2DObject(core);
+  coreObj.position.set(0, 114, 0);
+  inner.add(coreObj);
+
+  /* ---------- orbits ---------- */
+  let stats = initial;
+  let scale = initialScale;
+  const radiusFor = (v: number) => 30 + 50 * Math.min(1, v / scale);
   let hovered: number | null = null;
   let pinned: number | null = null;
-  const nodes = stats.map((s, i) => {
+
+  const orbits = stats.map((s, i) => {
+    const g = group(coreG);
+    g.rotation.set(0.35 + (i % 2 ? -1 : 1) * 0.18 * i, i * 1.25, (i % 2 ? 1 : -1) * 0.22);
+    const ring = addLine(circle(1, 0, 128), lineMat(0.3, true), {
+      delay: 0.6 + i * 0.1,
+      dur: 0.8,
+      parent: g,
+    });
     const col = new THREE.Color(s.color);
-    const dot = new THREE.Sprite(new THREE.SpriteMaterial({ ...glow(), map: glowTex, color: col }));
-    dot.userData.i = i;
-    const lock = new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints(circle(1, 0, 48)),
+    const arcMat = new THREE.LineBasicMaterial({ ...glow(), color: col });
+    const arc = new THREE.Line(new THREE.BufferGeometry().setFromPoints(circle(1, 0, 96)), arcMat);
+    const sat = sprite(col);
+    sat.userData.i = i;
+    const halo = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(circle(1, 0, 40)),
       new THREE.LineBasicMaterial({ ...glow(), color: col }),
     );
-    const drop = new THREE.Line(buf(6), lineMat(0.45, true));
-    const leadMat = lineMat(0.5);
-    const lead = new THREE.Line(buf(9), leadMat);
-    rig.add(dot, lock, drop, lead);
+    halo.rotation.x = Math.PI / 2;
+    g.add(arc, sat, halo);
+    const r = radiusFor(s.level);
+    return {
+      g,
+      ring,
+      arc,
+      arcMat,
+      sat,
+      halo,
+      col,
+      r,
+      from: r,
+      to: r,
+      t: 1,
+      phase: i * 1.3,
+      speed: 0.22 + i * 0.04,
+      pulse: 0,
+      hover: 0,
+    };
+  });
 
+  /* ---------- readouts in side columns ---------- */
+  const colL = document.createElement("div");
+  colL.className = "gh-col l";
+  const colR = document.createElement("div");
+  colR.className = "gh-col r";
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.classList.add("gh-leaders");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  stage.append(colL, colR, svg);
+
+  const nodes = stats.map((_, i) => {
+    const right = RIGHT.includes(i);
     const el = document.createElement("button");
     el.type = "button";
-    el.className = "gh-ro";
+    el.className = "gh-ro" + (right ? " right" : "");
     el.innerHTML = `<span class="gh-lock"></span><span class="gh-box"><span class="gh-hd"><span class="gh-k"></span><span class="gh-lv"></span></span><span class="gh-bar"><i></i></span><span class="gh-sub"></span></span>`;
-    const label = new CSS2DObject(el);
-    rig.add(label);
     el.addEventListener("pointerenter", () => setHover(i));
     el.addEventListener("pointerleave", () => setHover(pinned));
     el.addEventListener("focus", () => setHover(i));
@@ -386,94 +329,71 @@ export function createHud(
       pinned = pinned === i ? null : i;
       setHover(pinned ?? i);
     });
-    return { dot, lock, drop, lead, leadMat, el, label, hover: 0, pulse: 0, typed: false };
+    const leader = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+    leader.setAttribute("fill", "none");
+    leader.setAttribute("stroke-width", "1");
+    const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    dot.setAttribute("r", "2.5");
+    svg.append(leader, dot);
+    return { el, right, leader, dot, typed: false };
   });
+  for (const i of LEFT) colL.append(nodes[i].el);
+  for (const i of RIGHT) colR.append(nodes[i].el);
 
   function fillReadout(i: number, typed = 1) {
     const n = nodes[i];
     const s = stats[i];
     const lv = String(s.level).padStart(2, "0");
-    const sub = hovered === i ? s.detail : s.sub;
     n.el.setAttribute("aria-label", s.aria);
     const k = n.el.querySelector(".gh-k") as HTMLElement;
     k.textContent = s.short;
     k.style.color = s.color;
     (n.el.querySelector(".gh-lv") as HTMLElement).textContent =
       typed < 1 ? lv.slice(0, Math.ceil(lv.length * typed)) : lv;
-    (n.el.querySelector(".gh-sub") as HTMLElement).textContent = sub.slice(
-      0,
-      Math.ceil(sub.length * typed),
-    );
+    (n.el.querySelector(".gh-sub") as HTMLElement).textContent = s.detail;
     const bar = n.el.querySelector(".gh-bar i") as HTMLElement;
     bar.style.width = `${s.pct * typed}%`;
     bar.style.background = s.color;
     bar.style.boxShadow = `0 0 6px ${s.color}`;
+    n.leader.setAttribute("stroke", s.color);
+    n.dot.setAttribute("fill", s.color);
   }
 
-  const core = document.createElement("div");
-  core.className = "gh-core";
-  core.innerHTML = `<small></small><b></b>`;
-  const powerEl = core.querySelector("small") as HTMLElement;
-  powerEl.textContent = text.power;
-  const powerNum = core.querySelector("b") as HTMLElement;
-  const coreObj = new CSS2DObject(core);
-  coreObj.position.set(0, 150, 0);
-  rig.add(coreObj);
-
-  function shapeUpdate() {
-    const v = [0, 1, 2, 3, 4, 0].map(vert);
-    setPos(
-      outline.geometry,
-      v.flatMap((p) => [p.x, p.y, p.z]),
-    );
-    setPos(
-      outlineLow.geometry,
-      v.flatMap((p) => [p.x, 0.4, p.z]),
-    );
-    const fp: number[] = [];
-    const wp: number[] = [];
-    for (let i = 0; i < 5; i++) {
-      const a = vert(i);
-      const b = vert((i + 1) % 5);
-      fp.push(0, SH, 0, a.x, SH, a.z, b.x, SH, b.z);
-      wp.push(a.x, 0, a.z, b.x, 0, b.z, b.x, SH, b.z, a.x, 0, a.z, b.x, SH, b.z, a.x, SH, a.z);
-    }
-    fill.geometry.setAttribute("position", new THREE.Float32BufferAttribute(fp, 3));
-    walls.geometry.setAttribute("position", new THREE.Float32BufferAttribute(wp, 3));
+  const tmp = new THREE.Vector3();
+  /** Where satellite i is, in the scene's inner space (for pops). */
+  const satLocal = (i: number) => {
+    orbits[i].sat.getWorldPosition(tmp);
+    return inner.worldToLocal(tmp.clone());
+  };
+  function drawLeaders(fade: number) {
     nodes.forEach((n, i) => {
-      const p = vert(i);
-      setPos(n.drop.geometry, [p.x, SH, p.z, p.x, 0, p.z]);
-      n.drop.computeLineDistances();
-      const d = dirOf(i);
-      const anchor = d
-        .clone()
-        .multiplyScalar(Math.abs(d.x) > 0.5 ? R + 52 : R + 64)
-        .setY(SH + 16);
-      const mid = d
-        .clone()
-        .multiplyScalar(R + 30)
-        .setY(SH + 16);
-      setPos(n.lead.geometry, [p.x, p.y, p.z, mid.x, mid.y, mid.z, anchor.x, anchor.y, anchor.z]);
-      n.label.position.copy(anchor);
+      orbits[i].sat.getWorldPosition(tmp);
+      tmp.project(camera);
+      const x = (tmp.x * 0.5 + 0.5) * W;
+      const y = (-tmp.y * 0.5 + 0.5) * H;
+      const col = n.right ? colR : colL;
+      const ex = col.offsetLeft + n.el.offsetLeft + (n.right ? -4 : n.el.offsetWidth + 4);
+      const ey = col.offsetTop + n.el.offsetTop + n.el.offsetHeight / 2;
+      const mx = n.right ? ex - 16 : ex + 16;
+      n.leader.setAttribute("points", `${ex},${ey} ${mx},${ey} ${x.toFixed(1)},${y.toFixed(1)}`);
+      const o = String((0.3 + (hovered === i ? 0.6 : 0)) * fade);
+      n.leader.setAttribute("opacity", o);
+      n.dot.setAttribute("cx", x.toFixed(1));
+      n.dot.setAttribute("cy", y.toFixed(1));
+      n.dot.setAttribute("opacity", o);
     });
-    powerNum.textContent = String(stats.reduce((sum, s) => sum + s.level, 0)).padStart(2, "0");
   }
 
   /* ---------- effects ---------- */
   const waves: { m: THREE.Line; t: number }[] = [];
   const pops: { o: CSS2DObject; d: HTMLElement; t: number }[] = [];
-  const anims: { i: number; from: number; to: number; t: number }[] = [];
   function wave(i: number) {
     const m = new THREE.Line(
       new THREE.BufferGeometry().setFromPoints(circle(1, 0, 64)),
-      new THREE.LineBasicMaterial({
-        ...glow(),
-        opacity: 1,
-        color: new THREE.Color(stats[i].color),
-      }),
+      new THREE.LineBasicMaterial({ ...glow(), opacity: 1, color: orbits[i].col }),
     );
-    m.position.copy(vert(i)).setY(0.8);
-    rig.add(m);
+    m.position.y = 0.5;
+    inner.add(m);
     waves.push({ m, t: 0 });
   }
   function pop(i: number, label: string) {
@@ -481,8 +401,8 @@ export function createHud(
     d.className = "gh-pop";
     d.textContent = label;
     const o = new CSS2DObject(d);
-    o.position.copy(vert(i)).add(new THREE.Vector3(0, 16, 0));
-    rig.add(o);
+    o.position.copy(satLocal(i)).add(new THREE.Vector3(0, 14, 0));
+    inner.add(o);
     pops.push({ o, d, t: 0 });
   }
   function glitch(i: number) {
@@ -491,13 +411,9 @@ export function createHud(
     void el.offsetWidth;
     el.classList.add("glitch");
   }
-
   function setHover(i: number | null) {
-    const prev = hovered;
     hovered = i;
     nodes.forEach((n, k) => n.el.classList.toggle("on", k === i));
-    if (prev !== null && nodes[prev].typed) fillReadout(prev);
-    if (i !== null && nodes[i].typed) fillReadout(i);
     kick();
   }
 
@@ -507,12 +423,14 @@ export function createHud(
   composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.75, 0.35, 0.12));
   composer.addPass(new OutputPass());
 
-  /* ---------- turning by drag, hover by raycast ---------- */
+  /* ---------- drag to turn and tilt; hover satellites by raycast ---------- */
   const clock = new THREE.Clock();
   let yaw = 0;
+  let pitch = 0;
   let vel = 0;
   let held = false;
   let lastX = 0;
+  let lastY = 0;
   let lastDrag = -1e9;
   const ray = new THREE.Raycaster();
   const mouse = new THREE.Vector2();
@@ -522,13 +440,17 @@ export function createHud(
     held = true;
     vel = 0;
     lastX = e.clientX;
+    lastY = e.clientY;
     stage.setPointerCapture(e.pointerId);
   };
   const onMove = (e: PointerEvent) => {
     if (held) {
-      const dx = (e.clientX - lastX) / (host.clientWidth / W || 1);
+      const dx = (e.clientX - lastX) / fitScale;
+      const dy = (e.clientY - lastY) / fitScale;
       lastX = e.clientX;
+      lastY = e.clientY;
       yaw += dx * 0.008;
+      pitch = Math.min(PITCH_MAX, Math.max(PITCH_MIN, pitch + dy * 0.006));
       vel = dx * 0.008 * 60;
       lastDrag = clock.elapsedTime;
       kick();
@@ -538,7 +460,7 @@ export function createHud(
     const b = renderer.domElement.getBoundingClientRect();
     mouse.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1);
     ray.setFromCamera(mouse, camera);
-    const hit = ray.intersectObjects(nodes.map((n) => n.dot))[0];
+    const hit = ray.intersectObjects(orbits.map((o) => o.sat))[0];
     const i = hit ? (hit.object.userData.i as number) : pinned;
     if (i !== hovered) setHover(i);
   };
@@ -560,7 +482,6 @@ export function createHud(
   let visible = true;
   let raf = 0;
   let disposed = false;
-  let lastCoord = -1;
   let lastRender = 0;
   const io = new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
@@ -581,7 +502,7 @@ export function createHud(
     }
     lastRender = now;
     const dt = Math.min(0.05, clock.getDelta());
-    const t = clock.elapsedTime;
+    const t = reduced ? 0 : clock.elapsedTime;
     boot += dt;
     for (const d of draws) {
       const p = clamp01((boot - d.delay) / d.dur);
@@ -592,24 +513,37 @@ export function createHud(
       ? 1
       : 0.94 + Math.sin(t * 37) * 0.025 + (Math.random() < 0.008 ? -0.25 : 0);
     for (const [m, o] of base) m.opacity = o * flicker;
-    for (const f of fades) f.m.opacity = f.base * fade * flicker;
 
-    const grow = clamp01((boot - 1.0) / 1.0);
-    let dirty = grow < 1;
-    for (const an of anims) {
-      an.t = Math.min(1, an.t + dt / 0.9);
-      vals[an.i] = an.from + (an.to - an.from) * easeOutBack(an.t);
-      dirty = true;
-    }
-    for (let k = anims.length - 1; k >= 0; k--)
-      if (anims[k].t >= 1) {
-        vals[anims[k].i] = anims[k].to;
-        anims.splice(k, 1);
+    const grow = easeOutBack(clamp01((boot - 0.9) / 1.1));
+    coreG.scale.setScalar(Math.max(0.001, grow) * (1 + Math.sin(t * 2.2) * 0.03));
+    coreGlow.material.opacity = 0.1 * fade;
+    ico.rotation.set(t * 0.3, t * 0.45, 0);
+    ico2.rotation.set(-t * 0.6, -t * 0.4, 0);
+    tickRing.rotation.y = t * 0.05;
+    floorArcs.rotation.y = -t * 0.3;
+
+    let moving = false;
+    orbits.forEach((o, i) => {
+      if (o.t < 1) {
+        o.t = Math.min(1, o.t + dt / 0.9);
+        o.r = o.from + (o.to - o.from) * easeOutBack(o.t);
+        moving = true;
       }
-    if (dirty) shapeUpdate();
-    const gs = easeOutBack(grow);
-    for (const o of [outline, fill, walls, outlineLow]) o.scale.set(gs, 1, gs);
-    outlineMat.opacity = grow > 0 ? flicker : 0;
+      o.ring.scale.setScalar(o.r);
+      o.arc.scale.setScalar(o.r);
+      o.arc.geometry.setDrawRange(0, Math.max(0, Math.floor(97 * (stats[i].pct / 100) * fade)));
+      o.arcMat.opacity = 0.9 * fade;
+      const a = o.phase + t * o.speed;
+      o.sat.position.set(Math.cos(a) * o.r, 0, -Math.sin(a) * o.r);
+      o.arc.rotation.y = a; // the XP arc starts at the satellite and trails behind it
+      o.pulse = Math.max(0, o.pulse - dt * 1.3);
+      o.hover += ((hovered === i ? 1 : 0) - o.hover) * (reduced ? 1 : Math.min(1, dt * 12));
+      o.sat.scale.setScalar(12 + o.hover * 8 + o.pulse * 20 + Math.sin(t * 3 + i) * 1.2);
+      o.sat.material.opacity = fade;
+      o.halo.position.copy(o.sat.position);
+      o.halo.scale.setScalar(6 + (1 - o.hover) * 12);
+      (o.halo.material as THREE.LineBasicMaterial).opacity = o.hover * 0.9;
+    });
 
     nodes.forEach((n, i) => {
       const typed = clamp01((boot - 1.6 - i * 0.12) / 0.5);
@@ -619,46 +553,26 @@ export function createHud(
         n.typed = true;
         fillReadout(i);
       }
-      n.pulse = Math.max(0, n.pulse - dt * 1.3);
-      n.hover += ((hovered === i ? 1 : 0) - n.hover) * (reduced ? 1 : Math.min(1, dt * 12));
-      const p = vert(i).multiply(new THREE.Vector3(gs, 1, gs));
-      n.dot.position.copy(p);
-      n.dot.scale.setScalar(
-        10 + n.hover * 8 + n.pulse * 18 + (reduced ? 0 : Math.sin(t * 3 + i) * 1.5),
-      );
-      n.dot.material.opacity = grow;
-      n.lock.position.copy(p).setY(0.8);
-      n.lock.scale.setScalar(7 + (1 - n.hover) * 14);
-      (n.lock.material as THREE.LineBasicMaterial).opacity = n.hover * 0.9;
-      n.leadMat.opacity = (0.35 + n.hover * 0.6) * fade;
     });
     core.style.opacity = boot > 1.4 ? "1" : "0";
 
-    if (!reduced) {
-      if (!held) {
-        if (Math.abs(vel) > 0.01) {
-          yaw += vel * dt;
-          vel *= Math.pow(0.04, dt);
-        } else if (hovered === null && t - lastDrag > 3) {
-          yaw += dt * 0.06;
-        }
+    if (!reduced && !held) {
+      if (Math.abs(vel) > 0.01) {
+        yaw += vel * dt;
+        vel *= Math.pow(0.04, dt);
+      } else if (hovered === null && t - lastDrag > 3) {
+        yaw += dt * 0.06;
       }
-      tickRing.rotation.y = t * 0.05;
-      arcs.rotation.y = -t * 0.35;
-      arcs2.rotation.y = t * 0.12;
-      crown.rotation.y = t * 0.6;
-      crown2.rotation.y = -t * 1.1;
-      sweep.rotation.y = -t * 1.2;
     }
-    rig.rotation.y = yaw;
+    rig.rotation.set(pitch, yaw, 0);
 
     for (let k = waves.length - 1; k >= 0; k--) {
       const w = waves[k];
       w.t += dt;
-      w.m.scale.setScalar(2 + w.t * 60);
+      w.m.scale.setScalar(2 + w.t * 110);
       (w.m.material as THREE.LineBasicMaterial).opacity = Math.max(0, 1 - w.t);
       if (w.t >= 1) {
-        rig.remove(w.m);
+        inner.remove(w.m);
         w.m.geometry.dispose();
         (w.m.material as THREE.Material).dispose();
         waves.splice(k, 1);
@@ -670,38 +584,42 @@ export function createHud(
       p.o.position.y += dt * 18;
       p.d.style.opacity = String(Math.max(0, 1 - p.t / 1.2));
       if (p.t > 1.2) {
-        rig.remove(p.o);
+        inner.remove(p.o);
         p.d.remove();
         pops.splice(k, 1);
       }
     }
-    const c = Math.floor(t * 8);
-    if (!reduced && c !== lastCoord) {
-      lastCoord = c;
-      const hex = ((Math.random() * 0xffff) | 0).toString(16).padStart(4, "0").toUpperCase();
-      coords.textContent = `SYS 0x${hex} · ${(((yaw % 6.283) + 6.283) % 6.283).toFixed(2)}`;
-    }
 
     composer.render();
     labels.render(scene, camera);
+    drawLeaders(clamp01((boot - 1.4) / 0.6));
 
-    const busy = anims.length > 0 || waves.length > 0 || pops.length > 0 || Math.abs(vel) > 0.01;
+    const busy = moving || waves.length > 0 || pops.length > 0 || Math.abs(vel) > 0.01 || boot < 3;
     if (visible && (!reduced || busy)) kick();
   }
 
-  shapeUpdate();
+  powerNum.textContent = String(stats.reduce((sum, s) => sum + s.level, 0)).padStart(2, "0");
   kick();
 
   return {
     update(next, nextScale, changes) {
       stats = next;
       scale = nextScale;
-      next.forEach((s, i) => {
-        if (reduced) vals[i] = s.level;
-        else if (vals[i] !== s.level) anims.push({ i, from: vals[i], to: s.level, t: 0 });
+      orbits.forEach((o, i) => {
+        const to = radiusFor(next[i].level);
+        if (Math.abs(to - o.to) > 0.01) {
+          o.from = o.r;
+          o.to = to;
+          o.t = reduced ? 1 : 0;
+          if (reduced) o.r = to;
+        }
+        o.col.set(next[i].color);
+        o.arcMat.color.copy(o.col);
+        o.sat.material.color.copy(o.col);
+        (o.halo.material as THREE.LineBasicMaterial).color.copy(o.col);
       });
       for (const ch of changes) {
-        nodes[ch.index].pulse = ch.kind === "level" ? 1 : 0.5;
+        orbits[ch.index].pulse = ch.kind === "level" ? 1 : 0.5;
         if (reduced) continue;
         glitch(ch.index);
         if (ch.kind === "level") {
@@ -709,7 +627,7 @@ export function createHud(
           pop(ch.index, text.levelUp);
         } else pop(ch.index, "+XP");
       }
-      shapeUpdate();
+      powerNum.textContent = String(next.reduce((sum, s) => sum + s.level, 0)).padStart(2, "0");
       nodes.forEach((n, i) => n.typed && fillReadout(i));
       kick();
     },
@@ -733,7 +651,6 @@ export function createHud(
         else mat?.dispose();
       });
       glowTex.dispose();
-      sweepTex.dispose();
       composer.dispose();
       renderer.dispose();
       stage.remove();

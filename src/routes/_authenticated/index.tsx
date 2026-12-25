@@ -99,7 +99,7 @@ function Dashboard() {
         </div>
         <AttributeHud
           hero={state.hero}
-          className="w-full max-w-[460px] lg:w-[420px] shrink-0 self-center -my-2"
+          className="w-full max-w-[380px] lg:w-[340px] shrink-0 self-center -my-2"
         />
       </header>
 
