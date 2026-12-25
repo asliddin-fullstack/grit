@@ -97,3 +97,10 @@ test("the dashboard hides the Quest Log when there are no open quests", async ({
   await expect(main.getByRole("heading", { name: "Quest Log" })).toHaveCount(0);
   await expect(main.getByRole("button", { name: /^Intellect: level/ }).first()).toBeAttached();
 });
+
+test("the share button makes a progress card image", async ({ signedIn: page }) => {
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Share my progress" }).click();
+  expect((await download).suggestedFilename()).toBe("grit-progress.png");
+  await expect(page.getByText("Progress card saved as an image")).toBeVisible();
+});

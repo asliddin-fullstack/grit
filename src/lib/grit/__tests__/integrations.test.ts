@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { grit, workoutXp } from "../store";
+import { grit, PUSH_XP, workoutXp } from "../store";
 
 const workout = (id: string, sets = 10) => ({
   id,
@@ -45,5 +45,27 @@ describe("connected app workouts", () => {
   it("does nothing when the app isn't connected", () => {
     grit.setIntegration("lyfta", null);
     expect(grit.importWorkouts("lyfta", [workout("9")])).toEqual({ count: 0, xp: 0 });
+  });
+});
+
+describe("GitHub pushes", () => {
+  beforeEach(() => {
+    grit.resetAll();
+    grit.setIntegration("github", {
+      key: "octocat",
+      connectedAt: 0,
+      since: "2026-12-01",
+      imported: [],
+      count: 0,
+    });
+  });
+
+  it("pays INT XP once per push", () => {
+    const r = grit.importWorkouts("github", [workout("gh-1", 1), workout("gh-1", 1)]);
+    expect(r).toEqual({ count: 1, xp: PUSH_XP });
+    const s = grit.getState();
+    expect(s.hero.xp.int).toBe(PUSH_XP);
+    expect(s.hero.xp.str).toBe(0);
+    expect(s.training.at(-1)?.attribute).toBe("int");
   });
 });

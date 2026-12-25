@@ -310,6 +310,18 @@ const REMOVABLE = {
 /** Silver coins one streak freeze costs. */
 export const FREEZE_COST = 2;
 
+/** XP for one GitHub push (the fetcher already caps pushes per day). */
+export const PUSH_XP = 10;
+
+/** What each connected app trains, and how much one imported item is worth. */
+export const PROVIDER_REWARD: Record<
+  IntegrationId,
+  { attribute: Attribute; xp: (n: number) => number }
+> = {
+  lyfta: { attribute: "str", xp: (sets) => workoutXp(sets) },
+  github: { attribute: "int", xp: () => PUSH_XP },
+};
+
 /** XP for one imported workout: 20 for showing up plus 2 per completed set, up to 80. */
 export function workoutXp(sets: number): number {
   return Math.min(80, 20 + 2 * Math.max(0, Math.floor(sets)));
@@ -372,19 +384,25 @@ export const grit = {
     const link = state.settings.integrations?.[provider];
     if (!link) return { count: 0, xp: 0 };
     const seen = new Set(link.imported);
-    const fresh = workouts.filter((w) => !seen.has(w.id));
+    // Skip ones already paid, and repeats within this batch (pages can overlap).
+    const fresh = workouts.filter((w) => {
+      if (seen.has(w.id)) return false;
+      seen.add(w.id);
+      return true;
+    });
     let xp = 0;
     let coins = state.coins;
     const training = [...state.training];
+    const reward = PROVIDER_REWARD[provider];
     for (const w of fresh) {
-      const gain = workoutXp(w.sets);
+      const gain = reward.xp(w.sets);
       xp += gain;
       coins = awardCoinReward(coins, autoCoinReward(gain));
       const at = Date.parse(w.performedAt);
       training.push({
         id: id(),
         name: w.title,
-        attribute: "str",
+        attribute: reward.attribute,
         minutes: gain,
         at: Number.isNaN(at) ? Date.now() : at,
       });
@@ -393,7 +411,10 @@ export const grit = {
     set({
       ...state,
       hero: fresh.length
-        ? { ...state.hero, xp: { ...state.hero.xp, str: state.hero.xp.str + xp } }
+        ? {
+            ...state.hero,
+            xp: { ...state.hero.xp, [reward.attribute]: state.hero.xp[reward.attribute] + xp },
+          }
         : state.hero,
       coins,
       training,

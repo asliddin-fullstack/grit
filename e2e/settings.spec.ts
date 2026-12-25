@@ -117,12 +117,17 @@ test("the connected apps tab asks for a Lyfta key before connecting", async ({
   signedIn: page,
 }) => {
   const dialog = await openSettings(page, "Connected apps");
-  await expect(dialog.getByText("Not connected")).toBeVisible();
-  const connect = dialog.getByRole("button", { name: "Connect", exact: true });
+  const card = (name: string) =>
+    dialog.locator("section").filter({ has: page.getByRole("heading", { name, exact: true }) });
+  const lyfta = card("Lyfta");
+  await expect(lyfta.getByText("Not connected")).toBeVisible();
+  const connect = lyfta.getByRole("button", { name: "Connect", exact: true });
   await expect(connect).toBeDisabled();
-  await dialog.getByLabel("API key").fill("abc123");
+  await lyfta.getByLabel("API key").fill("abc123");
   await expect(connect).toBeEnabled();
-  await expect(dialog.getByRole("link", { name: /Get a key/ })).toHaveAttribute(
+  // GitHub only needs a username, typed in plain text.
+  await expect(card("GitHub").getByLabel("GitHub username")).toHaveAttribute("type", "text");
+  await expect(lyfta.getByRole("link", { name: /Get a key/ })).toHaveAttribute(
     "href",
     "https://my.lyfta.app/community/api",
   );

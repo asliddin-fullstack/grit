@@ -1,11 +1,12 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { useGrit } from "@/lib/grit/store";
+import { grit, useGrit } from "@/lib/grit/store";
 import { ATTR_META, type Habit } from "@/lib/grit/types";
 import { isDueOn, scheduleOf, weekChecks } from "@/lib/grit/schedule";
 import { defaultReviewWeek, weekReview } from "@/lib/grit/review";
 import { weekdayName, weekOf, WEEK } from "@/lib/grit/schedule";
-import { CalendarCheck } from "lucide-react";
+import { CalendarCheck, Share2 } from "lucide-react";
+import { toast } from "sonner";
 import { Burst } from "@/components/grit/Burst";
 import { openDialog } from "@/lib/grit/ui-events";
 import { useTodayKey } from "@/hooks/use-today";
@@ -33,6 +34,36 @@ export const Route = createFileRoute("/_authenticated/")({
   }),
   component: Dashboard,
 });
+
+/** Makes a progress card image and opens the share sheet (or downloads it). */
+function ShareButton() {
+  const { t } = useT();
+  const [busy, setBusy] = useState(false);
+  return (
+    <button
+      type="button"
+      disabled={busy}
+      onClick={async () => {
+        setBusy(true);
+        try {
+          // Loaded on demand: the card drawer isn't needed to show the dashboard.
+          const { shareProgress } = await import("@/lib/grit/share");
+          const how = await shareProgress(grit.getState());
+          if (how === "downloaded") toast.success(t("share.saved"));
+        } catch {
+          toast.error(t("share.failed"));
+        } finally {
+          setBusy(false);
+        }
+      }}
+      aria-label={t("share.button")}
+      title={t("share.button")}
+      className="self-center size-9 grid place-items-center rounded text-stone-400 hover:text-grit-gold hover:bg-grit-gold/10 disabled:opacity-50"
+    >
+      <Share2 className="size-4" />
+    </button>
+  );
+}
 
 function Dashboard() {
   const { t, lang } = useT();
@@ -78,6 +109,7 @@ function Dashboard() {
               <span className="text-grit-gold/70 text-xs sm:text-sm font-medium uppercase tracking-[0.2em]">
                 {t("dash.levelRank", { n: lvl.level, rank: rank.name })}
               </span>
+              <ShareButton />
             </div>
             <div className="mt-2 sm:mt-4 max-w-xl">
               <div className="flex flex-wrap justify-between gap-x-3 text-[11px] mb-1 px-1">

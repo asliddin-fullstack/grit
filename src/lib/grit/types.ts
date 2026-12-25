@@ -216,7 +216,8 @@ export interface Settings {
   integrations?: Partial<Record<IntegrationId, Integration>>;
 }
 
-export type IntegrationId = "lyfta";
+export type IntegrationId = "lyfta" | "github";
+export const INTEGRATIONS: IntegrationId[] = ["lyfta", "github"];
 
 export interface Integration {
   /** The user's personal API key for that app. Saved with their own Grit account only. */
