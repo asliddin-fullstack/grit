@@ -71,7 +71,7 @@ function ReviewPage() {
   ];
 
   return (
-    <div className="p-4 sm:p-6 lg:p-10 flex flex-col gap-6 max-w-4xl">
+    <div className="p-4 sm:p-6 lg:p-10 flex flex-col gap-6 max-w-6xl">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl text-white tracking-wider">{t("review.title")}</h1>
