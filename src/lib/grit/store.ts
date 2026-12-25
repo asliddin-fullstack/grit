@@ -306,6 +306,16 @@ export function workoutXp(sets: number): number {
   return Math.min(80, 20 + 2 * Math.max(0, Math.floor(sets)));
 }
 
+/** Adds a dated XP session (focus time), keeping the newest 1000. */
+function logSession(
+  training: GritState["training"],
+  name: string,
+  attribute: Attribute,
+  minutes: number,
+): GritState["training"] {
+  return [...training, { id: id(), name, attribute, minutes, at: Date.now() }].slice(-1000);
+}
+
 function mergeDays(a: FrozenDays = {}, b: FrozenDays = {}): FrozenDays {
   const out: FrozenDays = { ...a };
   for (const [day, ids] of Object.entries(b)) out[day] = { ...(out[day] ?? {}), ...ids };
@@ -562,6 +572,10 @@ export const grit = {
     set({
       ...state,
       timer: null,
+      training:
+        minutes > 0
+          ? logSession(state.training, t.label || "Focus", t.attribute, minutes)
+          : state.training,
       hero: {
         ...state.hero,
         xp: { ...state.hero.xp, [t.attribute]: state.hero.xp[t.attribute] + minutes },
@@ -579,6 +593,7 @@ export const grit = {
     const reward = override ?? autoCoinReward(minutes);
     set({
       ...state,
+      training: logSession(state.training, "Focus", attr, minutes),
       hero: { ...state.hero, xp: { ...state.hero.xp, [attr]: state.hero.xp[attr] + minutes } },
       coins: reward.amount > 0 ? awardCoinReward(state.coins, reward) : state.coins,
     });

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   BookOpen,
+  CalendarCheck,
   House,
   ListChecks,
   Menu,
@@ -31,6 +32,7 @@ const nav: Array<{ to: string; label: MessageKey; Icon: typeof House }> = [
   { to: "/", label: "nav.dashboard", Icon: House },
   { to: "/quests", label: "nav.quests", Icon: ScrollText },
   { to: "/habits", label: "nav.habits", Icon: ListChecks },
+  { to: "/review", label: "nav.review", Icon: CalendarCheck },
   { to: "/library", label: "nav.library", Icon: BookOpen },
   { to: "/shop", label: "nav.shop", Icon: Store },
   { to: "/trophies", label: "nav.trophies", Icon: Trophy },

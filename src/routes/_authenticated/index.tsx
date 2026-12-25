@@ -3,6 +3,8 @@ import { useState } from "react";
 import { useGrit } from "@/lib/grit/store";
 import { ATTR_META, type Habit } from "@/lib/grit/types";
 import { isDueOn, scheduleOf, weekChecks } from "@/lib/grit/schedule";
+import { defaultReviewWeek } from "@/lib/grit/review";
+import { CalendarCheck } from "lucide-react";
 import { openDialog } from "@/lib/grit/ui-events";
 import { useTodayKey } from "@/hooks/use-today";
 import { useHabitToggle } from "@/components/grit/useHabitToggle";
@@ -106,6 +108,7 @@ function Dashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-7 flex flex-col gap-8">
+          <ReviewBanner />
           <TodayHabits />
           {openQuests.length > 0 ? (
             <section className="flex flex-col gap-4">
@@ -133,6 +136,34 @@ function Dashboard() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** On Sundays and Mondays, until it's opened: a nudge to look back at the week. */
+function ReviewBanner() {
+  const state = useGrit();
+  const today = useTodayKey();
+  const { t } = useT();
+  const dow = new Date(today + "T12:00:00").getDay();
+  const week = defaultReviewWeek(today);
+  if ((dow !== 0 && dow !== 1) || state.habits.length === 0) return null;
+  if (state.settings.reviewSeen === week) return null;
+  return (
+    <Link
+      to="/review"
+      className="group flex items-center gap-3 rounded border border-grit-gold/40 bg-grit-gold/5 px-4 py-3 hover:bg-grit-gold/10 transition-colors"
+    >
+      <CalendarCheck aria-hidden className="size-5 text-grit-gold shrink-0" />
+      <span className="flex-1 min-w-0">
+        <span className="block font-display text-sm text-white tracking-wide">
+          {t(dow === 1 ? "review.bannerLast" : "review.bannerThis")}
+        </span>
+        <span className="block text-xs text-stone-400">{t("review.bannerSub")}</span>
+      </span>
+      <span aria-hidden className="text-grit-gold transition-transform group-hover:translate-x-0.5">
+        →
+      </span>
+    </Link>
   );
 }
 

@@ -217,3 +217,14 @@ test.describe("streak freezes", () => {
     });
   });
 });
+
+test("weekly review shows the week's habits and steps back a week", async ({ page }) => {
+  await navTo(page, "Weekly Review");
+  await expect(page.getByRole("heading", { name: "Weekly Review", level: 1 })).toBeVisible();
+  const table = page.getByRole("table");
+  await expect(table.getByRole("rowheader", { name: /Read 20 pages/ })).toBeVisible();
+  await expect(table.getByRole("rowheader", { name: /Morning walk/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Next week" })).toBeDisabled();
+  await page.getByRole("button", { name: "Previous week" }).click();
+  await expect(page.getByRole("button", { name: "Next week" })).toBeEnabled();
+});

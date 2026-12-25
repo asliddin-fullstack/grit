@@ -17,6 +17,7 @@ import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedHabitsRouteImport } from './routes/_authenticated/habits'
 import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticated/library'
 import { Route as AuthenticatedQuestsRouteImport } from './routes/_authenticated/quests'
+import { Route as AuthenticatedReviewRouteImport } from './routes/_authenticated/review'
 import { Route as AuthenticatedShopRouteImport } from './routes/_authenticated/shop'
 import { Route as AuthenticatedTimerRouteImport } from './routes/_authenticated/timer'
 import { Route as AuthenticatedTrophiesRouteImport } from './routes/_authenticated/trophies'
@@ -60,6 +61,11 @@ const AuthenticatedQuestsRoute = AuthenticatedQuestsRouteImport.update({
   path: '/quests',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedReviewRoute = AuthenticatedReviewRouteImport.update({
+  id: '/review',
+  path: '/review',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedShopRoute = AuthenticatedShopRouteImport.update({
   id: '/shop',
   path: '/shop',
@@ -84,6 +90,7 @@ export interface FileRoutesByFullPath {
   '/habits': typeof AuthenticatedHabitsRoute
   '/library': typeof AuthenticatedLibraryRoute
   '/quests': typeof AuthenticatedQuestsRoute
+  '/review': typeof AuthenticatedReviewRoute
   '/shop': typeof AuthenticatedShopRoute
   '/timer': typeof AuthenticatedTimerRoute
   '/trophies': typeof AuthenticatedTrophiesRoute
@@ -95,6 +102,7 @@ export interface FileRoutesByTo {
   '/habits': typeof AuthenticatedHabitsRoute
   '/library': typeof AuthenticatedLibraryRoute
   '/quests': typeof AuthenticatedQuestsRoute
+  '/review': typeof AuthenticatedReviewRoute
   '/shop': typeof AuthenticatedShopRoute
   '/timer': typeof AuthenticatedTimerRoute
   '/trophies': typeof AuthenticatedTrophiesRoute
@@ -109,6 +117,7 @@ export interface FileRoutesById {
   '/_authenticated/habits': typeof AuthenticatedHabitsRoute
   '/_authenticated/library': typeof AuthenticatedLibraryRoute
   '/_authenticated/quests': typeof AuthenticatedQuestsRoute
+  '/_authenticated/review': typeof AuthenticatedReviewRoute
   '/_authenticated/shop': typeof AuthenticatedShopRoute
   '/_authenticated/timer': typeof AuthenticatedTimerRoute
   '/_authenticated/trophies': typeof AuthenticatedTrophiesRoute
@@ -124,6 +133,7 @@ export interface FileRouteTypes {
     | '/habits'
     | '/library'
     | '/quests'
+    | '/review'
     | '/shop'
     | '/timer'
     | '/trophies'
@@ -135,6 +145,7 @@ export interface FileRouteTypes {
     | '/habits'
     | '/library'
     | '/quests'
+    | '/review'
     | '/shop'
     | '/timer'
     | '/trophies'
@@ -148,6 +159,7 @@ export interface FileRouteTypes {
     | '/_authenticated/habits'
     | '/_authenticated/library'
     | '/_authenticated/quests'
+    | '/_authenticated/review'
     | '/_authenticated/shop'
     | '/_authenticated/timer'
     | '/_authenticated/trophies'
@@ -219,6 +231,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedQuestsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/review': {
+      id: '/_authenticated/review'
+      path: '/review'
+      fullPath: '/review'
+      preLoaderRoute: typeof AuthenticatedReviewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/shop': {
       id: '/_authenticated/shop'
       path: '/shop'
@@ -247,6 +266,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedHabitsRoute: typeof AuthenticatedHabitsRoute
   AuthenticatedLibraryRoute: typeof AuthenticatedLibraryRoute
   AuthenticatedQuestsRoute: typeof AuthenticatedQuestsRoute
+  AuthenticatedReviewRoute: typeof AuthenticatedReviewRoute
   AuthenticatedShopRoute: typeof AuthenticatedShopRoute
   AuthenticatedTimerRoute: typeof AuthenticatedTimerRoute
   AuthenticatedTrophiesRoute: typeof AuthenticatedTrophiesRoute
@@ -257,6 +277,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedHabitsRoute: AuthenticatedHabitsRoute,
   AuthenticatedLibraryRoute: AuthenticatedLibraryRoute,
   AuthenticatedQuestsRoute: AuthenticatedQuestsRoute,
+  AuthenticatedReviewRoute: AuthenticatedReviewRoute,
   AuthenticatedShopRoute: AuthenticatedShopRoute,
   AuthenticatedTimerRoute: AuthenticatedTimerRoute,
   AuthenticatedTrophiesRoute: AuthenticatedTrophiesRoute,

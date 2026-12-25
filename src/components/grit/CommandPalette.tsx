@@ -10,6 +10,7 @@ const ROUTES = [
   { to: "/", id: "dashboard" },
   { to: "/quests", id: "quests" },
   { to: "/habits", id: "habits" },
+  { to: "/review", id: "review" },
   { to: "/library", id: "library" },
   { to: "/shop", id: "shop" },
   { to: "/timer", id: "timer" },

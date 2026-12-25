@@ -204,6 +204,8 @@ export interface Settings {
   haptics: boolean;
   /** UI language: "en" | "ru" | "uz" (older saves may hold other codes, shown as English). */
   language?: string;
+  /** Week start (YYYY-MM-DD) of the last weekly review opened. */
+  reviewSeen?: string;
   /** The beginner tour was finished or skipped. */
   tourSeen?: boolean;
   /** Connected fitness apps, by provider id. */
