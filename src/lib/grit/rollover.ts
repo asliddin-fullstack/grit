@@ -2,6 +2,9 @@
 import { grit, todayKey } from "./store";
 import type { DailySnapshot, MonthlySnapshot } from "./types";
 import { computeMonthlySnapshot as computeMonthlySnap } from "./snapshots";
+import { applyFreezes, computeStreak, missedOn } from "./schedule";
+import { toast } from "sonner";
+import { tNow } from "@/lib/i18n";
 
 function addDays(date: string, n: number) {
   const [y, m, d] = date.split("-").map(Number);
@@ -26,25 +29,40 @@ export function runRollover() {
 
   const snapshots: DailySnapshot[] = [...state.dailySnapshots];
   const startDate = last ? addDays(last, 1) : addDays(today, -7);
+  const pastDays: string[] = [];
   let cursor = startDate;
   let guard = 0;
   while (cursor < today && guard < 60) {
-    const log = state.habitLogs[cursor] ?? {};
-    const completed = state.habits.filter((h) => log[h.id]).map((h) => h.id);
-    const missed = state.habits.filter((h) => !log[h.id]).map((h) => h.id);
-    if (!snapshots.find((s) => s.date === cursor)) {
-      snapshots.push({ date: cursor, completedHabitIds: completed, missedHabitIds: missed });
-    }
+    pastDays.push(cursor);
     cursor = addDays(cursor, 1);
     guard++;
   }
 
-  const yesterday = addDays(today, -1);
+  // Streak freezes cover missed days first (only for days since the last run on this device).
+  const freezeRun = applyFreezes(
+    state.habits,
+    state.habitLogs,
+    state.frozenDays ?? {},
+    state.streakFreezes ?? 0,
+    last ? pastDays : [],
+  );
+
+  for (const day of pastDays) {
+    const log = state.habitLogs[day] ?? {};
+    const completed = state.habits.filter((h) => log[h.id]).map((h) => h.id);
+    const missed = missedOn(state.habits, state.habitLogs, day).filter(
+      (id) => !freezeRun.frozen[day]?.[id],
+    );
+    if (!snapshots.find((s) => s.date === day)) {
+      snapshots.push({ date: day, completedHabitIds: completed, missedHabitIds: missed });
+    }
+  }
+
   const habits = state.habits.map((h) => {
-    if (!h.lastCheckedDate) return h;
-    if (h.lastCheckedDate === today || h.lastCheckedDate === yesterday) return h;
-    if (h.streak === 0) return h;
-    return { ...h, streak: 0 };
+    const next = computeStreak(h, state.habitLogs, freezeRun.frozen, today);
+    return next.streak === h.streak && next.lastCheckedDate === h.lastCheckedDate
+      ? h
+      : { ...h, ...next };
   });
 
   // Monthly snapshot when month changed
@@ -62,7 +80,17 @@ export function runRollover() {
     dailySnapshots: snapshots.slice(-90),
     monthlySnapshots: monthlySnapshots.slice(-36),
     lastRolloverDate: today,
+    frozenDays: freezeRun.frozen,
+    streakFreezes: freezeRun.freezes,
   });
+  if (freezeRun.used.length > 0) {
+    const names = [
+      ...new Set(freezeRun.used.map((u) => state.habits.find((h) => h.id === u.habitId)?.name)),
+    ]
+      .filter(Boolean)
+      .join(", ");
+    toast(tNow("freeze.used", { n: freezeRun.used.length, names }), { icon: "🧊" });
+  }
 }
 
 let rolloverStarted = false;
@@ -84,8 +112,7 @@ export function missedYesterdayHabitIds(): string[] {
   const yesterday = addDays(todayKey(), -1);
   const snap = state.dailySnapshots.find((s) => s.date === yesterday);
   if (snap) return snap.missedHabitIds;
-  const log = state.habitLogs[yesterday] ?? {};
-  return state.habits.filter((h) => !log[h.id]).map((h) => h.id);
+  return missedOn(state.habits, state.habitLogs, yesterday);
 }
 
 export { computeMonthlySnapshot };

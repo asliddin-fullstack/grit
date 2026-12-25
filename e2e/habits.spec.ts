@@ -172,3 +172,48 @@ test("checking a habit can be undone from the toast", async ({ page, backend }) 
     return !Object.values(logs).some((day) => day[WALK.id as string]);
   });
 });
+
+test("a weekday habit is saved with its days and skipped on other days", async ({
+  page,
+  backend,
+}) => {
+  await page.getByRole("button", { name: "+ Add Habit" }).click();
+  const dialog = page.getByRole("dialog", { name: "Add Habit" });
+  await dialog.getByPlaceholder("e.g. Meditate 10 minutes").fill("Gym");
+  await dialog.getByRole("button", { name: "Some days" }).click();
+  // Defaults to Mon/Wed/Fri; pick only a day that isn't today.
+  const today = new Date().getDay();
+  const other = (today + 1) % 7;
+  const names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const group = dialog.getByRole("group", { name: "Repeat" });
+  await group.getByRole("button", { name: names[other], exact: true }).click();
+  for (const d of [1, 3, 5]) {
+    if (d === other) continue;
+    await group.getByRole("button", { name: names[d], exact: true }).click();
+  }
+  await dialog.getByRole("button", { name: "Add habit" }).click();
+  await expectRemote(backend, (s) =>
+    (st(s).habits as Array<{ name: string; schedule?: { days: number[] } }>).some(
+      (h) => h.name === "Gym" && h.schedule?.days.join() === String(other),
+    ),
+  );
+  await navTo(page, "Dashboard");
+  await expect(page.getByRole("button", { name: "Check: Read 20 pages" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Check: Gym" })).toHaveCount(0);
+  await expect(page.getByText("1 more not due today")).toBeVisible();
+});
+
+test.describe("streak freezes", () => {
+  test.use({
+    remoteState: baseState({ habits: [READ, WALK], coins: { gold: 0, silver: 5, bronze: 0 } }),
+  });
+  test("can be bought in the shop", async ({ page, backend }) => {
+    await navTo(page, "Shop");
+    await page.getByRole("button", { name: /^Buy/ }).click();
+    await expect(page.getByText("Streak freeze bought")).toBeVisible();
+    await expectRemote(backend, (s) => {
+      const x = s as { streakFreezes?: number; coins: { silver: number } };
+      return x.streakFreezes === 1 && x.coins.silver === 3;
+    });
+  });
+});

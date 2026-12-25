@@ -107,6 +107,10 @@ export interface Book {
   finishRewarded?: boolean;
 }
 
+/** When a habit is expected: every day, on certain weekdays (0 = Sunday), or N times a week. */
+export type HabitSchedule =
+  { kind: "daily" } | { kind: "days"; days: number[] } | { kind: "weekly"; times: number };
+
 export interface Habit {
   id: string;
   name: string;
@@ -119,6 +123,8 @@ export interface Habit {
   dueDate?: string;
   order?: number;
   createdAt?: number;
+  /** Unset means every day. */
+  schedule?: HabitSchedule;
 }
 
 export type HabitLog = Record<string, Record<string, true>>;
@@ -289,6 +295,10 @@ export interface GritState {
   lastRolloverDate?: string;
   lastWeeklySnapshotDate?: string; // last Sunday we ran the weekly snapshot job
   lastMonthlySnapshotKey?: string; // YYYY-MM we last ran the monthly snapshot job
+  /** Streak freezes owned (each covers one missed day of one habit). */
+  streakFreezes?: number;
+  /** Days a freeze covered, by date then habit id. */
+  frozenDays?: Record<string, Record<string, true>>;
   /** Highest level for which the +1 gold level-up bonus has been paid. */
   levelRewardedUpTo?: number;
   /** What each habit check actually paid, by date then habit id (refunded exactly on uncheck). */

@@ -31,6 +31,7 @@ import {
 import { totalXp, xpToLevel } from "./leveling";
 import { habitReward, questReward } from "./rewards";
 import { monthKey, todayKey } from "./store-keys";
+import { computeStreak, MAX_FREEZES, type FrozenDays } from "./schedule";
 import { connectCloud, disconnectCloud, notifyLocalChange, registerCloudAdapter } from "./cloud";
 
 export { todayKey };
@@ -287,28 +288,28 @@ export function recomputeStreak(
   habitLogs: GritState["habitLogs"],
   habitId: string,
   today: string,
+  habit?: Pick<Habit, "schedule">,
+  frozen?: FrozenDays,
 ): { streak: number; lastCheckedDate?: string } {
-  const cursor = new Date(today + "T12:00:00");
-  if (!habitLogs[today]?.[habitId]) cursor.setDate(cursor.getDate() - 1);
-  let streak = 0;
-  let lastCheckedDate: string | undefined;
-  for (let i = 0; i < 3650; i++) {
-    const key = todayKey(cursor);
-    if (!habitLogs[key]?.[habitId]) break;
-    streak += 1;
-    if (!lastCheckedDate) lastCheckedDate = key;
-    cursor.setDate(cursor.getDate() - 1);
-  }
-  return { streak, lastCheckedDate };
+  return computeStreak({ id: habitId, schedule: habit?.schedule }, habitLogs, frozen, today);
 }
 
 function awardCoinReward(coins: Record<CoinTier, number>, reward: CoinReward) {
   return { ...coins, [reward.tier]: coins[reward.tier] + reward.amount };
 }
 
+/** Silver coins one streak freeze costs. */
+export const FREEZE_COST = 2;
+
 /** XP for one imported workout: 20 for showing up plus 2 per completed set, up to 80. */
 export function workoutXp(sets: number): number {
   return Math.min(80, 20 + 2 * Math.max(0, Math.floor(sets)));
+}
+
+function mergeDays(a: FrozenDays = {}, b: FrozenDays = {}): FrozenDays {
+  const out: FrozenDays = { ...a };
+  for (const [day, ids] of Object.entries(b)) out[day] = { ...(out[day] ?? {}), ...ids };
+  return out;
 }
 
 function nextOrder<T extends { order?: number }>(arr: T[]): number {
@@ -404,9 +405,13 @@ export const grit = {
     dailySnapshots: GritState["dailySnapshots"];
     monthlySnapshots?: GritState["monthlySnapshots"];
     lastRolloverDate: string;
+    frozenDays?: FrozenDays;
+    streakFreezes?: number;
   }) {
     set({
       ...state,
+      frozenDays: patch.frozenDays ?? state.frozenDays,
+      streakFreezes: patch.streakFreezes ?? state.streakFreezes,
       habits: patch.habits,
       dailySnapshots: patch.dailySnapshots,
       monthlySnapshots: patch.monthlySnapshots ?? state.monthlySnapshots,
@@ -669,7 +674,44 @@ export const grit = {
     });
   },
   updateHabit(hid: string, patch: Partial<Habit>) {
-    set({ ...state, habits: state.habits.map((h) => (h.id === hid ? { ...h, ...patch } : h)) });
+    const today = todayKey();
+    set({
+      ...state,
+      habits: state.habits.map((h) => {
+        if (h.id !== hid) return h;
+        const next = { ...h, ...patch };
+        // A new schedule changes which days count, so the streak is worked out again.
+        return "schedule" in patch
+          ? { ...next, ...computeStreak(next, state.habitLogs, state.frozenDays, today) }
+          : next;
+      }),
+    });
+  },
+  /** Buys one streak freeze for FREEZE_COST silver, up to MAX_FREEZES held. */
+  buyFreeze(): { ok: boolean; reason?: string } {
+    const have = state.streakFreezes ?? 0;
+    if (have >= MAX_FREEZES) return { ok: false, reason: tNow("freeze.full", { n: MAX_FREEZES }) };
+    if (state.coins.silver < FREEZE_COST) {
+      return { ok: false, reason: tNow("err.notEnoughCoins", { tier: tNow("coin.silver") }) };
+    }
+    set({
+      ...state,
+      streakFreezes: have + 1,
+      coins: { ...state.coins, silver: state.coins.silver - FREEZE_COST },
+      purchases: [
+        {
+          id: id(),
+          itemId: "streak-freeze",
+          name: tNow("freeze.name"),
+          tier: "silver" as const,
+          amount: FREEZE_COST,
+          at: Date.now(),
+        },
+        ...state.purchases,
+      ].slice(0, 200),
+    });
+    feedback.coinClink(state.settings);
+    return { ok: true };
   },
   reorderHabits(orderedIds: string[]) {
     const indexOf = new Map(orderedIds.map((id, i) => [id, i]));
@@ -709,7 +751,7 @@ export const grit = {
       if (Object.keys(log).length === 0) delete habitLogs[date];
       const habitAwards = { ...(state.habitAwards ?? {}), [date]: awardsForDay };
       if (Object.keys(awardsForDay).length === 0) delete habitAwards[date];
-      const streakInfo = recomputeStreak(habitLogs, habitId, today);
+      const streakInfo = recomputeStreak(habitLogs, habitId, today, habit, state.frozenDays);
       set({
         ...state,
         habits: state.habits.map((h) => (h.id === habitId ? { ...h, ...streakInfo } : h)),
@@ -733,7 +775,7 @@ export const grit = {
       amount: reward.amount,
     };
     const habitLogs = { ...state.habitLogs, [date]: log };
-    const streakInfo = recomputeStreak(habitLogs, habitId, today);
+    const streakInfo = recomputeStreak(habitLogs, habitId, today, habit, state.frozenDays);
     set({
       ...state,
       habits: state.habits.map((h) => (h.id === habitId ? { ...h, ...streakInfo } : h)),
@@ -860,6 +902,8 @@ export const grit = {
       training: mergeById(state.training, incoming.training ?? []),
       trophies: mergeById(state.trophies, incoming.trophies ?? []),
       purchases: mergeById(state.purchases, incoming.purchases ?? []),
+      streakFreezes: Math.max(state.streakFreezes ?? 0, incoming.streakFreezes ?? 0),
+      frozenDays: mergeDays(state.frozenDays, incoming.frozenDays),
     });
   },
 };

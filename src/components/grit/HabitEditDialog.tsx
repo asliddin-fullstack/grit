@@ -1,7 +1,16 @@
 import { useEffect, useState } from "react";
 import { clampInt } from "@/lib/num";
 import { grit } from "@/lib/grit/store";
-import { ATTRIBUTES, ATTR_META, type Attribute, type CoinTier, type Habit } from "@/lib/grit/types";
+import {
+  ATTRIBUTES,
+  ATTR_META,
+  type Attribute,
+  type CoinTier,
+  type Habit,
+  type HabitSchedule,
+} from "@/lib/grit/types";
+import { scheduleOf } from "@/lib/grit/schedule";
+import { SchedulePicker } from "./FormBits";
 import { autoCoinReward } from "@/lib/grit/exchange";
 import { habitReward } from "@/lib/grit/rewards";
 import { parseTags } from "@/lib/grit/tags";
@@ -43,6 +52,7 @@ export function HabitEditDialog({
   const [coinAmount, setCoinAmount] = useState(0);
   const [coinTouched, setCoinTouched] = useState(false);
   const [dueDate, setDueDate] = useState("");
+  const [schedule, setSchedule] = useState<HabitSchedule>({ kind: "daily" });
 
   useEffect(() => {
     if (!habit) return;
@@ -55,6 +65,7 @@ export function HabitEditDialog({
     setCoinAmount(reward.amount);
     setCoinTouched(true);
     setDueDate(habit.dueDate ?? "");
+    setSchedule(scheduleOf(habit));
   }, [habit, open]);
 
   // Auto-sync coin amount to XP when user hasn't manually touched it
@@ -69,7 +80,7 @@ export function HabitEditDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-grit-panel border-grit-border">
+      <DialogContent className="bg-grit-panel border-grit-border max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-display uppercase tracking-widest text-grit-gold text-sm">
             {tr("dlg.editHabit")}
@@ -86,6 +97,7 @@ export function HabitEditDialog({
               tags: parseTags(tagsInput),
               coinReward: { tier: coinTier, amount: Math.max(0, coinAmount) },
               dueDate: dueDate || undefined,
+              schedule: schedule.kind === "daily" ? undefined : schedule,
             });
             onOpenChange(false);
           }}
@@ -132,6 +144,7 @@ export function HabitEditDialog({
               />
             </label>
           </div>
+          <SchedulePicker value={schedule} onChange={setSchedule} />
           <label className="flex flex-col gap-1">
             <span className="text-[11px] uppercase tracking-widest text-stone-400">
               {tr("dlg.tags")}

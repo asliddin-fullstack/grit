@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { clampInt } from "@/lib/num";
 import { grit } from "@/lib/grit/store";
-import type { Attribute, CoinTier } from "@/lib/grit/types";
+import type { Attribute, CoinTier, HabitSchedule } from "@/lib/grit/types";
 import { onOpenDialog } from "@/lib/grit/ui-events";
 import { autoCoinReward } from "@/lib/grit/exchange";
 import { parseTags, TAG_SUGGESTIONS, tagStyle } from "@/lib/grit/tags";
@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { useT } from "@/lib/i18n/react";
 import type { MessageKey } from "@/lib/i18n";
 import { Coin } from "./Coin";
-import { AttributePicker, DialogButtons, Field, INPUT } from "./FormBits";
+import { AttributePicker, DialogButtons, Field, INPUT, SchedulePicker } from "./FormBits";
 
 const TIERS: CoinTier[] = ["bronze", "silver", "gold"];
 const QUICK_XP = [5, 10, 15, 25];
@@ -29,6 +29,7 @@ export function AddHabitDialog({
   const [coinTier, setCoinTier] = useState<CoinTier>("bronze");
   const [coinAmount, setCoinAmount] = useState(autoCoinReward(5).amount);
   const [coinTouched, setCoinTouched] = useState(false);
+  const [schedule, setSchedule] = useState<HabitSchedule>({ kind: "daily" });
 
   useEffect(() => {
     if (coinTouched) return;
@@ -45,6 +46,7 @@ export function AddHabitDialog({
     setXpPerCheck(5);
     setTagsInput("");
     setCoinTouched(false);
+    setSchedule({ kind: "daily" });
   }
   function close() {
     reset();
@@ -76,6 +78,7 @@ export function AddHabitDialog({
               xpPerCheck,
               tags,
               coinReward: { tier: coinTier, amount: Math.max(0, coinAmount) },
+              schedule: schedule.kind === "daily" ? undefined : schedule,
             });
             close();
           }}
@@ -91,6 +94,8 @@ export function AddHabitDialog({
           />
 
           <AttributePicker label={t("dlg.questAttr")} value={attribute} onChange={setAttribute} />
+
+          <SchedulePicker value={schedule} onChange={setSchedule} />
 
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between gap-2">

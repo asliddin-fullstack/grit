@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { CoinPurse } from "@/components/grit/CoinPurse";
-import { grit, STARTER_REWARDS, useGrit } from "@/lib/grit/store";
+import { FREEZE_COST, grit, STARTER_REWARDS, useGrit } from "@/lib/grit/store";
+import { MAX_FREEZES } from "@/lib/grit/schedule";
 import type { CoinTier } from "@/lib/grit/types";
 import { COIN_BRONZE } from "@/lib/grit/exchange";
 import { Coin } from "@/components/grit/Coin";
@@ -91,6 +92,8 @@ function ShopPage() {
           </div>
         </div>
       </header>
+
+      <FreezeCard />
 
       {state.shop.length > 0 ? (
         <div className="flex items-center justify-end gap-3">
@@ -190,6 +193,58 @@ function ShopPage() {
         onClose={() => setDeletingItem(null)}
       />
     </div>
+  );
+}
+
+/** Streak freezes: a built-in item that protects streaks on a missed day. */
+function FreezeCard() {
+  const { t } = useT();
+  const state = useGrit();
+  const have = state.streakFreezes ?? 0;
+  const full = have >= MAX_FREEZES;
+  const affordable = state.coins.silver >= FREEZE_COST;
+  return (
+    <section
+      aria-labelledby="freeze-title"
+      className="flex flex-wrap items-center gap-4 rounded border border-sky-400/30 bg-sky-950/20 px-4 py-3"
+    >
+      <span aria-hidden className="text-3xl leading-none">
+        🧊
+      </span>
+      <div className="flex-1 min-w-48">
+        <h2 id="freeze-title" className="font-display text-base text-white tracking-wide">
+          {t("freeze.name")}
+        </h2>
+        <p className="text-xs text-stone-400">{t("freeze.desc")}</p>
+      </div>
+      <div
+        className="flex items-center gap-1"
+        aria-label={t("freeze.have", { n: have, max: MAX_FREEZES })}
+      >
+        {Array.from({ length: MAX_FREEZES }, (_, i) => (
+          <span
+            key={i}
+            aria-hidden
+            className={`size-3 rounded-sm border ${i < have ? "bg-sky-300/80 border-sky-200" : "border-stone-600"}`}
+          />
+        ))}
+        <span className="ml-1.5 text-xs text-stone-300 tabular-nums">
+          {t("freeze.have", { n: have, max: MAX_FREEZES })}
+        </span>
+      </div>
+      <button
+        type="button"
+        disabled={full || !affordable}
+        onClick={() => {
+          const r = grit.buyFreeze();
+          if (r.ok) toast.success(t("freeze.bought"));
+          else toast.error(r.reason ?? t("shop.failed"));
+        }}
+        className="inline-flex items-center gap-1.5 text-xs uppercase tracking-widest min-h-10 px-3 font-display bg-sky-400/10 hover:bg-sky-400/20 border border-sky-300/40 text-sky-200 rounded transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+      >
+        {t("freeze.buy")} · <Coin tier="silver" size={14} /> {FREEZE_COST}
+      </button>
+    </section>
   );
 }
 

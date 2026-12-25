@@ -1,5 +1,6 @@
 // Pure snapshot computations. No store imports → safe to import from store.
 import { monthKey, todayKey, yearKey } from "./store-keys";
+import { isScheduledOn, scheduleOf } from "./schedule";
 import type { GritState, MonthlySnapshot, WeeklySnapshot, YearlySnapshot } from "./types";
 
 export function weekStartKey(d: Date = new Date()): string {
@@ -31,10 +32,16 @@ function habitRate(state: GritState, days: string[]): number {
   let checks = 0;
   let possible = 0;
   for (const day of days) {
-    possible += state.habits.length;
-    checks += Object.keys(state.habitLogs[day] ?? {}).length;
+    const log = state.habitLogs[day] ?? {};
+    for (const h of state.habits) {
+      const s = scheduleOf(h);
+      // A weekly habit expects times/7 of a check per day; a weekday habit only its own days.
+      const expected = s.kind === "weekly" ? s.times / 7 : isScheduledOn(h, day) ? 1 : 0;
+      possible += expected;
+      if (log[h.id]) checks += 1;
+    }
   }
-  return possible > 0 ? checks / possible : 0;
+  return possible > 0 ? Math.min(1, checks / possible) : 0;
 }
 
 export function computeWeeklySnapshot(state: GritState, weekStart: string): WeeklySnapshot {

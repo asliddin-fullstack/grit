@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { scheduleOf, scheduleText } from "@/lib/grit/schedule";
 import { useMemo, useState } from "react";
 import { grit, todayKey, useGrit } from "@/lib/grit/store";
 import { ATTR_META, type CoinTier, type Habit } from "@/lib/grit/types";
@@ -249,7 +250,8 @@ function HabitRow({
   const best = useMemo(() => longestStreak(h.id, state.habitLogs), [h.id, state.habitLogs]);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [popped, setPopped] = useState(0);
-  const { t } = useT();
+  const { t, lang } = useT();
+  const sched = scheduleOf(h);
 
   const toggleHabit = useHabitToggle();
   function toggle() {
@@ -300,6 +302,7 @@ function HabitRow({
           </span>
         </span>
         <span className="text-[11px] text-stone-400 flex items-center gap-2 flex-wrap leading-tight mt-0.5">
+          <span>{scheduleText(h.schedule, t, lang)}</span>
           <span>+{h.xpPerCheck} XP</span>
           <Coin tier={reward.tier} size={12} amount={reward.amount} />
           <CreatedBadge createdAt={h.createdAt} />
@@ -344,7 +347,7 @@ function HabitRow({
 
       <div className="text-right shrink-0 w-16">
         <div className="font-display text-base text-orange-400 leading-none tabular-nums">
-          🔥 {h.streak}
+          🔥 {sched.kind === "weekly" ? t("habits.streakWeeks", { n: h.streak }) : h.streak}
         </div>
         <p className="text-[11px] uppercase tracking-widest text-stone-400 mt-0.5">
           {t("habits.best", { n: best })}

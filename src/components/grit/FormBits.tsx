@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
-import { ATTRIBUTES, ATTR_META, type Attribute } from "@/lib/grit/types";
+import { ATTRIBUTES, ATTR_META, type Attribute, type HabitSchedule } from "@/lib/grit/types";
+import { useT } from "@/lib/i18n/react";
+import { WEEK, weekdayName } from "@/lib/grit/schedule";
 
 export const INPUT =
   "w-full min-h-10 bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm text-stone-100 placeholder:text-stone-500 focus:outline-none focus:border-grit-gold/70";
@@ -105,6 +107,91 @@ export function DialogButtons({
       >
         {submit}
       </button>
+    </div>
+  );
+}
+
+/** Every day / chosen weekdays / N times a week. */
+export function SchedulePicker({
+  value,
+  onChange,
+}: {
+  value: HabitSchedule;
+  onChange: (s: HabitSchedule) => void;
+}) {
+  const { t, lang } = useT();
+  const kinds: { kind: HabitSchedule["kind"]; label: string }[] = [
+    { kind: "daily", label: t("sched.daily") },
+    { kind: "days", label: t("sched.days") },
+    { kind: "weekly", label: t("sched.weekly") },
+  ];
+  const chip = (on: boolean) =>
+    `min-h-10 rounded border text-xs transition-colors ${
+      on
+        ? "border-grit-gold/70 text-grit-gold bg-grit-gold/10"
+        : "border-grit-border text-stone-400 hover:text-stone-200"
+    }`;
+  return (
+    <div className="flex flex-col gap-1.5" role="group" aria-label={t("sched.label")}>
+      <span className="text-xs font-medium text-stone-300">{t("sched.label")}</span>
+      <div className="grid grid-cols-3 gap-1.5">
+        {kinds.map((k) => (
+          <button
+            key={k.kind}
+            type="button"
+            aria-pressed={value.kind === k.kind}
+            onClick={() => {
+              if (k.kind === value.kind) return;
+              if (k.kind === "days") onChange({ kind: "days", days: [1, 3, 5] });
+              else if (k.kind === "weekly") onChange({ kind: "weekly", times: 3 });
+              else onChange({ kind: "daily" });
+            }}
+            className={`${chip(value.kind === k.kind)} px-2`}
+          >
+            {k.label}
+          </button>
+        ))}
+      </div>
+      {value.kind === "days" ? (
+        <div className="grid grid-cols-7 gap-1">
+          {WEEK.map((d) => {
+            const on = value.days.includes(d);
+            return (
+              <button
+                key={d}
+                type="button"
+                aria-pressed={on}
+                aria-label={weekdayName(d, lang, "short")}
+                onClick={() => {
+                  const days = on ? value.days.filter((x) => x !== d) : [...value.days, d];
+                  // At least one day, and all seven is just "every day".
+                  if (days.length === 0) return;
+                  onChange(days.length === 7 ? { kind: "daily" } : { kind: "days", days });
+                }}
+                className={`${chip(on)} capitalize`}
+              >
+                {weekdayName(d, lang, "short").slice(0, 2)}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+      {value.kind === "weekly" ? (
+        <div className="grid grid-cols-6 gap-1">
+          {[1, 2, 3, 4, 5, 6].map((n) => (
+            <button
+              key={n}
+              type="button"
+              aria-pressed={value.times === n}
+              aria-label={t("sched.timesN", { n })}
+              onClick={() => onChange({ kind: "weekly", times: n })}
+              className={`${chip(value.times === n)} tabular-nums`}
+            >
+              {n}×
+            </button>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }

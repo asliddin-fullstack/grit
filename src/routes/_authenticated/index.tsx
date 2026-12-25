@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useGrit } from "@/lib/grit/store";
 import { ATTR_META, type Habit } from "@/lib/grit/types";
+import { isDueOn, scheduleOf, weekChecks } from "@/lib/grit/schedule";
 import { openDialog } from "@/lib/grit/ui-events";
 import { useTodayKey } from "@/hooks/use-today";
 import { useHabitToggle } from "@/components/grit/useHabitToggle";
@@ -144,7 +145,9 @@ function TodayHabits() {
   const { t } = useT();
   const [popped, setPopped] = useState<string | null>(null);
   const log = state.habitLogs[today] ?? {};
-  const ordered = [...state.habits].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const all = [...state.habits].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const ordered = all.filter((h) => isDueOn(h, state.habitLogs, today));
+  const resting = all.length - ordered.length;
   const open = ordered.filter((h) => !log[h.id]);
   const done = ordered.filter((h) => log[h.id]);
   const total = ordered.length;
@@ -157,6 +160,7 @@ function TodayHabits() {
 
   function row(h: Habit, checked: boolean) {
     const meta = ATTR_META[h.attribute];
+    const sched = scheduleOf(h);
     return (
       <li
         key={h.id}
@@ -184,7 +188,14 @@ function TodayHabits() {
         <span className="text-[11px] shrink-0" style={{ color: meta.color }}>
           {meta.label}
         </span>
-        <span className="text-xs text-orange-400 tabular-nums shrink-0">🔥 {h.streak}</span>
+        {sched.kind === "weekly" ? (
+          <span className="text-[11px] text-stone-400 tabular-nums shrink-0">
+            {weekChecks(h.id, state.habitLogs, today)}/{sched.times}
+          </span>
+        ) : null}
+        <span className="text-xs text-orange-400 tabular-nums shrink-0">
+          🔥 {sched.kind === "weekly" ? t("habits.streakWeeks", { n: h.streak }) : h.streak}
+        </span>
       </li>
     );
   }
@@ -199,7 +210,7 @@ function TodayHabits() {
           {t("today.allHabits")}
         </Link>
       </div>
-      {total === 0 ? (
+      {all.length === 0 ? (
         <div className="flex flex-col items-start gap-3 p-4 rounded border border-dashed border-grit-border">
           <p className="text-sm text-stone-300">{t("today.empty")}</p>
           <button
@@ -227,6 +238,9 @@ function TodayHabits() {
             {open.map((h) => row(h, false))}
             {done.map((h) => row(h, true))}
           </ul>
+          {resting > 0 ? (
+            <p className="text-[11px] text-stone-500">{t("sched.restToday", { n: resting })}</p>
+          ) : null}
         </>
       )}
     </section>
