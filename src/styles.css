@@ -559,3 +559,38 @@
     animation: none;
   }
 }
+
+/* Spark burst when a habit is checked off (see Burst.tsx). */
+.grit-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.grit-burst i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px;
+  border-radius: 9999px;
+  background: var(--c);
+  box-shadow: 0 0 6px var(--c);
+  opacity: 0;
+  animation: grit-burst 0.6s ease-out forwards;
+}
+@keyframes grit-burst {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateX(4px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(22px) scale(0.3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .grit-burst {
+    display: none;
+  }
+}

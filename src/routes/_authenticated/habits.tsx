@@ -1,4 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Starters } from "@/components/grit/FormBits";
+import { Burst } from "@/components/grit/Burst";
+import { deleteWithUndo } from "@/lib/grit/undo";
 import { scheduleOf, scheduleText } from "@/lib/grit/schedule";
 import { useMemo, useState } from "react";
 import { grit, todayKey, useGrit } from "@/lib/grit/store";
@@ -15,7 +18,6 @@ import { useTodayKey } from "@/hooks/use-today";
 
 import { DndContext, closestCenter, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { ConfirmDelete } from "@/components/grit/ConfirmDelete";
 import { SortableItem, useSortSensors } from "@/components/grit/Sortable";
 import { RowMenu } from "@/components/grit/RowMenu";
 import { useHabitToggle } from "@/components/grit/useHabitToggle";
@@ -192,7 +194,22 @@ function HabitsList({
     grit.reorderHabits(arrayMove(ids, oldIndex, newIndex));
   }
   if (sorted.length === 0) {
-    return <p className="text-sm text-stone-400 italic">{t("habits.empty")}</p>;
+    return (
+      <Starters
+        hint={t("habits.emptyHint")}
+        items={(
+          [
+            ["habits.ex.water", "vit", 5],
+            ["habits.ex.read", "int", 10],
+            ["habits.ex.walk", "agi", 10],
+            ["habits.ex.call", "cha", 5],
+          ] as const
+        ).map(([key, attribute, xp]) => ({
+          label: t(key),
+          onAdd: () => grit.addHabit({ name: t(key), attribute, xpPerCheck: xp, tags: [] }),
+        }))}
+      />
+    );
   }
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
@@ -248,7 +265,6 @@ function HabitRow({
   const state = useGrit();
   const reward = habitReward(h);
   const best = useMemo(() => longestStreak(h.id, state.habitLogs), [h.id, state.habitLogs]);
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [popped, setPopped] = useState(0);
   const { t, lang } = useT();
   const sched = scheduleOf(h);
@@ -275,7 +291,7 @@ function HabitRow({
           e.stopPropagation();
           toggle();
         }}
-        className={`${popped && checked ? "grit-pop " : ""}size-7 grit-touch shrink-0 rounded border-2 flex items-center justify-center text-sm transition-all ${
+        className={`${popped && checked ? "grit-pop " : ""}relative size-7 grit-touch shrink-0 rounded border-2 flex items-center justify-center text-sm transition-all ${
           checked
             ? "bg-grit-gold/20 border-grit-gold text-grit-gold"
             : "border-stone-600 hover:border-grit-gold/60"
@@ -283,6 +299,7 @@ function HabitRow({
         aria-label={checked ? t("habits.uncheck") : t("habits.check")}
       >
         {checked ? "✓" : ""}
+        {popped && checked ? <Burst key={popped} color={meta.color} /> : null}
       </button>
 
       <button
@@ -358,15 +375,12 @@ function HabitRow({
         label={t("common.moreActions")}
         items={[
           { label: t("common.edit"), onSelect: onEdit },
-          { label: t("common.delete"), danger: true, onSelect: () => setConfirmingDelete(true) },
+          {
+            label: t("common.delete"),
+            danger: true,
+            onSelect: () => deleteWithUndo("habit", h.id, h.name),
+          },
         ]}
-      />
-      <ConfirmDelete
-        open={confirmingDelete}
-        title={t("habits.deleteTitle")}
-        description={t("habits.deleteDesc", { name: h.name })}
-        onConfirm={() => grit.deleteHabit(h.id)}
-        onClose={() => setConfirmingDelete(false)}
       />
     </div>
   );

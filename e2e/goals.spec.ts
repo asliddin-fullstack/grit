@@ -15,8 +15,8 @@ test("add, progress to completion, step back and delete a goal on the dashboard"
   await page.getByPlaceholder("unit").fill("km");
   await page.getByRole("button", { name: "Forge Goal" }).click();
 
-  // The sortable <li> carries role="button" from dnd-kit, so match it by tag.
-  const row = page.locator("li").filter({ hasText: "Run 10k" });
+  // The sortable <li> carries role="button" from dnd-kit, so match it by tag (toasts are <li> too).
+  const row = page.locator("li:not([data-sonner-toast])").filter({ hasText: "Run 10k" });
   await expect(row).toContainText("0/2 km");
   await expectRemote(backend, (s) => goals(s).some((g) => g.title === "Run 10k" && g.target === 2));
 
@@ -33,10 +33,7 @@ test("add, progress to completion, step back and delete a goal on the dashboard"
   await expectRemote(backend, (s) => goals(s)[0]?.current === 1);
 
   await row.getByRole("button", { name: "Delete goal" }).click();
-  await page
-    .getByRole("dialog", { name: "Delete this goal?" })
-    .getByRole("button", { name: "Delete" })
-    .click();
   await expect(row).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Undo" })).toBeVisible();
   await expectRemote(backend, (s) => goals(s).length === 0);
 });

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { hudChanges, hudScale, hudStats, type HudStat } from "@/lib/grit/hud";
-import { ATTR_META, type Hero } from "@/lib/grit/types";
+import { ATTR_META, LIGHT_THEMES, type Hero, type ThemeName } from "@/lib/grit/types";
 import { useT } from "@/lib/i18n/react";
 import { StatStar } from "./StatStar";
 import type { HudHandle, SceneStat } from "./hudScene";
@@ -18,12 +18,19 @@ function lighten(hex: string, f: number) {
   return `#${ch.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
 }
 
+/** A hologram needs the dark: on light themes it's shown in a dark projector panel. */
+const PANEL_BG = "#0e1217";
+
+function isLightTheme() {
+  return LIGHT_THEMES.includes(document.documentElement.dataset.theme as ThemeName);
+}
+
 function themeColors() {
   const css = getComputedStyle(document.documentElement);
   const v = (name: string) => css.getPropertyValue(name).trim();
   return {
     holo: lighten(v("--grit-gold"), 0.25),
-    bg: v("--grit-bg") || "#0b0e11",
+    bg: isLightTheme() ? PANEL_BG : v("--grit-bg") || "#0b0e11",
     attr: (a: string) => v(`--${a}`) || "#ffffff",
   };
 }
@@ -39,6 +46,13 @@ export function AttributeHud({ hero, className = "" }: { hero: Hero; className?:
   const hud = useRef<HudHandle | null>(null);
   const prev = useRef<HudStat[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [light, setLight] = useState(false);
+  useEffect(() => {
+    setLight(isLightTheme());
+    const mo = new MutationObserver(() => setLight(isLightTheme()));
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => mo.disconnect();
+  }, []);
 
   const stats = hudStats(hero);
   const scale = hudScale(stats.map((s) => s.level));
@@ -117,14 +131,23 @@ export function AttributeHud({ hero, className = "" }: { hero: Hero; className?:
   return (
     <figure
       aria-label={t("stats.label")}
-      className={`relative overflow-hidden select-none ${className}`}
-      style={{
-        aspectRatio: "460 / 360",
-        maskImage: EDGE,
-        WebkitMaskImage: EDGE,
-        maskComposite: "intersect",
-        WebkitMaskComposite: "source-in",
-      }}
+      className={`relative overflow-hidden select-none ${light ? "rounded-2xl shadow-lg ring-1 ring-black/10" : ""} ${className}`}
+      style={
+        light
+          ? ({
+              aspectRatio: "460 / 360",
+              background: PANEL_BG,
+              "--grit-bg": PANEL_BG,
+              color: "#e7e2d6",
+            } as React.CSSProperties)
+          : {
+              aspectRatio: "460 / 360",
+              maskImage: EDGE,
+              WebkitMaskImage: EDGE,
+              maskComposite: "intersect",
+              WebkitMaskComposite: "source-in",
+            }
+      }
     >
       <div ref={host} className="absolute inset-0" />
     </figure>

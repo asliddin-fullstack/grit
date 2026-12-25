@@ -1,10 +1,10 @@
 import { useState } from "react";
+import { deleteWithUndo } from "@/lib/grit/undo";
 import { questReward } from "@/lib/grit/rewards";
 import { ATTR_META, type CoinTier, type Quest } from "@/lib/grit/types";
 import { grit, useGrit } from "@/lib/grit/store";
 import { tagStyle } from "@/lib/grit/tags";
 import { Coin } from "./Coin";
-import { ConfirmDelete } from "./ConfirmDelete";
 import { QuestEditDialog } from "./QuestEditDialog";
 import { DueBadge, CreatedBadge } from "./DueBadge";
 import { RowMenu } from "./RowMenu";
@@ -33,7 +33,6 @@ export function QuestCard({
 }) {
   const state = useGrit();
   const [editing, setEditing] = useState(false);
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const { t } = useT();
   const attr = ATTR_META[quest.attribute];
   const done = !!quest.completedAt;
@@ -111,7 +110,7 @@ export function QuestCard({
                 {
                   label: t("common.delete"),
                   danger: true,
-                  onSelect: () => setConfirmingDelete(true),
+                  onSelect: () => deleteWithUndo("quest", quest.id, quest.title),
                 },
               ]}
             />
@@ -119,13 +118,6 @@ export function QuestCard({
         ) : null}
       </div>
       <QuestEditDialog quest={quest} open={editing} onOpenChange={setEditing} />
-      <ConfirmDelete
-        open={confirmingDelete}
-        title={t("quest.deleteTitle")}
-        description={t("common.willBeRemoved", { name: quest.title })}
-        onConfirm={() => grit.deleteQuest(quest.id)}
-        onClose={() => setConfirmingDelete(false)}
-      />
     </>
   );
 }

@@ -101,7 +101,7 @@ export function CommandPalette({
         />
         <ul className="max-h-72 overflow-y-auto py-1">
           {filtered.length === 0 ? (
-            <li className="px-4 py-3 text-xs text-muted-foreground">No matches.</li>
+            <li className="px-4 py-3 text-xs text-muted-foreground">{t("cmd.none")}</li>
           ) : (
             filtered.map((r, i) => (
               <li key={r.to}>
@@ -125,6 +125,23 @@ export function CommandPalette({
         <div className="border-t border-grit-border px-4 py-2 text-[11px] text-muted-foreground flex justify-between">
           <span>{t("cmd.navigate")}</span>
           <span>{t("cmd.select")}</span>
+        </div>
+        <div className="border-t border-grit-border px-4 py-2 text-[11px] text-muted-foreground flex flex-wrap gap-x-4 gap-y-1">
+          {(
+            [
+              ["N", "cmd.keyHabit"],
+              ["Q", "cmd.keyQuest"],
+              ["B", "cmd.keyBook"],
+              ["/", "cmd.keySearch"],
+            ] as const
+          ).map(([k, label]) => (
+            <span key={k} className="inline-flex items-center gap-1.5">
+              <kbd className="min-w-5 px-1 rounded border border-grit-border text-center font-mono text-stone-300">
+                {k}
+              </kbd>
+              {t(label)}
+            </span>
+          ))}
         </div>
       </div>
     </Modal>,

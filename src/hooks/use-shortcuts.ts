@@ -25,9 +25,24 @@ export function useShortcuts(map: ShortcutMap) {
     function onKey(e: KeyboardEvent) {
       const map = mapRef.current;
       const mod = e.ctrlKey || e.metaKey;
-      if (!mod || !e.shiftKey) return;
       const k = e.key.toLowerCase();
       const typing = isTyping(e.target);
+      // Single keys too (N, Q, B, /), when nothing is being typed and no dialog is open.
+      if (!mod && !e.altKey && !typing && !document.querySelector('[role="dialog"]')) {
+        const single: Record<string, ShortcutHandler | undefined> = {
+          n: map.newHabit,
+          q: map.newQuest,
+          b: map.newTome,
+          "/": map.palette,
+        };
+        const run = single[k];
+        if (run && !e.repeat) {
+          e.preventDefault();
+          run(e);
+        }
+        return;
+      }
+      if (!mod || !e.shiftKey) return;
       // Palette is allowed even while typing
       if (k === "g" && map.palette) {
         e.preventDefault();

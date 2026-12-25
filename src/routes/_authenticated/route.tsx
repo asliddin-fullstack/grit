@@ -38,9 +38,32 @@ export const Route = createFileRoute("/_authenticated")({
     startIntegrationSync();
     return { user: data.user };
   },
+  // A skeleton of the dashboard while the hero loads, so the page doesn't jump when it arrives.
   pendingComponent: () => (
-    <div className="min-h-[60vh] flex items-center justify-center text-xs uppercase tracking-widest text-muted-foreground font-display">
-      {tNow("app.loading")}
+    <div
+      role="status"
+      aria-busy="true"
+      className="p-4 sm:p-6 lg:p-10 flex flex-col gap-8 max-w-6xl motion-safe:animate-pulse"
+    >
+      <span className="sr-only">{tNow("app.loading")}</span>
+      <div className="flex items-center gap-5">
+        <div className="size-20 sm:size-28 rounded-lg bg-stone-800/70" />
+        <div className="flex-1 flex flex-col gap-3 max-w-xl">
+          <div className="h-7 w-48 rounded bg-stone-800/70" />
+          <div className="h-2 w-full rounded-full bg-stone-800/60" />
+          <div className="h-4 w-32 rounded bg-stone-800/50" />
+        </div>
+        <div className="hidden md:block size-48 rounded-full bg-stone-800/40 ml-auto" />
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="lg:col-span-7 flex flex-col gap-2">
+          <div className="h-6 w-24 rounded bg-stone-800/70 mb-2" />
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="h-10 rounded border border-grit-border/60 bg-stone-900/50" />
+          ))}
+        </div>
+        <div className="lg:col-span-5 h-32 rounded border border-grit-border/60 bg-stone-900/50" />
+      </div>
     </div>
   ),
   component: () => (

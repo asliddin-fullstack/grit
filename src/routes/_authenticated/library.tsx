@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { deleteWithUndo } from "@/lib/grit/undo";
 import { useRef, useState } from "react";
 import { grit, useGrit } from "@/lib/grit/store";
 import { ATTR_META, type Book } from "@/lib/grit/types";
 import defaultBook from "@/assets/default-book.png";
 import { ViewToggle, useViewMode } from "@/components/grit/ViewToggle";
-import { ConfirmDelete } from "@/components/grit/ConfirmDelete";
 import { clampInt } from "@/lib/num";
 import { isSafeUrl } from "@/lib/url";
 import { uploadImageFile } from "@/lib/grit/images";
@@ -132,7 +132,6 @@ function BookCard({
 }) {
   const { t } = useT();
   const [pages, setPages] = useState(10);
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const coverInputRef = useRef<HTMLInputElement>(null);
   const pct = book.totalPages > 0 ? (book.pagesRead / book.totalPages) * 100 : 0;
   const done = book.pagesRead >= book.totalPages && book.totalPages > 0;
@@ -213,7 +212,7 @@ function BookCard({
               ✎
             </button>
             <button
-              onClick={() => setConfirmingDelete(true)}
+              onClick={() => deleteWithUndo("book", book.id, book.title)}
               className="grit-icon-btn grit-icon-btn-hover grit-icon-btn-danger"
               aria-label={t("lib.deleteBook")}
               title={t("common.delete")}
@@ -264,13 +263,6 @@ function BookCard({
           </div>
         )}
       </div>
-      <ConfirmDelete
-        open={confirmingDelete}
-        title={t("lib.deleteTitle")}
-        description={t("lib.deleteDesc", { name: book.title })}
-        onConfirm={() => grit.deleteBook(book.id)}
-        onClose={() => setConfirmingDelete(false)}
-      />
     </div>
   );
 }

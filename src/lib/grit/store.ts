@@ -298,6 +298,15 @@ function awardCoinReward(coins: Record<CoinTier, number>, reward: CoinReward) {
   return { ...coins, [reward.tier]: coins[reward.tier] + reward.amount };
 }
 
+export type RemovableKind = "habit" | "quest" | "goal" | "book" | "shop";
+const REMOVABLE = {
+  habit: "habits",
+  quest: "quests",
+  goal: "goals",
+  book: "library",
+  shop: "shop",
+} as const satisfies Record<RemovableKind, keyof GritState>;
+
 /** Silver coins one streak freeze costs. */
 export const FREEZE_COST = 2;
 
@@ -810,6 +819,37 @@ export const grit = {
   },
   toggleHabitToday(habitId: string) {
     return grit.toggleHabit(habitId, todayKey());
+  },
+  /**
+   * Deletes a habit, quest, goal, book or reward and returns a function that puts it back
+   * exactly where it was (for the Undo button). Returns null if there was nothing to delete.
+   */
+  remove(kind: RemovableKind, itemId: string): (() => void) | null {
+    const key = REMOVABLE[kind];
+    const list = state[key] as Array<{ id: string }>;
+    const index = list.findIndex((x) => x.id === itemId);
+    if (index < 0) return null;
+    const item = list[index];
+    const awards: NonNullable<GritState["habitAwards"]> = {};
+    if (kind === "habit") {
+      for (const [date, day] of Object.entries(state.habitAwards ?? {})) {
+        if (day[itemId]) awards[date] = { [itemId]: day[itemId] };
+      }
+      grit.deleteHabit(itemId);
+    } else {
+      set({ ...state, [key]: list.filter((x) => x.id !== itemId) });
+    }
+    return () => {
+      const now = state[key] as Array<{ id: string }>;
+      if (now.some((x) => x.id === itemId)) return;
+      const back = [...now];
+      back.splice(Math.min(index, back.length), 0, item);
+      const habitAwards = { ...(state.habitAwards ?? {}) };
+      for (const [date, day] of Object.entries(awards)) {
+        habitAwards[date] = { ...(habitAwards[date] ?? {}), ...day };
+      }
+      set({ ...state, [key]: back, habitAwards });
+    };
   },
   deleteHabit(habitId: string) {
     const habitAwards: NonNullable<GritState["habitAwards"]> = {};

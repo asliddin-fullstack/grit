@@ -3,8 +3,10 @@ import { useState } from "react";
 import { useGrit } from "@/lib/grit/store";
 import { ATTR_META, type Habit } from "@/lib/grit/types";
 import { isDueOn, scheduleOf, weekChecks } from "@/lib/grit/schedule";
-import { defaultReviewWeek } from "@/lib/grit/review";
+import { defaultReviewWeek, weekReview } from "@/lib/grit/review";
+import { weekdayName, weekOf, WEEK } from "@/lib/grit/schedule";
 import { CalendarCheck } from "lucide-react";
+import { Burst } from "@/components/grit/Burst";
 import { openDialog } from "@/lib/grit/ui-events";
 import { useTodayKey } from "@/hooks/use-today";
 import { useHabitToggle } from "@/components/grit/useHabitToggle";
@@ -133,9 +135,75 @@ function Dashboard() {
         </div>
         <div className="lg:col-span-5 flex flex-col gap-8">
           <GoalsPanel />
+          <WeekCard />
         </div>
       </div>
     </div>
+  );
+}
+
+/** This week at a glance: how much of each day's habits got done, and the XP so far. */
+function WeekCard() {
+  const state = useGrit();
+  const today = useTodayKey();
+  const { t, lang } = useT();
+  const r = weekReview(state, weekOf(today), today);
+  if (state.habits.length === 0) return null;
+  const perDay = r.days.map((d, i) => {
+    const due = r.habits.filter((h) => h.days[i] === "done" || h.days[i] === "missed").length;
+    const done = r.habits.filter((h) => h.days[i] === "done").length;
+    return { d, done, pct: due > 0 ? done / due : done > 0 ? 1 : 0, future: d > today };
+  });
+  return (
+    <section
+      aria-labelledby="week-card"
+      className="rounded border border-grit-border bg-grit-panel/60 p-5 flex flex-col gap-4"
+    >
+      <div className="flex items-baseline justify-between gap-2">
+        <h3 id="week-card" className="font-display text-lg text-white tracking-wide">
+          {t("week.title")}
+        </h3>
+        <Link to="/review" className="text-xs text-stone-400 hover:text-grit-gold italic py-1">
+          {t("week.full")}
+        </Link>
+      </div>
+      <div className="grid grid-cols-7 gap-2 items-end h-20" role="list">
+        {perDay.map((p, i) => (
+          <div
+            key={p.d}
+            role="listitem"
+            className="flex flex-col items-center gap-1.5 h-full justify-end"
+            title={t("week.dayTip", { day: weekdayName(WEEK[i], lang), n: p.done })}
+          >
+            <div className="w-full flex-1 flex items-end rounded-sm bg-stone-900/70 overflow-hidden">
+              <div
+                className={`w-full rounded-t-[3px] transition-[height] duration-500 ${p.d === today ? "bg-grit-gold" : "bg-grit-gold/55"}`}
+                style={{ height: p.future ? 0 : `${Math.max(p.done > 0 ? 8 : 0, p.pct * 100)}%` }}
+              />
+            </div>
+            <span
+              className={`text-[10px] uppercase ${p.d === today ? "text-grit-gold" : "text-stone-500"}`}
+            >
+              {weekdayName(WEEK[i], lang, "narrow")}
+            </span>
+          </div>
+        ))}
+      </div>
+      <dl className="grid grid-cols-2 gap-3 border-t border-grit-border/60 pt-3">
+        <div>
+          <dt className="text-[11px] uppercase tracking-widest text-stone-400">
+            {t("review.kept")}
+          </dt>
+          <dd className="font-display text-xl text-white tabular-nums">
+            {r.rate === null ? "—" : `${Math.round(r.rate * 100)}%`}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-[11px] uppercase tracking-widest text-stone-400">{t("review.xp")}</dt>
+          <dd className="font-display text-xl text-white tabular-nums">{r.totalXp}</dd>
+        </div>
+      </dl>
+    </section>
   );
 }
 
@@ -203,13 +271,14 @@ function TodayHabits() {
             if (toggle(h, today, checked)) setPopped(h.id);
           }}
           aria-label={`${checked ? t("habits.uncheck") : t("habits.check")}: ${h.name}`}
-          className={`${popped === h.id && checked ? "grit-pop " : ""}size-6 grit-touch shrink-0 rounded border-2 grid place-items-center text-xs transition-colors ${
+          className={`${popped === h.id && checked ? "grit-pop " : ""}relative size-6 grit-touch shrink-0 rounded border-2 grid place-items-center text-xs transition-colors ${
             checked
               ? "bg-grit-gold/20 border-grit-gold text-grit-gold"
               : "border-stone-500 hover:border-grit-gold/60"
           }`}
         >
           {checked ? "✓" : ""}
+          {popped === h.id && checked ? <Burst color={meta.color} /> : null}
         </button>
         <span
           className={`flex-1 min-w-0 text-sm break-words ${checked ? "text-stone-400 line-through" : "text-stone-100"}`}

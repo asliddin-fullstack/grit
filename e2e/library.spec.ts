@@ -61,13 +61,13 @@ test("logging pages pays XP and bronze; finishing pays silver and unlocks the tr
   );
 });
 
-test("delete asks for confirmation", async ({ page, backend }) => {
+test("delete happens at once, with undo", async ({ page, backend }) => {
   const c = card(page, NOVEL.title as string);
   await c.getByRole("button", { name: "Delete book" }).click();
-  await page
-    .getByRole("dialog", { name: "Delete this tome?" })
-    .getByRole("button", { name: "Delete" })
-    .click();
+  await expect(c).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(c).toBeVisible();
+  await c.getByRole("button", { name: "Delete book" }).click();
   await expect(c).toHaveCount(0);
   await expectRemote(backend, (s) => st(s).library.length === 0);
 });

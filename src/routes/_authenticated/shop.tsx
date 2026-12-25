@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { deleteWithUndo } from "@/lib/grit/undo";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { CoinPurse } from "@/components/grit/CoinPurse";
@@ -7,7 +8,6 @@ import { MAX_FREEZES } from "@/lib/grit/schedule";
 import type { CoinTier } from "@/lib/grit/types";
 import { COIN_BRONZE } from "@/lib/grit/exchange";
 import { Coin } from "@/components/grit/Coin";
-import { ConfirmDelete } from "@/components/grit/ConfirmDelete";
 import { ShopManageDialog } from "@/components/grit/ShopManageDialog";
 import {
   Select,
@@ -41,7 +41,6 @@ type SortDir = "asc" | "desc";
 function ShopPage() {
   const { t, lang } = useT();
   const state = useGrit();
-  const [deletingItem, setDeletingItem] = useState<{ id: string; name: string } | null>(null);
   const [sortDir, setSortDir] = useState<SortDir>("desc");
 
   const sortedShop = useMemo(() => {
@@ -148,7 +147,7 @@ function ShopPage() {
               <div className="flex justify-between items-start gap-2">
                 <h3 className="font-display text-lg text-white break-words min-w-0">{item.name}</h3>
                 <button
-                  onClick={() => setDeletingItem({ id: item.id, name: item.name })}
+                  onClick={() => deleteWithUndo("shop", item.id, item.name)}
                   className="grit-icon-btn grit-icon-btn-hover grit-icon-btn-danger !size-7 text-xs shrink-0"
                   aria-label={t("shop.remove")}
                 >
@@ -183,15 +182,6 @@ function ShopPage() {
       </section>
 
       {state.purchases.length > 0 ? <PurchaseHistory /> : null}
-
-      <ConfirmDelete
-        open={!!deletingItem}
-        title={t("shop.removeTitle")}
-        description={deletingItem ? t("shop.removeDesc", { name: deletingItem.name }) : undefined}
-        confirmLabel={t("shop.remove")}
-        onConfirm={() => deletingItem && grit.deleteShopItem(deletingItem.id)}
-        onClose={() => setDeletingItem(null)}
-      />
     </div>
   );
 }

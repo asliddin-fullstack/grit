@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
+import { Starters } from "./FormBits";
+import { deleteWithUndo } from "@/lib/grit/undo";
 import { clampInt } from "@/lib/num";
 import { grit, useGrit } from "@/lib/grit/store";
 import type { Goal } from "@/lib/grit/types";
-import { ConfirmDelete } from "./ConfirmDelete";
 import { GoalEditDialog } from "./GoalEditDialog";
 import { DaysLeftBadge } from "./DueBadge";
 import { DeadlinePicker } from "./DeadlinePicker";
@@ -20,7 +21,6 @@ export function GoalsPanel() {
   const [unit, setUnit] = useState("%");
   const [dueDate, setDueDate] = useState("");
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
-  const [deletingGoal, setDeletingGoal] = useState<Goal | null>(null);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
   const sorted = useMemo(
@@ -117,7 +117,20 @@ export function GoalsPanel() {
         <SortableContext items={sorted.map((g) => g.id)} strategy={verticalListSortingStrategy}>
           <ul className="flex flex-col gap-7">
             {sorted.length === 0 ? (
-              <li className="text-xs text-muted-foreground italic py-2">{t("goals.empty")}</li>
+              <li className="py-1">
+                <Starters
+                  hint={t("goals.emptyHint")}
+                  items={[
+                    { label: t("goals.ex.books"), target: 12, unit: t("goals.ex.booksUnit") },
+                    { label: t("goals.ex.run"), target: 100, unit: "km" },
+                    { label: t("goals.ex.save"), target: 1000, unit: "$" },
+                  ].map((g) => ({
+                    label: g.label,
+                    onAdd: () =>
+                      grit.addGoal({ title: g.label, current: 0, target: g.target, unit: g.unit }),
+                  }))}
+                />
+              </li>
             ) : null}
 
             {sorted.map((g) => {
@@ -207,7 +220,7 @@ export function GoalsPanel() {
                           ✎
                         </button>
                         <button
-                          onClick={() => setDeletingGoal(g)}
+                          onClick={() => deleteWithUndo("goal", g.id, g.title)}
                           className="grit-icon-btn grit-icon-btn-hover grit-icon-btn-danger size-7 text-xs"
                           style={{ width: "1.75rem", height: "1.75rem" }}
                           aria-label={t("goals.deleteGoal")}
@@ -247,15 +260,6 @@ export function GoalsPanel() {
           </ul>
         </SortableContext>
       </DndContext>
-      <ConfirmDelete
-        open={!!deletingGoal}
-        title={t("goals.deleteTitle")}
-        description={
-          deletingGoal ? t("common.willBeRemoved", { name: deletingGoal.title }) : undefined
-        }
-        onConfirm={() => deletingGoal && grit.deleteGoal(deletingGoal.id)}
-        onClose={() => setDeletingGoal(null)}
-      />
       <GoalEditDialog
         goal={editingGoal}
         open={!!editingGoal}

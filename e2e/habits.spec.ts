@@ -74,18 +74,19 @@ test("edit a habit", async ({ page, backend }) => {
   await expectRemote(backend, (s) => st(s).habits.some((h) => h.name === "Evening walk"));
 });
 
-test("delete asks for confirmation", async ({ page, backend }) => {
+test("delete happens at once and can be undone", async ({ page, backend }) => {
   const row = page.getByRole("group", { name: WALK.name as string });
   await row.getByRole("button", { name: "More actions" }).click();
   await page.getByRole("menuitem", { name: "Delete" }).click();
-  const confirm = page.getByRole("dialog", { name: "Delete this habit?" });
-  await confirm.getByRole("button", { name: "Cancel" }).click();
-  await expect(confirm).toBeHidden();
+  await expect(row).toHaveCount(0);
+  await expectRemote(backend, (s) => st(s).habits.length === 1);
+
+  await page.getByRole("button", { name: "Undo" }).click();
   await expect(row).toBeVisible();
+  await expectRemote(backend, (s) => st(s).habits.length === 2);
 
   await row.getByRole("button", { name: "More actions" }).click();
   await page.getByRole("menuitem", { name: "Delete" }).click();
-  await confirm.getByRole("button", { name: "Delete" }).click();
   await expect(row).toHaveCount(0);
   await expectRemote(backend, (s) => st(s).habits.length === 1);
 });

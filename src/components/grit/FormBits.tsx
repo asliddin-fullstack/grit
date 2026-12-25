@@ -195,3 +195,30 @@ export function SchedulePicker({
     </div>
   );
 }
+
+/** One-tap examples for an empty list, so a new user sees what belongs there. */
+export function Starters({
+  hint,
+  items,
+}: {
+  hint: string;
+  items: { label: string; onAdd: () => void }[];
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-sm text-stone-400">{hint}</p>
+      <div className="flex flex-wrap gap-1.5">
+        {items.map((it) => (
+          <button
+            key={it.label}
+            type="button"
+            onClick={it.onAdd}
+            className="min-h-9 px-3 rounded-full border border-grit-border text-xs text-stone-300 hover:border-grit-gold/60 hover:text-grit-gold transition-colors"
+          >
+            + {it.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}

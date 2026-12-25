@@ -72,14 +72,11 @@ test("add a reward and exchange coins from the shop header", async ({ page, back
   );
 });
 
-test("remove a reward after confirmation", async ({ page, backend }) => {
+test("remove a reward (undo is offered)", async ({ page, backend }) => {
   await card(page, MOVIE.name as string)
     .getByRole("button", { name: "Remove" })
     .click();
-  await page
-    .getByRole("dialog", { name: "Remove this reward?" })
-    .getByRole("button", { name: "Remove" })
-    .click();
+  await expect(page.getByRole("button", { name: "Undo" })).toBeVisible();
   await expect(card(page, MOVIE.name as string)).toHaveCount(0);
   await expectRemote(backend, (s) => st(s).shop.length === 1);
 });
