@@ -8,6 +8,10 @@ quest you finish and page you read levels up a real-world hero.
 [![CI](https://github.com/asliddin-fullstack/grit/actions/workflows/ci.yml/badge.svg)](https://github.com/asliddin-fullstack/grit/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-c2a676.svg)](LICENSE)
 [![Live](https://img.shields.io/badge/live-grit.uz-0b0e11.svg)](https://grit.uz)
+[![Lighthouse accessibility 100](https://img.shields.io/badge/a11y-100-2ea44f.svg)](#testing)
+[![Lighthouse best practices 100](https://img.shields.io/badge/best%20practices-100-2ea44f.svg)](#testing)
+[![Lighthouse SEO 100](https://img.shields.io/badge/SEO-100-2ea44f.svg)](#testing)
+[![Lighthouse performance 84](https://img.shields.io/badge/performance-84-c2a676.svg)](#testing)
 
 **[Try it at grit.uz →](https://grit.uz)**
 
@@ -17,18 +21,30 @@ quest you finish and page you read levels up a real-world hero.
 
 ## What it does
 
-- **Habits** with streaks, a weekly strip and a year-long consistency heatmap.
-- **Quests** (one-off tasks) with deadlines, plus long-term goals.
+- **Habits** with streaks, a weekly strip and a year-long consistency heatmap. A habit can run
+  every day, on chosen weekdays, or N times a week, and **streak freezes** bought with coins
+  cover a missed day.
+- **A weekly review**: XP by attribute against last week, kept vs. due, perfect days, and a
+  nudge toward the attribute you neglected.
+- **Quests** with deadlines, that can repeat daily, weekly or monthly, plus long-term goals.
 - **A hero with five attributes** (Strength, Agility, Intellect, Vitality, Charisma). Every
   habit and quest trains one. The dashboard shows them as an interactive 3D hologram: each
   attribute is a satellite orbiting a core, a higher level means a wider orbit, and you can
   drag it to turn and tilt it. New XP and level-ups play out live on it.
+
+  <p align="center"><img src="docs/screenshots/hud.gif" width="340" alt="The attribute hologram turning as it is dragged"></p>
+
 - **Ranks, levels and 60+ trophies** that unlock automatically.
 - **A coin economy**: earn bronze, silver and gold, exchange them, and spend them in a shop of
   rewards you define yourself ("Movie night: 3 silver").
 - **Library** for tracking books page by page, and a **focus timer**.
 - **Connected apps**: link [Lyfta](https://lyfta.app) with your API key, and finished workouts
-  turn into Strength XP automatically (synced every few minutes and whenever you come back).
+  turn into Strength XP. Link a GitHub username, and public pushes turn into Intellect XP. Both
+  sync every few minutes and whenever you come back.
+- **Share card**: one tap draws a progress image for the phone's share sheet.
+- **Your data is yours**: download everything as JSON or your check-ins as CSV, or delete the
+  account. Deletes can be undone for a few seconds instead of asking "are you sure?".
+- **Keyboard shortcuts**: N new habit, Q new quest, B new book, / search.
 - **Daily reminders** as push notifications, even when the app is closed. It **installs** like
   an app on phones and desktops (PWA).
 - **English, Russian and Uzbek**, plus 8 themes (5 dark, 3 light) and 4 font pairings.
@@ -123,6 +139,9 @@ Auth APIs ([`e2e/fixtures/mock-supabase.ts`](e2e/fixtures/mock-supabase.ts)). Th
 check what was _saved to the server_, not just what's on screen. It covers sign-in, habits,
 quests, shop purchases, coin exchange, offline recovery, version conflicts, translations and
 phone layouts. CI runs typecheck, lint, unit tests, build and the e2e suite on every push.
+
+Current numbers: 95 unit tests and 73 end-to-end tests. Lighthouse (mobile, December 2026) on
+the live sign-in page: accessibility 100, best practices 100, SEO 100, performance 84.
 
 ## Getting started
 
