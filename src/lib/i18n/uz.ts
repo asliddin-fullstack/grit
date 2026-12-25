@@ -530,5 +530,4 @@ export const uz: Messages = {
   "dlg.perCheck": "Har belgilash beradi",
   "dlg.addHabitBtn": "Odat qo‘shish",
   "hud.power": "Quvvat",
-  "hud.detail": "{attr} · {pct}% → {n}-daraja",
 };

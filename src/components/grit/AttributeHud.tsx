@@ -46,13 +46,11 @@ export function AttributeHud({ hero, className = "" }: { hero: Hero; className?:
   const toScene = (list: HudStat[], color: (a: string) => string): SceneStat[] =>
     list.map((s) => {
       const meta = ATTR_META[s.attr];
-      const pct = Math.round(s.pct);
       return {
         short: meta.label,
         level: s.level,
         pct: s.pct,
         color: color(s.attr),
-        detail: t("hud.detail", { attr: meta.full, pct, n: s.level + 1 }),
         aria: t("stats.point", { attr: meta.full, n: s.level, into: s.into, need: s.need }),
       };
     });

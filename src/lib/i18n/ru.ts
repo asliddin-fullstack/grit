@@ -554,5 +554,4 @@ export const ru: Messages = {
   "dlg.perCheck": "Каждая отметка даёт",
   "dlg.addHabitBtn": "Добавить привычку",
   "hud.power": "Сила",
-  "hud.detail": "{attr} · {pct}% → ур. {n}",
 };

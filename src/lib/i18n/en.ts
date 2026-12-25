@@ -528,5 +528,4 @@ export const en = {
   "dlg.perCheck": "Each check-in gives",
   "dlg.addHabitBtn": "Add habit",
   "hud.power": "Power",
-  "hud.detail": "{attr} · {pct}% → LV {n}",
 } satisfies Record<string, Message>;

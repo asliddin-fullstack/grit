@@ -18,8 +18,6 @@ export interface SceneStat {
   pct: number;
   /** Hex colour of the attribute. */
   color: string;
-  /** Line shown while the readout is locked on, e.g. "STRENGTH · 62% → LV 9". */
-  detail: string;
   /** Full sentence for screen readers. */
   aria: string;
 }
@@ -56,7 +54,9 @@ const CSS = `
 .gh-vig{background:radial-gradient(ellipse at center,transparent 55%,var(--grit-bg) 100%)}
 .gh-col{position:absolute;top:0;bottom:0;z-index:5;display:flex;flex-direction:column;justify-content:center;gap:10px;pointer-events:none}
 .gh-col.l{left:6px;align-items:flex-start}.gh-col.r{right:6px;align-items:flex-end}
-.gh-ro{position:relative;display:block;text-align:left;padding:0;border:0;background:none;cursor:pointer;opacity:0;transition:opacity .3s;font:inherit;color:inherit;pointer-events:auto}
+.gh-ro{position:relative;display:block;text-align:left;padding:0;border:0;background:none;cursor:pointer;opacity:0;transition:opacity .3s,transform .18s;transform-origin:left center;font:inherit;color:inherit;pointer-events:auto}
+.gh-ro.right{transform-origin:right center}
+.gh-ro.on{transform:scale(1.15)}
 .gh-ro:focus-visible{outline:2px solid var(--gh);outline-offset:5px}
 .gh-box{display:block;font-family:"Share Tech Mono",ui-monospace,monospace;color:var(--gh);min-width:68px;padding:4px 8px 5px;background:linear-gradient(90deg,color-mix(in srgb,var(--gh) 14%,transparent),color-mix(in srgb,var(--gh) 2%,transparent));border-left:2px solid var(--gh);clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%);transition:background .15s}
 .gh-ro.right .gh-box{border-left:0;border-right:2px solid var(--gh);clip-path:polygon(8px 0,100% 0,100% 100%,0 100%,0 8px);background:linear-gradient(270deg,color-mix(in srgb,var(--gh) 14%,transparent),color-mix(in srgb,var(--gh) 2%,transparent))}
@@ -65,8 +65,6 @@ const CSS = `
 .gh-lv{font-size:20px;line-height:1;color:#fff;text-shadow:0 0 10px var(--gh)}
 .gh-bar{display:block;height:3px;background:color-mix(in srgb,var(--gh) 18%,transparent);margin-top:4px}
 .gh-bar i{display:block;height:100%;transition:width .5s}
-.gh-sub{display:block;font-size:11px;opacity:.75;letter-spacing:.08em;white-space:nowrap;text-transform:uppercase;display:none;margin-top:4px}
-.gh-ro.on .gh-sub{display:block}
 .gh-lock{position:absolute;inset:-6px;opacity:0;transform:scale(1.3);transition:opacity .18s,transform .18s;pointer-events:none;--c:var(--gh);
 background:linear-gradient(var(--c),var(--c)) 0 0/10px 1px,linear-gradient(var(--c),var(--c)) 0 0/1px 10px,linear-gradient(var(--c),var(--c)) 100% 0/10px 1px,linear-gradient(var(--c),var(--c)) 100% 0/1px 10px,linear-gradient(var(--c),var(--c)) 0 100%/10px 1px,linear-gradient(var(--c),var(--c)) 0 100%/1px 10px,linear-gradient(var(--c),var(--c)) 100% 100%/10px 1px,linear-gradient(var(--c),var(--c)) 100% 100%/1px 10px;background-repeat:no-repeat;filter:drop-shadow(0 0 4px var(--gh))}
 .gh-ro.on .gh-box{background:linear-gradient(90deg,color-mix(in srgb,var(--gh) 28%,transparent),color-mix(in srgb,var(--gh) 6%,transparent))}
@@ -240,11 +238,11 @@ export function createHud(
   coreG.position.y = 60;
   const ico = new THREE.LineSegments(
     new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(20, 1)),
-    lineMat(0.65),
+    lineMat(0.4),
   );
   const ico2 = new THREE.LineSegments(
     new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(11, 0)),
-    lineMat(0.95),
+    lineMat(0.55),
   );
   const coreGlow = sprite(0xfff2d0);
   coreGlow.scale.setScalar(38);
@@ -320,7 +318,7 @@ export function createHud(
     const el = document.createElement("button");
     el.type = "button";
     el.className = "gh-ro" + (right ? " right" : "");
-    el.innerHTML = `<span class="gh-lock"></span><span class="gh-box"><span class="gh-hd"><span class="gh-k"></span><span class="gh-lv"></span></span><span class="gh-bar"><i></i></span><span class="gh-sub"></span></span>`;
+    el.innerHTML = `<span class="gh-lock"></span><span class="gh-box"><span class="gh-hd"><span class="gh-k"></span><span class="gh-lv"></span></span><span class="gh-bar"><i></i></span></span>`;
     el.addEventListener("pointerenter", () => setHover(i));
     el.addEventListener("pointerleave", () => setHover(pinned));
     el.addEventListener("focus", () => setHover(i));
@@ -350,7 +348,6 @@ export function createHud(
     k.style.color = s.color;
     (n.el.querySelector(".gh-lv") as HTMLElement).textContent =
       typed < 1 ? lv.slice(0, Math.ceil(lv.length * typed)) : lv;
-    (n.el.querySelector(".gh-sub") as HTMLElement).textContent = s.detail;
     const bar = n.el.querySelector(".gh-bar i") as HTMLElement;
     bar.style.width = `${s.pct * typed}%`;
     bar.style.background = s.color;
@@ -516,7 +513,7 @@ export function createHud(
 
     const grow = easeOutBack(clamp01((boot - 0.9) / 1.1));
     coreG.scale.setScalar(Math.max(0.001, grow) * (1 + Math.sin(t * 2.2) * 0.03));
-    coreGlow.material.opacity = 0.1 * fade;
+    coreGlow.material.opacity = 0.04 * fade;
     ico.rotation.set(t * 0.3, t * 0.45, 0);
     ico2.rotation.set(-t * 0.6, -t * 0.4, 0);
     tickRing.rotation.y = t * 0.05;
