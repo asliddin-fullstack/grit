@@ -5,6 +5,7 @@ import {
   isDueOn,
   isScheduledOn,
   missedOn,
+  nextRepeatDate,
   weekChecks,
 } from "../schedule";
 import type { Habit, HabitLog } from "../types";
@@ -87,5 +88,19 @@ describe("streak freezes", () => {
     const run = applyFreezes([h], logOf("2026-12-06"), {}, 1, [MON, "2026-12-08"]);
     expect(run.used.length).toBe(1);
     expect(computeStreak(h, logOf("2026-12-06"), run.frozen, "2026-12-09").streak).toBe(0);
+  });
+});
+
+describe("repeating quests", () => {
+  it("moves the due date one period on, past today", () => {
+    expect(nextRepeatDate("2026-12-10", "daily", "2026-12-10")).toBe("2026-12-11");
+    expect(nextRepeatDate("2026-12-10", "weekly", "2026-12-10")).toBe("2026-12-17");
+    // Finished late: skips ahead instead of making an overdue copy.
+    expect(nextRepeatDate("2026-12-01", "weekly", "2026-12-10")).toBe("2026-12-15");
+  });
+
+  it("keeps the day of month, clamped to short months", () => {
+    expect(nextRepeatDate("2026-12-15", "monthly", "2026-12-15")).toBe("2027-01-15");
+    expect(nextRepeatDate("2027-01-31", "monthly", "2027-01-31")).toBe("2027-02-28");
   });
 });

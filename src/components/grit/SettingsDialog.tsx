@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { download, exportJson, habitsCsv } from "@/lib/grit/export";
 import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { grit, disconnectCloud, useGrit } from "@/lib/grit/store";
+import { grit, disconnectCloud, todayKey, useGrit } from "@/lib/grit/store";
 import { deleteAccount } from "@/lib/grit/cloud";
 import { isImageSrc, uploadImageFile } from "@/lib/grit/images";
 import { Modal } from "./Modal";
@@ -268,6 +269,38 @@ export function SettingsDialog({
                   >
                     {tr("settings.signOut")}
                   </button>
+                </div>
+                <div className="flex flex-col gap-2 rounded border border-grit-border/70 p-3">
+                  <div>
+                    <p className="text-sm text-stone-200">{tr("export.title")}</p>
+                    <p className="text-xs text-stone-400 mt-0.5">{tr("export.hint")}</p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const day = todayKey();
+                        download(
+                          `grit-${day}.json`,
+                          exportJson(grit.getState()),
+                          "application/json",
+                        );
+                      }}
+                      className="min-h-10 px-4 text-xs uppercase tracking-widest font-display border border-grit-border rounded text-stone-300 hover:text-grit-gold hover:border-grit-gold/50 transition-colors"
+                    >
+                      {tr("export.json")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const day = todayKey();
+                        download(`grit-habits-${day}.csv`, habitsCsv(grit.getState()), "text/csv");
+                      }}
+                      className="min-h-10 px-4 text-xs uppercase tracking-widest font-display border border-grit-border rounded text-stone-300 hover:text-grit-gold hover:border-grit-gold/50 transition-colors"
+                    >
+                      {tr("export.csv")}
+                    </button>
+                  </div>
                 </div>
                 <button
                   type="button"

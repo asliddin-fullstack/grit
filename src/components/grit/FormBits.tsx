@@ -1,5 +1,11 @@
 import type { ReactNode } from "react";
-import { ATTRIBUTES, ATTR_META, type Attribute, type HabitSchedule } from "@/lib/grit/types";
+import {
+  ATTRIBUTES,
+  ATTR_META,
+  type Attribute,
+  type HabitSchedule,
+  type QuestRepeat,
+} from "@/lib/grit/types";
 import { useT } from "@/lib/i18n/react";
 import { WEEK, weekdayName } from "@/lib/grit/schedule";
 
@@ -216,6 +222,45 @@ export function Starters({
             className="min-h-9 px-3 rounded-full border border-grit-border text-xs text-stone-300 hover:border-grit-gold/60 hover:text-grit-gold transition-colors"
           >
             + {it.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Never / daily / weekly / monthly, for quests that come back after they're claimed. */
+export function RepeatPicker({
+  value,
+  onChange,
+}: {
+  value: QuestRepeat | undefined;
+  onChange: (r: QuestRepeat | undefined) => void;
+}) {
+  const { t } = useT();
+  const opts: { v: QuestRepeat | undefined; label: string }[] = [
+    { v: undefined, label: t("repeat.never") },
+    { v: "daily", label: t("repeat.daily") },
+    { v: "weekly", label: t("repeat.weekly") },
+    { v: "monthly", label: t("repeat.monthly") },
+  ];
+  return (
+    <div className="flex flex-col gap-1.5" role="group" aria-label={t("repeat.label")}>
+      <span className="text-xs font-medium text-stone-300">{t("repeat.label")}</span>
+      <div className="grid grid-cols-4 gap-1.5">
+        {opts.map((o) => (
+          <button
+            key={o.label}
+            type="button"
+            aria-pressed={value === o.v}
+            onClick={() => onChange(o.v)}
+            className={`min-h-10 rounded border text-xs transition-colors ${
+              value === o.v
+                ? "border-grit-gold/70 text-grit-gold bg-grit-gold/10"
+                : "border-grit-border text-stone-400 hover:text-stone-200"
+            }`}
+          >
+            {o.label}
           </button>
         ))}
       </div>

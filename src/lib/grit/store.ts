@@ -31,7 +31,7 @@ import {
 import { totalXp, xpToLevel } from "./leveling";
 import { habitReward, questReward } from "./rewards";
 import { monthKey, todayKey } from "./store-keys";
-import { computeStreak, MAX_FREEZES, type FrozenDays } from "./schedule";
+import { computeStreak, MAX_FREEZES, nextRepeatDate, type FrozenDays } from "./schedule";
 import { connectCloud, disconnectCloud, notifyLocalChange, registerCloudAdapter } from "./cloud";
 
 export { todayKey };
@@ -477,9 +477,22 @@ export const grit = {
     const q = state.quests.find((x) => x.id === qid);
     if (!q || q.completedAt) return;
     const reward = questReward(q);
+    const today = todayKey();
+    const quests = state.quests.map((x) => (x.id === qid ? { ...x, completedAt: Date.now() } : x));
+    if (q.repeat) {
+      // A repeating quest comes back, due one period later.
+      quests.unshift({
+        ...q,
+        id: id(),
+        createdAt: Date.now(),
+        completedAt: undefined,
+        order: nextOrder(state.quests),
+        dueDate: nextRepeatDate(q.dueDate ?? today, q.repeat, today),
+      });
+    }
     set({
       ...state,
-      quests: state.quests.map((x) => (x.id === qid ? { ...x, completedAt: Date.now() } : x)),
+      quests,
       hero: {
         ...state.hero,
         xp: { ...state.hero.xp, [q.attribute]: state.hero.xp[q.attribute] + q.minutes },

@@ -71,6 +71,14 @@ export function QuestCard({
             ) : null}
             <CreatedBadge createdAt={quest.createdAt} />
             <DueBadge dueDate={quest.dueDate} />
+            {quest.repeat ? (
+              <span
+                className="text-[11px] text-stone-400"
+                title={t("repeat.badge", { r: t(`repeat.${quest.repeat}`) })}
+              >
+                ↻ {t(`repeat.${quest.repeat}`)}
+              </span>
+            ) : null}
           </p>
           {quest.tags && quest.tags.length > 0 ? (
             <div className="flex gap-1 mt-2 flex-wrap">

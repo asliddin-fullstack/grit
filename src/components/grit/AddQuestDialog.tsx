@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { clampInt } from "@/lib/num";
 import { grit, useGrit } from "@/lib/grit/store";
-import type { Attribute, CoinTier } from "@/lib/grit/types";
+import type { Attribute, CoinTier, QuestRepeat } from "@/lib/grit/types";
 import { autoCoinReward } from "@/lib/grit/exchange";
 import { parseTags } from "@/lib/grit/tags";
 import { onOpenDialog } from "@/lib/grit/ui-events";
@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/select";
 import { useT } from "@/lib/i18n/react";
 import type { MessageKey } from "@/lib/i18n";
-import { AttributePicker, DialogButtons, Field, INPUT } from "./FormBits";
+import { AttributePicker, DialogButtons, Field, INPUT, RepeatPicker } from "./FormBits";
 
 const TIERS: CoinTier[] = ["bronze", "silver", "gold"];
 const QUICK_MINUTES = [15, 30, 60, 90];
@@ -40,6 +40,7 @@ export function AddQuestDialog({
   const [coinTouched, setCoinTouched] = useState(false);
   const [goalId, setGoalId] = useState("");
   const [dueDate, setDueDate] = useState("");
+  const [repeat, setRepeat] = useState<QuestRepeat | undefined>(undefined);
 
   useEffect(() => {
     if (coinTouched) return;
@@ -59,12 +60,19 @@ export function AddQuestDialog({
     setCoinTouched(false);
     setGoalId("");
     setDueDate("");
+    setRepeat(undefined);
   }
   function close() {
     reset();
     onOpenChange(false);
   }
   const tags = parseTags(tagsInput);
+  // Recently claimed quests, newest first and one per title, to add again in one tap.
+  const recent = [...state.quests]
+    .filter((q) => q.completedAt)
+    .sort((a, b) => (b.completedAt ?? 0) - (a.completedAt ?? 0))
+    .filter((q, i, all) => all.findIndex((x) => x.title === q.title) === i)
+    .slice(0, 4);
 
   return (
     <Dialog
@@ -93,6 +101,7 @@ export function AddQuestDialog({
               coinReward: { tier: coinTier, amount: Math.max(0, coinAmount) },
               goalId: goalId || undefined,
               dueDate: dueDate || undefined,
+              repeat,
             });
             close();
           }}
@@ -106,6 +115,27 @@ export function AddQuestDialog({
             placeholder={t("dlg.questPh")}
             className={`${INPUT} !min-h-12 !text-base`}
           />
+          {!title && recent.length > 0 ? (
+            <div className="-mt-2 flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] text-stone-500">{t("dlg.recent")}</span>
+              {recent.map((q) => (
+                <button
+                  key={q.id}
+                  type="button"
+                  onClick={() => {
+                    setTitle(q.title);
+                    setAttribute(q.attribute);
+                    setMinutes(q.minutes);
+                    setTagsInput((q.tags ?? []).join(" "));
+                    setRepeat(q.repeat);
+                  }}
+                  className="max-w-[12rem] truncate min-h-8 px-2.5 rounded-full border border-grit-border text-[11px] text-stone-300 hover:border-grit-gold/60 hover:text-grit-gold"
+                >
+                  ↺ {q.title}
+                </button>
+              ))}
+            </div>
+          ) : null}
 
           <AttributePicker label={t("dlg.questAttr")} value={attribute} onChange={setAttribute} />
 
@@ -234,6 +264,7 @@ export function AddQuestDialog({
                 </div>
               ) : null}
               <DeadlinePicker value={dueDate} onChange={setDueDate} />
+              <RepeatPicker value={repeat} onChange={setRepeat} />
             </div>
           </details>
 

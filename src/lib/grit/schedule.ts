@@ -1,6 +1,6 @@
 // Habit schedules, streaks and streak freezes. Pure: no store imports.
 import { todayKey } from "./store-keys";
-import type { Habit, HabitLog, HabitSchedule } from "./types";
+import type { Habit, HabitLog, HabitSchedule, QuestRepeat } from "./types";
 import type { TFunction } from "@/lib/i18n";
 
 /** Days a streak freeze covered, by date then habit id. */
@@ -167,4 +167,21 @@ export function scheduleText(
       .join(" · ");
   }
   return t("sched.daily");
+}
+
+/**
+ * The next due date of a repeating quest: one period after its due date, moved on until it's
+ * after today (so finishing a late quest doesn't create one that's already overdue).
+ */
+export function nextRepeatDate(from: string, repeat: QuestRepeat, today: string): string {
+  const step = (d: string) => {
+    if (repeat === "daily") return addDays(d, 1);
+    if (repeat === "weekly") return addDays(d, 7);
+    const [y, m, day] = d.split("-").map(Number);
+    const last = new Date(y, m + 1, 0).getDate(); // days in the next month
+    return todayKey(new Date(y, m, Math.min(day, last), 12));
+  };
+  let next = step(from);
+  for (let i = 0; i < 400 && next <= today; i++) next = step(next);
+  return next;
 }

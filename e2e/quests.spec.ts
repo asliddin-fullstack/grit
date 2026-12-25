@@ -43,6 +43,37 @@ test.describe("quest log", () => {
     });
   });
 
+  test("a weekly quest comes back after it's claimed", async ({ page, backend }) => {
+    await page.getByRole("button", { name: "+ Add Quest" }).click();
+    const dialog = page.getByRole("dialog", { name: "Forge New Quest" });
+    await dialog.getByPlaceholder("Quest title").fill("Water the plants");
+    await dialog.getByText("More options").click();
+    await dialog
+      .getByRole("group", { name: "Repeat" })
+      .getByRole("button", { name: "Weekly" })
+      .click();
+    await dialog.getByRole("button", { name: "Add quest" }).click();
+    await expect(card(page, "Water the plants")).toContainText("Weekly");
+    await card(page, "Water the plants").getByRole("button", { name: "Claim" }).click();
+    await expect(page.getByText("Completed — 1")).toBeVisible();
+    await expect(page.getByText("Active — 3")).toBeVisible();
+    await expectRemote(backend, (s) => {
+      const qs = (
+        st(s).quests as Array<{
+          title: string;
+          completedAt?: number;
+          repeat?: string;
+          dueDate?: string;
+        }>
+      ).filter((q) => q.title === "Water the plants");
+      return (
+        qs.length === 2 &&
+        qs.some((q) => q.completedAt) &&
+        qs.some((q) => !q.completedAt && q.repeat === "weekly" && q.dueDate)
+      );
+    });
+  });
+
   test("claiming pays minutes as XP plus the coin reward and moves it to Completed", async ({
     page,
     backend,

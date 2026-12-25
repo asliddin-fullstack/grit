@@ -60,7 +60,11 @@ export interface Quest {
   goalId?: string;
   dueDate?: string; // YYYY-MM-DD
   order?: number;
+  /** Claiming it creates the next one, due one period later. */
+  repeat?: QuestRepeat;
 }
+
+export type QuestRepeat = "daily" | "weekly" | "monthly";
 
 export interface Goal {
   id: string;

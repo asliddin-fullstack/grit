@@ -601,4 +601,16 @@ export const en = {
   "week.title": "This week",
   "week.full": "Full review →",
   "week.dayTip": "{day}: {n} done",
+  "export.title": "Your data",
+  "export.hint":
+    "Download everything as JSON, or your habit check-ins as a spreadsheet (CSV). App keys are left out.",
+  "export.json": "Download JSON",
+  "export.csv": "Habits CSV",
+  "repeat.label": "Repeat",
+  "repeat.never": "Never",
+  "repeat.daily": "Daily",
+  "repeat.weekly": "Weekly",
+  "repeat.monthly": "Monthly",
+  "repeat.badge": "Repeats: {r}. Claiming it adds the next one.",
+  "dlg.recent": "Again:",
 } satisfies Record<string, Message>;

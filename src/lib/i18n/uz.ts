@@ -604,4 +604,16 @@ export const uz: Messages = {
   "week.title": "Shu hafta",
   "week.full": "To'liq yakun →",
   "week.dayTip": "{day}: {n} ta bajarildi",
+  "export.title": "Ma'lumotlaringiz",
+  "export.hint":
+    "Hammasini JSON ko'rinishida yoki odat belgilarini jadval (CSV) qilib yuklab oling. Ilova kalitlari qo'shilmaydi.",
+  "export.json": "JSON yuklab olish",
+  "export.csv": "Odatlar CSV",
+  "repeat.label": "Takrorlash",
+  "repeat.never": "Yo'q",
+  "repeat.daily": "Har kuni",
+  "repeat.weekly": "Har hafta",
+  "repeat.monthly": "Har oy",
+  "repeat.badge": "Takrorlanadi: {r}. Bajarilgach, keyingisi qo'shiladi.",
+  "dlg.recent": "Yana:",
 };

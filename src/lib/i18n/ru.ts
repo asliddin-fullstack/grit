@@ -627,4 +627,16 @@ export const ru: Messages = {
   "week.title": "Эта неделя",
   "week.full": "Все итоги →",
   "week.dayTip": "{day}: выполнено {n}",
+  "export.title": "Ваши данные",
+  "export.hint":
+    "Скачайте всё в JSON или отметки привычек таблицей (CSV). Ключи приложений не включаются.",
+  "export.json": "Скачать JSON",
+  "export.csv": "Привычки CSV",
+  "repeat.label": "Повтор",
+  "repeat.never": "Нет",
+  "repeat.daily": "Каждый день",
+  "repeat.weekly": "Каждую неделю",
+  "repeat.monthly": "Каждый месяц",
+  "repeat.badge": "Повтор: {r}. После выполнения появится следующий.",
+  "dlg.recent": "Снова:",
 };

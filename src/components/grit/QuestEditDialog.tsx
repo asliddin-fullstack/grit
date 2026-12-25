@@ -1,7 +1,15 @@
 import { useEffect, useState } from "react";
 import { clampInt } from "@/lib/num";
 import { grit, useGrit } from "@/lib/grit/store";
-import { ATTRIBUTES, ATTR_META, type Attribute, type CoinTier, type Quest } from "@/lib/grit/types";
+import {
+  ATTRIBUTES,
+  ATTR_META,
+  type Attribute,
+  type CoinTier,
+  type Quest,
+  type QuestRepeat,
+} from "@/lib/grit/types";
+import { RepeatPicker } from "./FormBits";
 import { autoCoinReward } from "@/lib/grit/exchange";
 import { questReward } from "@/lib/grit/rewards";
 import { parseTags } from "@/lib/grit/tags";
@@ -45,6 +53,7 @@ export function QuestEditDialog({
   const [coinTouched, setCoinTouched] = useState(false);
   const [goalId, setGoalId] = useState("");
   const [dueDate, setDueDate] = useState("");
+  const [repeat, setRepeat] = useState<QuestRepeat | undefined>(undefined);
 
   const isCompleted = !!quest?.completedAt;
 
@@ -60,6 +69,7 @@ export function QuestEditDialog({
     setCoinTouched(true);
     setGoalId(quest.goalId ?? "");
     setDueDate(quest.dueDate ?? "");
+    setRepeat(quest.repeat);
   }, [quest, open]);
 
   useEffect(() => {
@@ -89,6 +99,7 @@ export function QuestEditDialog({
               tags: parseTags(tagsInput),
               goalId: goalId || undefined,
               dueDate: dueDate || undefined,
+              repeat,
             };
             if (!isCompleted) {
               patch.attribute = attribute;
@@ -226,6 +237,7 @@ export function QuestEditDialog({
             </Select>
           </label>
           <DeadlinePicker value={dueDate} onChange={setDueDate} />
+          <RepeatPicker value={repeat} onChange={setRepeat} />
           {isCompleted ? (
             <p className="text-[11px] text-stone-400 italic">{tr("dlg.rewardsLocked")}</p>
           ) : null}
