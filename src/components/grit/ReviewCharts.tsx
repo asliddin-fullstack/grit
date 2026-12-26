@@ -23,7 +23,13 @@ export function Ring({
   const v = Math.max(0, Math.min(1, value ?? 0));
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
+      <svg
+        width={size}
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
+        className="overflow-visible"
+        aria-hidden
+      >
         <defs>
           <linearGradient id={`${id}g`} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="var(--grit-gold)" stopOpacity="1" />
