@@ -70,6 +70,10 @@ describe("weekly review", () => {
     const r = weekReview(s, MON, TODAY);
     expect(r.totalXp).toBe(90);
     expect(r.prevTotalXp).toBe(99);
+    // The daily split adds up to the week, and the workout lands on Monday.
+    expect(r.dailyXp.reduce((a, b) => a + b, 0)).toBe(90);
+    expect(r.dailyXp[0]).toBeGreaterThanOrEqual(40);
+    expect(r.prevDailyXp.reduce((a, b) => a + b, 0)).toBe(99);
     expect(r.questsDone).toBe(1);
     expect(r.neglected).toBe("agi");
   });
@@ -92,6 +96,7 @@ describe("weekly review", () => {
     expect([m.kept, m.expected]).toEqual([1, 2]);
     expect(r.rate).toBeCloseTo(3 / 5);
     expect(r.perfectDays).toBe(2);
+    expect(r.perfect.slice(0, 3)).toEqual([true, true, false]);
   });
 
   it("opens on last week on Mondays, this week otherwise", () => {

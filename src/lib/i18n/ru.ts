@@ -671,4 +671,7 @@ export const ru: Messages = {
   "share.totalXp": "всего XP",
   "share.bestStreak": "лучшая серия",
   "share.thisWeek": "выполнено за неделю",
+  "review.daily": "Опыт по дням",
+  "review.thisWeek": "эта неделя",
+  "review.dayTip": "{day}: {n} XP (на прошлой неделе {prev})",
 };

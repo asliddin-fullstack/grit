@@ -637,4 +637,7 @@ export const uz: Messages = {
   "share.totalXp": "jami XP",
   "share.bestStreak": "eng uzun seriya",
   "share.thisWeek": "shu hafta bajarildi",
+  "review.daily": "Kunlik XP",
+  "review.thisWeek": "shu hafta",
+  "review.dayTip": "{day}: {n} XP (oʻtgan hafta {prev})",
 };

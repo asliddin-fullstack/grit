@@ -4,6 +4,7 @@ import { grit, useGrit } from "@/lib/grit/store";
 import { ATTR_META, type Habit } from "@/lib/grit/types";
 import { isDueOn, scheduleOf, weekChecks } from "@/lib/grit/schedule";
 import { defaultReviewWeek, weekReview } from "@/lib/grit/review";
+import { Ring } from "@/components/grit/ReviewCharts";
 import { weekdayName, weekOf, WEEK } from "@/lib/grit/schedule";
 import { CalendarCheck, Share2 } from "lucide-react";
 import { toast } from "sonner";
@@ -199,27 +200,34 @@ function WeekCard() {
           {t("week.full")}
         </Link>
       </div>
-      <div className="grid grid-cols-7 gap-2 items-end h-20" role="list">
-        {perDay.map((p, i) => (
-          <div
-            key={p.d}
-            role="listitem"
-            className="flex flex-col items-center gap-1.5 h-full justify-end"
-            title={t("week.dayTip", { day: weekdayName(WEEK[i], lang), n: p.done })}
-          >
-            <div className="w-full flex-1 flex items-end rounded-sm bg-stone-900/70 overflow-hidden">
-              <div
-                className={`w-full rounded-t-[3px] transition-[height] duration-500 ${p.d === today ? "bg-grit-gold" : "bg-grit-gold/55"}`}
-                style={{ height: p.future ? 0 : `${Math.max(p.done > 0 ? 8 : 0, p.pct * 100)}%` }}
-              />
-            </div>
-            <span
-              className={`text-[10px] uppercase ${p.d === today ? "text-grit-gold" : "text-stone-500"}`}
+      <div className="grid grid-cols-7 gap-1" role="list">
+        {perDay.map((p, i) => {
+          const isToday = p.d === today;
+          return (
+            <div
+              key={p.d}
+              role="listitem"
+              className="flex flex-col items-center gap-1.5"
+              title={t("week.dayTip", { day: weekdayName(WEEK[i], lang), n: p.done })}
             >
-              {weekdayName(WEEK[i], lang, "narrow")}
-            </span>
-          </div>
-        ))}
+              <span className="sr-only">
+                {t("week.dayTip", { day: weekdayName(WEEK[i], lang), n: p.done })}
+              </span>
+              <Ring value={p.future ? null : p.pct} size={34} stroke={4} dim={!isToday}>
+                {p.pct >= 1 && !p.future ? (
+                  <span aria-hidden className="text-[11px] text-grit-gold">
+                    ✓
+                  </span>
+                ) : null}
+              </Ring>
+              <span
+                className={`text-[10px] uppercase ${isToday ? "text-grit-gold" : "text-stone-500"}`}
+              >
+                {weekdayName(WEEK[i], lang, "narrow")}
+              </span>
+            </div>
+          );
+        })}
       </div>
       <dl className="grid grid-cols-2 gap-3 border-t border-grit-border/60 pt-3">
         <div>

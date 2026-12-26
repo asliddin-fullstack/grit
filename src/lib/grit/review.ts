@@ -31,6 +31,11 @@ export interface WeekReview {
   rate: number | null;
   /** Days every habit due that day was checked. */
   perfectDays: number;
+  /** Monday first: whether that day was perfect. */
+  perfect: boolean[];
+  /** Monday first: XP earned that day, this week and the week before. */
+  dailyXp: number[];
+  prevDailyXp: number[];
   habits: HabitWeek[];
   best: { name: string; streak: number; weekly: boolean } | null;
   /** The attribute that got the least XP this week, when anything was earned at all. */
@@ -39,16 +44,18 @@ export interface WeekReview {
 
 const zero = (): Record<Attribute, number> => ({ str: 0, agi: 0, int: 0, vit: 0, cha: 0 });
 
-/** XP per attribute earned in the week starting `weekStart` (habits, quests, focus, workouts). */
-export function weekXp(state: GritState, weekStart: string): Record<Attribute, number> {
-  const out = zero();
-  const days = new Set(Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)));
-  const start = new Date(weekStart + "T00:00:00").getTime();
-  const end = new Date(addDays(weekStart, 7) + "T00:00:00").getTime();
-  const inWeek = (ms?: number) => !!ms && ms >= start && ms < end;
+/** XP per attribute for each day (Monday first) of the week starting `weekStart`. */
+export function weekXpByDay(state: GritState, weekStart: string): Record<Attribute, number>[] {
+  const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+  const out = days.map(zero);
+  const index = new Map(days.map((d, i) => [d, i]));
   const habitById = new Map(state.habits.map((h) => [h.id, h]));
+  const add = (ms: number | undefined, attr: Attribute, xp: number) => {
+    const i = ms ? index.get(todayKey(new Date(ms))) : undefined;
+    if (i !== undefined) out[i][attr] += xp;
+  };
 
-  for (const day of days) {
+  days.forEach((day, i) => {
     const awards = state.habitAwards?.[day] ?? {};
     for (const hid of Object.keys(state.habitLogs[day] ?? {})) {
       const paid = awards[hid];
@@ -56,11 +63,18 @@ export function weekXp(state: GritState, weekStart: string): Record<Attribute, n
       const habit = habitById.get(hid);
       const attr = paid?.attribute ?? habit?.attribute;
       const xp = paid?.xp ?? habit?.xpPerCheck ?? 0;
-      if (attr) out[attr] += xp;
+      if (attr) out[i][attr] += xp;
     }
-  }
-  for (const q of state.quests) if (inWeek(q.completedAt)) out[q.attribute] += q.minutes;
-  for (const s of state.training) if (inWeek(s.at)) out[s.attribute] += s.minutes;
+  });
+  for (const q of state.quests) add(q.completedAt, q.attribute, q.minutes);
+  for (const s of state.training) add(s.at, s.attribute, s.minutes);
+  return out;
+}
+
+/** XP per attribute earned in the week starting `weekStart` (habits, quests, focus, workouts). */
+export function weekXp(state: GritState, weekStart: string): Record<Attribute, number> {
+  const out = zero();
+  for (const day of weekXpByDay(state, weekStart)) for (const a of ATTRIBUTES) out[a] += day[a];
   return out;
 }
 
@@ -74,8 +88,14 @@ export function weekReview(
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
   const start = new Date(weekStart + "T00:00:00").getTime();
   const end = new Date(addDays(weekStart, 7) + "T00:00:00").getTime();
-  const xp = weekXp(state, weekStart);
-  const prevXp = weekXp(state, addDays(weekStart, -7));
+  const byDay = weekXpByDay(state, weekStart);
+  const prevByDay = weekXpByDay(state, addDays(weekStart, -7));
+  const xp = zero();
+  const prevXp = zero();
+  for (const a of ATTRIBUTES) {
+    for (const d of byDay) xp[a] += d[a];
+    for (const d of prevByDay) prevXp[a] += d[a];
+  }
 
   const habits: HabitWeek[] = [...state.habits]
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
@@ -121,14 +141,14 @@ export function weekReview(
     expected += h.expected;
   }
 
-  let perfectDays = 0;
-  days.forEach((d, i) => {
-    if (d > today) return;
+  const perfect = days.map((d, i) => {
+    if (d > today) return false;
     const due = habits.filter(
       (h) => h.target === undefined && (h.days[i] === "done" || h.days[i] === "missed"),
     );
-    if (due.length > 0 && due.every((h) => h.days[i] === "done")) perfectDays++;
+    return due.length > 0 && due.every((h) => h.days[i] === "done");
   });
+  const perfectDays = perfect.filter(Boolean).length;
 
   const best = state.habits.reduce<WeekReview["best"]>((b, h) => {
     if (h.streak <= 0 || (b && b.streak >= h.streak)) return b;
@@ -153,6 +173,9 @@ export function weekReview(
     expected,
     rate: expected > 0 ? kept / expected : null,
     perfectDays,
+    perfect,
+    dailyXp: byDay.map(sum),
+    prevDailyXp: prevByDay.map(sum),
     habits,
     best,
     neglected,

@@ -636,4 +636,7 @@ export const en = {
   "share.totalXp": "total XP",
   "share.bestStreak": "best streak",
   "share.thisWeek": "kept this week",
+  "review.daily": "Daily XP",
+  "review.thisWeek": "this week",
+  "review.dayTip": "{day}: {n} XP (last week {prev})",
 } satisfies Record<string, Message>;

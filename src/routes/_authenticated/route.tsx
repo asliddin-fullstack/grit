@@ -6,6 +6,16 @@ import { startScheduler } from "@/lib/grit/scheduler";
 import { startIntegrationSync } from "@/lib/integrations/sync";
 import { BeginnerTour } from "@/components/grit/BeginnerTour";
 import { tNow } from "@/lib/i18n";
+import type { User } from "@supabase/supabase-js";
+
+// The user the auth server confirmed for this session. beforeLoad runs on every page switch, so
+// after the first check it only reads the local session: no network round trip per click.
+let verified: User | null = null;
+if (typeof window !== "undefined") {
+  supabase.auth.onAuthStateChange((event) => {
+    if (event === "SIGNED_OUT") verified = null;
+  });
+}
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -27,9 +37,12 @@ export const Route = createFileRoute("/_authenticated")({
     const search = location.search as Record<string, unknown>;
     if ("code" in search) throw redirect({ to: "/", replace: true });
 
+    if (verified?.id === sessionData.session.user.id) return { user: verified };
+
     const { data } = await supabase.auth.getUser();
     if (!data.user) throw redirect({ to: "/auth", search: {} });
     await connectCloud(data.user.id);
+    verified = data.user;
     // Daily rollover, snapshots and trophy checks must run on the loaded hero, never on the
     // empty placeholder state that exists before the cloud copy arrives.
     startRollover();
