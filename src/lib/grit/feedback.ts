@@ -40,17 +40,46 @@ function tone(
   o.stop(start + durMs / 1000 + 0.02);
 }
 
+// iPhone Safari has no navigator.vibrate, but since iOS 18 toggling a native switch
+// (<input type="checkbox" switch>) gives a light haptic tick, also when its label is clicked from
+// a tap handler. A hidden one stands in for the vibration motor there.
+let hiddenSwitch: HTMLLabelElement | null = null;
+function switchTick() {
+  if (typeof document === "undefined") return;
+  if (!hiddenSwitch) {
+    const label = document.createElement("label");
+    label.setAttribute("aria-hidden", "true");
+    label.style.cssText =
+      "position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none";
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.setAttribute("switch", "");
+    input.tabIndex = -1;
+    label.appendChild(input);
+    document.body.appendChild(label);
+    hiddenSwitch = label;
+  }
+  // Clicking the label moves focus to the switch; hand it back so keyboards stay put.
+  const focused = document.activeElement as HTMLElement | null;
+  hiddenSwitch.click();
+  focused?.focus({ preventScroll: true });
+}
+
 function vibrate(pattern: number | number[], settings: Settings) {
-  if (!settings.haptics) return;
-  if (typeof navigator === "undefined" || !navigator.vibrate) return;
+  if (!settings.haptics || typeof navigator === "undefined") return;
   try {
-    navigator.vibrate(pattern);
+    if (navigator.vibrate) navigator.vibrate(pattern);
+    else switchTick();
   } catch {
     /* ignore */
   }
 }
 
 export const feedback = {
+  /** A light tick for small changes, like stepping a goal's count. Call from a tap handler. */
+  tap(settings: Settings) {
+    vibrate(8, settings);
+  },
   coinClink(settings: Settings) {
     if (settings.sound) {
       tone(1760, 80, "triangle", 0.06);

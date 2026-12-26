@@ -11,6 +11,13 @@ import { DndContext, closestCenter, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { SortableItem, useSortSensors } from "./Sortable";
 import { useT } from "@/lib/i18n/react";
+import { feedback } from "@/lib/grit/feedback";
+
+/** Step a goal's count with a haptic tick (the count also pops), so a tap is felt on a phone. */
+function bump(id: string, delta: number) {
+  grit.bumpGoal(id, delta);
+  feedback.tap(grit.getState().settings);
+}
 
 export function GoalsPanel() {
   const { t } = useT();
@@ -180,7 +187,10 @@ export function GoalsPanel() {
                           <DaysLeftBadge dueDate={g.dueDate} />
                           <span className="text-grit-gold tabular-nums text-[11px]">
                             {linkedTotal > 0 ? `${linkedDone}/${linkedTotal} · ` : ""}
-                            {g.current}/{g.target}
+                            <span key={g.current} className="inline-block grit-bump">
+                              {g.current}
+                            </span>
+                            /{g.target}
                             {g.unit ? ` ${g.unit}` : ""}
                           </span>
                         </div>
@@ -197,14 +207,14 @@ export function GoalsPanel() {
                           />
                         </div>
                         <button
-                          onClick={() => grit.bumpGoal(g.id, 1)}
+                          onClick={() => bump(g.id, 1)}
                           className="size-6 grit-touch text-xs rounded border border-grit-gold/40 text-grit-gold hover:bg-grit-gold/10"
                           aria-label={t("goals.increment")}
                         >
                           +
                         </button>
                         <button
-                          onClick={() => grit.bumpGoal(g.id, -1)}
+                          onClick={() => bump(g.id, -1)}
                           className="size-6 grit-touch text-xs rounded border border-stone-700 text-muted-foreground hover:bg-stone-800/40"
                           aria-label={t("goals.decrement")}
                         >

@@ -537,6 +537,29 @@
   }
 }
 
+/* Goal +/-: the count pops when it changes. */
+@keyframes grit-bump {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.45);
+    color: #fff;
+    text-shadow: 0 0 10px var(--grit-gold);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.grit-bump {
+  animation: grit-bump 0.3s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .grit-bump {
+    animation: none;
+  }
+}
+
 /* Habit check: a short pop when a box gets ticked. */
 @keyframes grit-pop {
   0% {
