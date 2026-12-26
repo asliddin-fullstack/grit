@@ -11,7 +11,7 @@ quest you finish and page you read levels up a real-world hero.
 [![Lighthouse accessibility 100](https://img.shields.io/badge/a11y-100-2ea44f.svg)](#testing)
 [![Lighthouse best practices 100](https://img.shields.io/badge/best%20practices-100-2ea44f.svg)](#testing)
 [![Lighthouse SEO 100](https://img.shields.io/badge/SEO-100-2ea44f.svg)](#testing)
-[![Lighthouse performance 84](https://img.shields.io/badge/performance-84-c2a676.svg)](#testing)
+[![Lighthouse performance 92](https://img.shields.io/badge/performance-92-c2a676.svg)](#testing)
 
 **[Try it at grit.uz →](https://grit.uz)**
 
@@ -141,7 +141,7 @@ quests, shop purchases, coin exchange, offline recovery, version conflicts, tran
 phone layouts. CI runs typecheck, lint, unit tests, build and the e2e suite on every push.
 
 Current numbers: 95 unit tests and 73 end-to-end tests. Lighthouse (mobile, December 2026) on
-the live sign-in page: accessibility 100, best practices 100, SEO 100, performance 84.
+the live sign-in page: accessibility 100, best practices 100, SEO 100, performance 92 (median of three runs).
 
 ## Getting started
 
