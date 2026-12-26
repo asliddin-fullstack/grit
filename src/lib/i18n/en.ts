@@ -552,7 +552,6 @@ export const en = {
   "review.next": "Next week",
   "review.summary": "Week summary",
   "review.kept": "Habits kept",
-  "review.keptOf": "{kept} of {n} check-ins",
   "review.xp": "XP earned",
   "review.up": "+{n} vs last week",
   "review.down": "−{n} vs last week",

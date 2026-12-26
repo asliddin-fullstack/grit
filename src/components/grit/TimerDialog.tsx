@@ -4,7 +4,6 @@ import { grit, formatElapsed, useGrit } from "@/lib/grit/store";
 import { ATTRIBUTES, ATTR_META, type Attribute, type CoinTier } from "@/lib/grit/types";
 import { clampInt } from "@/lib/num";
 import { autoCoinReward } from "@/lib/grit/exchange";
-import { onOpenDialog } from "@/lib/grit/ui-events";
 import { Coin } from "./Coin";
 import { Modal } from "./Modal";
 import {
@@ -20,22 +19,19 @@ import type { MessageKey } from "@/lib/i18n";
 const TIERS: CoinTier[] = ["gold", "silver", "bronze"];
 
 /** The focus timer, opened from the rail, the phone bars or the command palette. */
-export function TimerDialog() {
-  const [open, setOpen] = useState(false);
+export function TimerDialog({ onClose }: { onClose: () => void }) {
   const { t } = useT();
-  useEffect(() => onOpenDialog("timer", () => setOpen(true)), []);
-  if (!open) return null;
   return (
     <Modal
       open
-      onClose={() => setOpen(false)}
+      onClose={onClose}
       label={t("timer.title")}
       overlayClassName="fixed inset-0 z-[55] bg-black/75 backdrop-blur-sm flex items-start sm:items-center justify-center p-4 overflow-y-auto"
       className="relative w-full max-w-md my-8 rounded-lg border-2 border-grit-gold/50 bg-grit-panel shadow-[0_0_40px_-10px_#C2A676] outline-none"
     >
       <button
         type="button"
-        onClick={() => setOpen(false)}
+        onClick={onClose}
         aria-label={t("common.close")}
         className="absolute right-3 top-3 grit-touch grid place-items-center text-stone-400 hover:text-stone-200"
       >

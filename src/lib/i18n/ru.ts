@@ -578,7 +578,6 @@ export const ru: Messages = {
   "review.next": "Следующая неделя",
   "review.summary": "Сводка недели",
   "review.kept": "Привычки",
-  "review.keptOf": "{kept} из {n} отметок",
   "review.xp": "Получено XP",
   "review.up": "+{n} к прошлой неделе",
   "review.down": "−{n} к прошлой неделе",

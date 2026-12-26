@@ -12,6 +12,7 @@ import { RemindersSection } from "./RemindersSection";
 import { chooseLang, fill, useT } from "@/lib/i18n/react";
 import { LANGS, type MessageKey } from "@/lib/i18n";
 import { ConnectedApps } from "./ConnectedApps";
+import { loadExtraFonts } from "@/lib/fonts";
 import {
   DARK_THEMES,
   FONT_OPTIONS,
@@ -337,6 +338,7 @@ export function SettingsDialog({
                 <ThemeGroup label={tr("settings.light")} themes={LIGHT_THEMES} current={theme} />
               </Section>
               <Section title={tr("settings.font")}>
+                <FontPreviewLoader />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {FONT_OPTIONS.map((f) => {
                     const on = fontOrDefault(state.settings.font) === f.id;
@@ -574,6 +576,12 @@ function ThemeGroup({
       </div>
     </div>
   );
+}
+
+/** The font picker previews every pairing, so fetch the fonts the default doesn't use. */
+function FontPreviewLoader() {
+  useEffect(() => loadExtraFonts(), []);
+  return null;
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {

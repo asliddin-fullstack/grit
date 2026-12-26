@@ -554,7 +554,6 @@ export const uz: Messages = {
   "review.next": "Keyingi hafta",
   "review.summary": "Hafta xulosasi",
   "review.kept": "Odatlar",
-  "review.keptOf": "{n} tadan {kept} ta belgi",
   "review.xp": "Olingan XP",
   "review.up": "O'tgan haftadan +{n}",
   "review.down": "O'tgan haftadan −{n}",

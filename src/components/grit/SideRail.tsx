@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import {
   BookOpen,
   CalendarCheck,
@@ -19,11 +19,8 @@ import { grit, formatElapsed, onTrophyUnlocked, useGrit } from "@/lib/grit/store
 import { ATTR_META } from "@/lib/grit/types";
 import { Modal } from "./Modal";
 import { SyncIndicator } from "./SyncIndicator";
-import { CommandPalette } from "./CommandPalette";
 import { useShortcuts } from "@/hooks/use-shortcuts";
 import { onOpenDialog, openDialog } from "@/lib/grit/ui-events";
-import { SettingsDialog } from "./SettingsDialog";
-import { TimerDialog } from "./TimerDialog";
 import type { MessageKey } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/react";
 import { RowMenu } from "./RowMenu";
@@ -62,6 +59,15 @@ function useRailCompact(): [boolean, (v: boolean) => void] {
   ];
 }
 
+// The dialogs load on first use (and quietly once the page is idle), so they stay out of the
+// first download every page shares.
+const loadSettings = () => import("./SettingsDialog");
+const loadTimer = () => import("./TimerDialog");
+const loadPalette = () => import("./CommandPalette");
+const SettingsDialog = lazy(() => loadSettings().then((m) => ({ default: m.SettingsDialog })));
+const TimerDialog = lazy(() => loadTimer().then((m) => ({ default: m.TimerDialog })));
+const CommandPalette = lazy(() => loadPalette().then((m) => ({ default: m.CommandPalette })));
+
 export function SideRail() {
   const state = useGrit();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -70,9 +76,22 @@ export function SideRail() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [timerOpen, setTimerOpen] = useState(false);
   const [compact, setCompact] = useRailCompact();
   const navigate = useNavigate();
   const { t } = useT();
+
+  useEffect(() => onOpenDialog("timer", () => setTimerOpen(true)), []);
+  useEffect(() => {
+    const warm = () => {
+      void loadSettings();
+      void loadTimer();
+      void loadPalette();
+    };
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(warm);
+    else setTimeout(warm, 1500);
+  }, []);
 
   useEffect(() => {
     if (!state.timer) return;
@@ -366,9 +385,11 @@ export function SideRail() {
         </Modal>
       ) : null}
 
-      <TimerDialog />
-      <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
-      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
+      <Suspense fallback={null}>
+        {timerOpen ? <TimerDialog onClose={() => setTimerOpen(false)} /> : null}
+        {settingsOpen ? <SettingsDialog open onClose={() => setSettingsOpen(false)} /> : null}
+        {paletteOpen ? <CommandPalette open onOpenChange={setPaletteOpen} /> : null}
+      </Suspense>
 
       {trophyToast ? (
         <div className="fixed bottom-20 lg:bottom-6 left-4 right-4 sm:right-auto sm:left-6 z-50 bg-grit-panel border-2 border-grit-gold/70 text-grit-gold px-4 py-3 rounded shadow-[0_0_30px_-5px_#C2A676] text-sm font-display uppercase tracking-wider animate-in fade-in slide-in-from-bottom-3">

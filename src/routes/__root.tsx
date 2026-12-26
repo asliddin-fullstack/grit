@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { coreFontsScript, loadExtraFonts } from "@/lib/fonts";
 import {
   Outlet,
   createRootRouteWithContext,
@@ -96,11 +97,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "apple-touch-icon", href: "/manifest-icon-192.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&family=Playfair+Display:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=Share+Tech+Mono&display=swap",
-      },
     ],
+    // Web fonts start from a script so they don't block the first paint (src/lib/fonts.ts).
+    scripts: [{ children: coreFontsScript }],
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -134,7 +133,9 @@ function RootComponent() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = themeOrDefault(state.settings.theme);
-    document.documentElement.dataset.font = fontOrDefault(state.settings.font);
+    const font = fontOrDefault(state.settings.font);
+    document.documentElement.dataset.font = font;
+    if (font === "editorial" || font === "geometric") loadExtraFonts();
   }, [state.settings.theme, state.settings.font]);
 
   useLangSync();
