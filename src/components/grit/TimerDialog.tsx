@@ -31,7 +31,7 @@ export function TimerDialog() {
       onClose={() => setOpen(false)}
       label={t("timer.title")}
       overlayClassName="fixed inset-0 z-[55] bg-black/75 backdrop-blur-sm flex items-start sm:items-center justify-center p-4 overflow-y-auto"
-      className="relative w-full max-w-2xl my-8 rounded-lg border-2 border-grit-gold/50 bg-grit-panel shadow-[0_0_40px_-10px_#C2A676] outline-none"
+      className="relative w-full max-w-md my-8 rounded-lg border-2 border-grit-gold/50 bg-grit-panel shadow-[0_0_40px_-10px_#C2A676] outline-none"
     >
       <button
         type="button"
@@ -93,21 +93,21 @@ function TimerPanel() {
   const liveReward = active?.coinOverride ?? autoLive;
 
   return (
-    <div className="p-5 sm:p-6 flex flex-col gap-5">
+    <div className="p-4 sm:p-5 flex flex-col gap-4">
       <header className="pr-8">
         <h2 className="font-display text-xl text-white tracking-wider">{t("timer.title")}</h2>
         <p className="text-xs text-stone-400 mt-1">{t("timer.subtitle")}</p>
       </header>
 
       <section
-        className="bg-grit-bg/50 border border-grit-border rounded-lg p-5 sm:p-6 text-center"
+        className="bg-grit-bg/50 border border-grit-border rounded-lg p-4 text-center"
         style={{
           boxShadow: active ? `0 0 60px -20px ${activeAttr!.color}` : undefined,
         }}
       >
         {active ? (
           <>
-            <p className="text-xs uppercase tracking-[0.4em] text-stone-400 mb-4">
+            <p className="text-xs uppercase tracking-[0.4em] text-stone-400 mb-3">
               {t("timer.tracking")}{" "}
               <span style={{ color: activeAttr!.color }} className="font-bold">
                 {activeAttr!.full}
@@ -182,7 +182,7 @@ function TimerPanel() {
               ) : null}
             </div>
 
-            <div className="mt-6 flex gap-3 justify-center">
+            <div className="mt-4 flex gap-2 justify-center">
               <button
                 onClick={() => {
                   const r = grit.stopTimer();
@@ -210,18 +210,22 @@ function TimerPanel() {
           </>
         ) : (
           <>
-            <p className="text-xs uppercase tracking-[0.4em] text-stone-400 mb-6">
+            <p className="text-xs uppercase tracking-[0.4em] text-stone-400 mb-3">
               {t("timer.ready")}
             </p>
-            <div className="flex flex-wrap gap-2 justify-center mb-6">
+            <div className="grid grid-cols-5 gap-1.5 mb-4">
               {ATTRIBUTES.map((a) => {
                 const meta = ATTR_META[a];
                 const selected = picked === a;
                 return (
                   <button
                     key={a}
+                    type="button"
                     onClick={() => setPicked(a)}
-                    className="px-4 py-2 rounded text-xs uppercase font-display tracking-widest border transition-all"
+                    aria-label={`${meta.label} · ${meta.full}`}
+                    aria-pressed={selected}
+                    title={meta.full}
+                    className="py-2 rounded text-xs uppercase font-display tracking-widest border transition-all"
                     style={{
                       borderColor: selected ? meta.color : "var(--grit-border)",
                       background: selected ? `${meta.color}15` : "transparent",
@@ -229,7 +233,7 @@ function TimerPanel() {
                       boxShadow: selected ? `0 0 12px -2px ${meta.color}` : undefined,
                     }}
                   >
-                    {meta.label} · {meta.full}
+                    {meta.label}
                   </button>
                 );
               })}
@@ -239,7 +243,7 @@ function TimerPanel() {
                 setNow(Date.now());
                 grit.startTimer(picked);
               }}
-              className="px-8 py-3 font-display uppercase tracking-widest text-sm bg-grit-gold/15 hover:bg-grit-gold/25 border border-grit-gold/50 text-grit-gold rounded transition-colors"
+              className="w-full py-2.5 font-display uppercase tracking-widest text-sm bg-grit-gold/15 hover:bg-grit-gold/25 border border-grit-gold/50 text-grit-gold rounded transition-colors"
             >
               {t("timer.start")}
             </button>
@@ -247,10 +251,13 @@ function TimerPanel() {
         )}
       </section>
 
-      <section className="border border-grit-border rounded-lg p-4 sm:p-5">
-        <h2 className="font-display text-sm uppercase tracking-widest text-grit-gold mb-4">
+      <details className="group border border-grit-border rounded-lg">
+        <summary className="cursor-pointer list-none flex items-center justify-between gap-2 px-4 py-3 font-display text-xs uppercase tracking-widest text-grit-gold [&::-webkit-details-marker]:hidden">
           {t("timer.manual")}
-        </h2>
+          <span aria-hidden className="text-stone-400 transition-transform group-open:rotate-90">
+            ▸
+          </span>
+        </summary>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -272,14 +279,14 @@ function TimerPanel() {
             setManualMinutes(30);
             setManualCoinTouched(false);
           }}
-          className="flex flex-wrap gap-3 items-end"
+          className="grid grid-cols-2 gap-3 items-end px-4 pb-4"
         >
           <div className="flex flex-col gap-1">
             <label className="text-[11px] uppercase tracking-widest text-stone-400">
               {t("dlg.attribute")}
             </label>
             <Select value={manualAttr} onValueChange={(v) => setManualAttr(v as Attribute)}>
-              <SelectTrigger className="w-44">
+              <SelectTrigger className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -300,10 +307,10 @@ function TimerPanel() {
               min={1}
               value={manualMinutes}
               onChange={(e) => setManualMinutes(clampInt(e.target.value, 0, 100000, 0))}
-              className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm w-32 focus:outline-none focus:border-grit-gold"
+              className="bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm w-full focus:outline-none focus:border-grit-gold"
             />
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="col-span-2 flex flex-col gap-1">
             <label className="text-[11px] uppercase tracking-widest text-stone-400">
               {t("timer.coin")}
               {manualCoinTouched ? "" : t("timer.autoSuffix")}
@@ -316,7 +323,7 @@ function TimerPanel() {
                   setManualCoinTouched(true);
                 }}
               >
-                <SelectTrigger className="w-28 uppercase">
+                <SelectTrigger className="flex-1 uppercase">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -335,14 +342,14 @@ function TimerPanel() {
                   setManualCoinAmount(clampInt(e.target.value, 0, 9999, 0));
                   setManualCoinTouched(true);
                 }}
-                className="w-20 bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm focus:outline-none focus:border-grit-gold"
+                className="w-24 bg-grit-bg border border-grit-border rounded px-3 py-2 text-sm focus:outline-none focus:border-grit-gold"
                 title={manualCoinTouched ? "" : t("timer.autoHint")}
               />
             </div>
           </div>
           <button
             type="submit"
-            className="px-4 py-2 text-xs uppercase tracking-widest font-display bg-grit-gold/10 hover:bg-grit-gold/20 border border-grit-gold/40 text-grit-gold rounded transition-colors"
+            className="col-span-2 py-2.5 text-xs uppercase tracking-widest font-display bg-grit-gold/10 hover:bg-grit-gold/20 border border-grit-gold/40 text-grit-gold rounded transition-colors"
           >
             {t("timer.bank", {
               n: manualCoinAmount,
@@ -351,7 +358,7 @@ function TimerPanel() {
             })}
           </button>
         </form>
-      </section>
+      </details>
     </div>
   );
 }

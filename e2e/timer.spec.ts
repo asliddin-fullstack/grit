@@ -39,6 +39,8 @@ test.describe("idle timer", () => {
   });
 
   test("manual log banks minutes as XP with the auto coin reward", async ({ page, backend }) => {
+    // The manual log is folded away until opened.
+    await page.getByText("Manual Log — Backfill Time").click();
     await page.getByRole("spinbutton").first().fill("45");
     await page.getByRole("button", { name: /^\+ Bank/ }).click();
     await expect(page.getByText("Logged 45 XP into Strength + 4 bronze")).toBeVisible();
