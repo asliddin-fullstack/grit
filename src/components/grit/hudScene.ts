@@ -23,7 +23,6 @@ export interface SceneStat {
 }
 
 export interface SceneText {
-  power: string;
   levelUp: string;
 }
 
@@ -71,9 +70,6 @@ background:linear-gradient(var(--c),var(--c)) 0 0/10px 1px,linear-gradient(var(-
 .gh-ro.on .gh-lock{opacity:1;transform:scale(1)}
 .gh-ro.glitch .gh-box{animation:gh-glitch .45s steps(6)}
 @keyframes gh-glitch{20%{transform:translate(-3px,1px) skewX(10deg);filter:hue-rotate(60deg)}40%{transform:translate(3px,-1px);opacity:.5}60%{transform:translate(-1px,0) skewX(-8deg)}80%{transform:translate(1px,1px);opacity:.8}}
-.gh-core{pointer-events:none;text-align:center;font-family:"Share Tech Mono",ui-monospace,monospace;color:var(--gh);opacity:0;transition:opacity .4s;text-transform:uppercase}
-.gh-core small{display:block;font-size:11px;letter-spacing:.3em;opacity:.7}
-.gh-core b{display:block;font-size:30px;font-weight:400;line-height:1.1;color:#fff;text-shadow:0 0 14px var(--gh)}
 .gh-pop{pointer-events:none;font:14px "Share Tech Mono",ui-monospace,monospace;letter-spacing:.2em;color:#fff;text-shadow:0 0 10px var(--gh),0 0 20px var(--gh);white-space:nowrap;text-transform:uppercase}
 .gh-leaders{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:visible}
 `;
@@ -247,15 +243,6 @@ export function createHud(
   const coreGlow = sprite(0xfff2d0);
   coreGlow.scale.setScalar(38);
   coreG.add(ico, ico2, coreGlow);
-
-  const core = document.createElement("div");
-  core.className = "gh-core";
-  core.innerHTML = `<small></small><b></b>`;
-  (core.querySelector("small") as HTMLElement).textContent = text.power;
-  const powerNum = core.querySelector("b") as HTMLElement;
-  const coreObj = new CSS2DObject(core);
-  coreObj.position.set(0, 114, 0);
-  inner.add(coreObj);
 
   /* ---------- orbits ---------- */
   let stats = initial;
@@ -551,7 +538,6 @@ export function createHud(
         fillReadout(i);
       }
     });
-    core.style.opacity = boot > 1.4 ? "1" : "0";
 
     if (!reduced && !held) {
       if (Math.abs(vel) > 0.01) {
@@ -595,7 +581,6 @@ export function createHud(
     if (visible && (!reduced || busy)) kick();
   }
 
-  powerNum.textContent = String(stats.reduce((sum, s) => sum + s.level, 0)).padStart(2, "0");
   kick();
 
   return {
@@ -624,7 +609,6 @@ export function createHud(
           pop(ch.index, text.levelUp);
         } else pop(ch.index, "+XP");
       }
-      powerNum.textContent = String(next.reduce((sum, s) => sum + s.level, 0)).padStart(2, "0");
       nodes.forEach((n, i) => n.typed && fillReadout(i));
       kick();
     },

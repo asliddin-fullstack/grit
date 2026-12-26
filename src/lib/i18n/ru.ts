@@ -553,7 +553,6 @@ export const ru: Messages = {
   "dlg.habitName": "Название привычки",
   "dlg.perCheck": "Каждая отметка даёт",
   "dlg.addHabitBtn": "Добавить привычку",
-  "hud.power": "Сила",
   "sched.label": "Повтор",
   "sched.daily": "Каждый день",
   "sched.days": "По дням",

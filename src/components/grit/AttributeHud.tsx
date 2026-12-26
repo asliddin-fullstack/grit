@@ -88,7 +88,6 @@ export function AttributeHud({ hero, className = "" }: { hero: Hero; className?:
           map(s, c.attr),
           sc,
           {
-            power: t("hud.power"),
             levelUp: t("levelUp.title"),
           },
           {

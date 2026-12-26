@@ -527,7 +527,6 @@ export const en = {
   "dlg.habitName": "Habit name",
   "dlg.perCheck": "Each check-in gives",
   "dlg.addHabitBtn": "Add habit",
-  "hud.power": "Power",
   "sched.label": "Repeat",
   "sched.daily": "Every day",
   "sched.days": "Some days",
