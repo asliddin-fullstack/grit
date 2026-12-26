@@ -32,7 +32,7 @@ type MagicLinkState =
   | { kind: "error"; message: string };
 
 export const Route = createFileRoute("/auth")({
-  ssr: false,
+  // Rendered on the server so the form shows before the app bundle has downloaded.
   validateSearch: (search: Record<string, unknown>): AuthSearch =>
     typeof search.error === "string" && search.error ? { error: search.error } : {},
   head: () => ({
@@ -57,6 +57,10 @@ function AuthPage() {
   const navigate = useNavigate();
   const { error: redirectError } = Route.useSearch();
   const [googleBusy, setGoogleBusy] = useState(false);
+  // The page is drawn on the server; until the app's code runs, its buttons would do nothing
+  // (and the form would submit natively), so they wait for that.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const [googleError, setGoogleError] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [magic, setMagic] = useState<MagicLinkState>({ kind: "idle" });
@@ -110,6 +114,7 @@ function AuthPage() {
             role="radio"
             aria-checked={lang === l.code}
             aria-label={l.label}
+            disabled={!ready}
             onClick={() => setLocalLang(l.code)}
             className={`min-w-11 min-h-9 px-2 text-xs tracking-widest rounded border transition-colors ${
               lang === l.code
@@ -136,7 +141,7 @@ function AuthPage() {
         <button
           type="button"
           onClick={signInWithGoogle}
-          disabled={googleBusy}
+          disabled={!ready || googleBusy}
           className="w-full px-4 py-3 text-xs uppercase tracking-widest font-display bg-grit-gold/15 hover:bg-grit-gold/25 border border-grit-gold/50 text-grit-gold rounded disabled:opacity-50"
         >
           {googleBusy ? t("auth.googleBusy") : t("auth.google")}
@@ -183,11 +188,12 @@ function AuthPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               disabled={sending}
+              readOnly={!ready}
               className="w-full px-3 py-2 text-sm bg-grit-bg/60 border border-grit-border rounded text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-grit-gold/60 disabled:opacity-50"
             />
             <button
               type="submit"
-              disabled={sending || !email.trim()}
+              disabled={!ready || sending || !email.trim()}
               className="w-full px-4 py-3 text-xs uppercase tracking-widest font-display border border-grit-border hover:border-grit-gold/50 text-foreground rounded disabled:opacity-50"
             >
               {sending ? t("auth.sending") : t("auth.sendLink")}
